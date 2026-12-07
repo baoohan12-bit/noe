@@ -982,7 +982,7 @@ function noeV6Form(m,q){
  var ta=document.getElementById('noeV6Text');ta.addEventListener('input',function(){w.text=ta.value;document.getElementById('noeV6Count').textContent=ta.value.trim().length+' / 1.200 ký tự';});ta.dispatchEvent(new Event('input'));
  document.getElementById('noeV6Consent').addEventListener('change',function(){w.consent=this.checked;});
  var bk=document.getElementById('noeV6Back');if(bk)bk.addEventListener('click',function(){if(QS.editV15Existing){QS.stage='result';}else{QS.stage='run';QS.idx=q.items.length-1;}render('quiz-'+m.id);});
- document.getElementById('noeV6Submit').addEventListener('click',function(){w.text=ta.value.trim();if(w.text.length<35){document.getElementById('noeV6Error').textContent='Bạn hãy viết thêm một chút để có đủ thông tin nhận xét (ít nhất 35 ký tự).';return;}var code=inp.value.trim();if(code)try{void 0;}catch(e){}finishQuiz(m,q);});
+ document.getElementById('noeV6Submit').addEventListener('click',function(){w.text=ta.value.trim();if(w.text.length<35){document.getElementById('noeV6Error').textContent='Bạn hãy viết thêm một chút để có đủ thông tin nhận xét (ít nhất 35 ký tự).';return;}finishQuiz(m,q);});
 }
 function noeV6Report(rec,id){
  if(!rec.writtenV6||!rec.writtenV6.text)return '';
