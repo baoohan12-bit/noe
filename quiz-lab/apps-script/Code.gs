@@ -270,8 +270,11 @@ function onSheetEdit(e) {
 function requestCode(d) {
   const email = normEmail(d.email);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
-  const a = findAccount('email', email);
-  if (!a) return { success: true, sent: false };
+  const cache = CacheService.getScriptCache();
+  if (cache.get('rc_' + email)) return { success: false, error: 'NOE vừa gửi mã cho email này. Bạn đợi 1 phút rồi thử lại nhé.' };
+  let a = findAccount('email', email);
+  if (!a && !d.create) return { success: true, sent: false };
+  cache.put('rc_' + email, '1', 60);
   const code = String(Math.floor(100000 + Math.random() * 900000));
   tab('Codes').appendRow([email, code, new Date(Date.now() + 15 * 60000), '']);
   MailApp.sendEmail({
@@ -293,8 +296,12 @@ function verifyCode(d) {
     if (new Date(data[i][2]) < new Date()) return { success: false, error: 'Mã đã hết hạn. Bạn yêu cầu mã mới nhé.' };
     sh.getRange(i + 1, 4).setValue(new Date());
     cache.remove(ck);
-    const a = findAccount('email', email);
-    return a ? { success: true, account: accountView(a) } : { success: false, error: 'Không tìm thấy tài khoản.' };
+    let a = findAccount('email', email);
+    if (!a) {
+      a = withLock(function () { return getOrCreateAccount(email, '', String(d.name || '').trim().slice(0, 120)); });
+      ledger(email, 'register', 'Tạo tài khoản', 0, 0);
+    }
+    return { success: true, account: accountView(a) };
   }
   return { success: false, error: 'Mã chưa đúng. Bạn kiểm tra lại email nhé.' };
 }

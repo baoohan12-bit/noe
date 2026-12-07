@@ -478,6 +478,10 @@ dialog::backdrop{background:rgba(27,20,16,.55);backdrop-filter:blur(3px)}
 .noe-q02-tag{display:inline-block;white-space:nowrap;margin-left:6px;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--sand-2);color:var(--muted);font-weight:600;letter-spacing:0}
 .noe-q02-tag.hi{background:var(--teal);color:var(--on-teal)}
 .noe-q02-next{border-left:3px solid var(--teal);padding:4px 0 4px 14px;margin-top:12px;display:grid;gap:8px;justify-items:start}
+.nq-tabs{display:flex;gap:6px;margin:4px 0 10px;border-bottom:1px solid var(--line)}
+.nq-tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 4px;margin-right:14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.nq-tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+.nq-lock{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;background:var(--sand-2)}
 </style>
 <script src="/config.js"></script>
 <script>
@@ -537,7 +541,7 @@ function chrome(){
     var on=(i[2]==='home'&&route==='home')||(i[2]==='lo'&&(route.indexOf('lo-trinh')===0||route.indexOf('quiz-')===0))||(i[2]==='ho'&&route==='ho-so')||(i[2]==='gia'&&route==='gia');
     return '<button type="button" class="'+(on?'on':'')+'" data-go="'+(i[2]==='lo'?'lo-trinh':i[0])+'">'+i[1]+'</button>';
   }).join('');
-  document.getElementById('credChip').textContent=ACC?S.credits+' credit':'Đăng nhập';
+  document.getElementById('credChip').textContent=ACC?S.credits+' credit':'Đăng nhập / Đăng ký';
 }
 document.getElementById('credChip').addEventListener('click',function(){openAccount();});
 document.getElementById('credChip').style.cursor='pointer';
@@ -1638,6 +1642,7 @@ function viewQuiz(id){
     if(S.results[id]&&q){QS={id:id,stage:'result',a:null};}else startQuiz(id);
   }
   if(!q){app.innerHTML='<section style="padding-top:20px"><div class="empty"><b>Quiz '+id+' đang được biên soạn</b><span class="muted">Nội dung Quiz này sẽ sớm được cập nhật.</span><button class="btn btn-outline" type="button" data-go="lo-trinh-'+m.lo_trinh+'">Về lộ trình</button></div></section>';return;}
+  if(QS.stage!=='result'&&QS.stage!=='intro'&&QS.stage!=='gate'&&!canStart(m))QS.stage='intro';
   if(QS.stage==='intro')return quizIntro(m,q);
   if(QS.stage==='run')return quizRun(m,q);
   if(m.id==='14'&&QS.stage==='compose')return composeQuiz14(m,q);
@@ -1652,13 +1657,22 @@ function shell(m,title,sub,pct,body,foot){
   '<div class="quiz" id="quizBox"><div class="qhead"><div class="t"><b>'+title+'</b><small>'+sub+'</small></div><div class="prog" aria-label="Tiến độ"><i style="width:'+pct+'%"></i></div></div><div class="qbody" id="qBody">'+body+'</div>'+(foot?'<div class="qfoot">'+foot+'</div>':'')+'</div></section>';
 }
 function quizIntro(m,q){
-  var cost=m.gia_k===0?'<div class="cost"><b>Miễn phí</b>Quiz này mở cho tất cả mọi người.</div>':(unlocked(m.id)?'<div class="cost"><b>Đã mở khoá</b>Bạn có thể làm Quiz này mà không tốn thêm credit.</div>':'<div class="cost"><span>Quiz này cần <b>'+cr(m)+' credit</b> (giá tham chiếu khi mua lẻ: '+k(m.gia_k)+'). Bạn hiện có <b>'+S.credits+' credit</b>.</span><span>Credit chỉ được trừ khi bạn hoàn thành Quiz và mở kết quả. Nếu dừng giữa chừng, bạn không bị trừ credit.</span></div>');
+  var cost=m.gia_k===0?'<div class="cost"><b>Miễn phí</b>Quiz này mở cho tất cả mọi người.</div>':(unlocked(m.id)?'<div class="cost"><b>Đã mở khoá</b>Bạn có thể làm Quiz này mà không tốn thêm credit.</div>':'<div class="cost"><span>Quiz này cần <b>'+cr(m)+' credit</b> (giá tham chiếu khi mua lẻ: '+k(m.gia_k)+'). '+(ACC?'Bạn hiện có <b>'+S.credits+' credit</b>.':'Bạn cần đăng nhập để dùng credit.')+'</span><span>Credit chỉ được trừ khi bạn hoàn thành Quiz và mở kết quả. Nếu dừng giữa chừng, bạn không bị trừ credit.</span></div>');
   var body='<div class="intro"><div class="facts"><span class="chip">Quiz '+m.id+'</span><span class="chip">'+FMT[m.format]+'</span><span class="chip">~'+q.minutes+' phút</span>'+priceBadge(m)+(S.results[m.id]?'<span class="chip done">Đã làm</span>':'')+'</div>'+
    '<p class="lead">'+esc(q.intro)+'</p><div class="scene"><span>Tình huống có thể bạn từng gặp</span>'+esc(q.hook)+'</div>'+cost+
    '<p class="note">'+esc(q.note_nguon)+'</p>'+noeResearchDetails(m.id)+
-   '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-dark" id="qStart" type="button"><span class="arrow"></span> Bắt đầu</button>'+(S.results[m.id]?'<button class="btn btn-ghost btn-sm" id="qSee" type="button">Xem kết quả đã lưu</button>':'')+'</div></div>';
+   (canStart(m)?'<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-dark" id="qStart" type="button"><span class="arrow"></span> Bắt đầu</button>':
+    '<div class="nq-lock"><b>'+(ACC?'Bạn cần thêm credit để làm Quiz này':'Đăng nhập để làm Quiz này')+'</b><span class="muted" style="font-size:14px">'+(ACC?'Quiz cần '+cr(m)+' credit, bạn đang có '+S.credits+' credit. Bạn có thể mua gói credit hoặc mở combo cả lộ trình.':'Quiz này cần '+cr(m)+' credit. Tạo tài khoản miễn phí bằng email, sau đó chọn gói credit hoặc combo lộ trình để bắt đầu.')+'</span>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(ACC?'':'<button class="btn btn-dark" id="qReg" type="button">Tạo tài khoản</button><button class="btn btn-ghost btn-sm" id="qLogin" type="button">Đã có tài khoản? Đăng nhập</button>')+
+    (ACC?'<button class="btn btn-pink" id="qPack" type="button">Chọn gói credit</button><button class="btn btn-outline" id="qCombo" type="button">Combo lộ trình '+m.lo_trinh+' · '+money(LO[m.lo_trinh-1].combo*1000)+'</button>':'')+'</div></div>'+
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">')+(S.results[m.id]?'<button class="btn btn-ghost btn-sm" id="qSee" type="button">Xem kết quả đã lưu</button>':'')+'</div></div>';
   shell(m,esc(m.ten),esc(LO[m.lo_trinh-1].en)+' · Quiz '+m.id,0,body,'');
-  document.getElementById('qStart').addEventListener('click',function(){QS.stage='run';render('quiz-'+m.id);});
+  var qs=document.getElementById('qStart');if(qs)qs.addEventListener('click',function(){if(!canStart(m)){render('quiz-'+m.id);return;}QS.stage='run';render('quiz-'+m.id);});
+  var back=function(){render('quiz-'+m.id);};
+  var qr=document.getElementById('qReg');if(qr)qr.addEventListener('click',function(){openLogin(back,'register');});
+  var ql=document.getElementById('qLogin');if(ql)ql.addEventListener('click',function(){openLogin(back,'login');});
+  var qp=document.getElementById('qPack');if(qp)qp.addEventListener('click',function(){openPacks(back);});
+  var qc=document.getElementById('qCombo');if(qc)qc.addEventListener('click',function(){openCombo(m.lo_trinh,back);});
   var se=document.getElementById('qSee');if(se)se.addEventListener('click',function(){QS={id:m.id,stage:'result'};render('quiz-'+m.id);});
 }
 function topScroll(){var b=document.getElementById('quizBox');if(b&&b.scrollIntoView)b.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -2132,7 +2146,7 @@ function accSync(quiet){
     if(j.success)accApply(j.account);
     else if(j.error==='invalid_token'){accLogout();if(!quiet)toast('Phiên đăng nhập đã hết. Bạn đăng nhập lại bằng email nhé.');}
     if(!quiet&&j.success)toast('Đã cập nhật tài khoản');
-    if(j.success&&String(route).indexOf('quiz-')!==0)render(route);
+    if(j.success&&(String(route).indexOf('quiz-')!==0||(typeof QS!=='undefined'&&QS&&QS.stage==='intro')))render(route);
   }).catch(function(){if(!quiet)toast('Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé.');});
 }
 var ITEM_NAMES={'pack-0':'Gói 5 credit','pack-1':'Gói 12 credit','pack-2':'Gói 30 credit','full':'Trọn bộ Communication Skills (23 Quiz)'};
@@ -2210,37 +2224,52 @@ function resumePendingOrder(){
     if(j.status==='PAID'){try{sessionStorage.removeItem('noe-ql-order');}catch(e){}if(j.account){accApply(j.account);render(route);toast('Thanh toán thành công. Quyền truy cập đã được mở.');}}
   }).catch(function(){});
 }
-function openLogin(after){
-  openDlg('<h3 id="dlgTitle">Đăng nhập bằng email</h3><p class="muted">Nhập email bạn đã dùng khi mua credit hoặc combo. NOE gửi mã 6 số vào email này.</p>'+
+function openLogin(after,mode){
+  mode=mode==='register'?'register':'login';var reg=mode==='register';
+  openDlg('<h3 id="dlgTitle">'+(reg?'Tạo tài khoản':'Đăng nhập')+'</h3>'+
+   '<div class="nq-tabs" role="tablist"><button type="button" role="tab" class="nq-tab'+(reg?'':' on')+'" id="nqTLogin" aria-selected="'+!reg+'">Đăng nhập</button><button type="button" role="tab" class="nq-tab'+(reg?' on':'')+'" id="nqTReg" aria-selected="'+reg+'">Tạo tài khoản</button></div>'+
+   '<p class="muted">'+(reg?'Tài khoản giúp bạn mua credit, mở Quiz và dùng lại trên mọi thiết bị. NOE gửi mã 6 số vào email để xác nhận, không cần mật khẩu.':'Nhập email bạn đã dùng khi tạo tài khoản hoặc khi thanh toán. NOE gửi mã 6 số vào email này.')+'</p>'+
+   (reg?'<div class="field"><label for="nqLName">Tên của bạn</label><input id="nqLName" autocomplete="name"></div>':'')+
    '<div class="field"><label for="nqLEmail">Email</label><input id="nqLEmail" type="email" autocomplete="email"></div>'+
    '<div class="field" id="nqCodeBox" hidden><label for="nqLCode">Mã 6 số trong email</label><input id="nqLCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>'+
    '<p class="nq-err" id="nqLErr" role="alert" hidden></p><p class="ok-msg" id="nqLMsg" hidden></p>'+
    '<button class="btn btn-dark" type="button" id="nqLGo">Gửi mã</button>'+
-   '<p class="note">Chưa có tài khoản? Tài khoản được tạo tự động sau lần thanh toán đầu tiên. <button class="nq-link" type="button" id="nqLBuy">Xem gói credit</button></p>');
-  var step=1,go=document.getElementById('nqLGo'),em=document.getElementById('nqLEmail');
-  document.getElementById('nqLBuy').addEventListener('click',function(){openPacks(after);});
+   (reg?'<p class="note">Khi tạo tài khoản, bạn đồng ý với <a href="/chinh-sach" target="_blank" rel="noopener">điều khoản và chính sách của NOE Quiz Lab</a>.</p>':''));
+  document.getElementById('nqTLogin').addEventListener('click',function(){if(reg)openLogin(after,'login');});
+  document.getElementById('nqTReg').addEventListener('click',function(){if(!reg)openLogin(after,'register');});
+  var step=1,go=document.getElementById('nqLGo'),em=document.getElementById('nqLEmail'),nm=document.getElementById('nqLName');
+  function codeSent(email){
+    step=2;em.readOnly=true;if(nm)nm.readOnly=true;document.getElementById('nqCodeBox').hidden=false;nqErr('nqLErr','');
+    var m=document.getElementById('nqLMsg');m.hidden=false;m.textContent='NOE đã gửi mã vào '+email+'. Bạn kiểm tra cả mục Quảng cáo hoặc Spam nhé.';
+    go.textContent=reg?'Tạo tài khoản':'Đăng nhập';document.getElementById('nqLCode').focus();
+  }
   go.addEventListener('click',function(){
     var email=em.value.trim().toLowerCase();
+    if(reg&&!nm.value.trim())return nqErr('nqLErr','Bạn điền giúp NOE tên của bạn nhé.');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return nqErr('nqLErr','Email chưa đúng.');
     nqErr('nqLErr','');go.disabled=true;
     if(step===1){
-      gas('requestCode',{email:email}).then(function(j){
+      gas('requestCode',{email:email,create:reg}).then(function(j){
         go.disabled=false;
         if(!j.success)return nqErr('nqLErr',j.error||'Chưa gửi được mã.');
-        if(!j.sent)return nqErr('nqLErr','NOE chưa tìm thấy giao dịch nào với email này. Bạn kiểm tra lại email đã dùng khi thanh toán nhé.');
-        step=2;em.readOnly=true;document.getElementById('nqCodeBox').hidden=false;
-        var m=document.getElementById('nqLMsg');m.hidden=false;m.textContent='NOE đã gửi mã vào '+email+'. Bạn kiểm tra cả mục Quảng cáo hoặc Spam nhé.';
-        go.textContent='Đăng nhập';document.getElementById('nqLCode').focus();
+        if(!j.sent){
+          var e=document.getElementById('nqLErr');e.hidden=false;
+          e.innerHTML='Email này chưa có tài khoản NOE Quiz Lab. <button type="button" class="nq-link" id="nqToReg">Tạo tài khoản với email này</button>';
+          document.getElementById('nqToReg').addEventListener('click',function(){openLogin(after,'register');var x=document.getElementById('nqLEmail');if(x)x.value=email;});
+          return;
+        }
+        codeSent(email);
       }).catch(function(){go.disabled=false;nqErr('nqLErr','Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé.');});
     }else{
-      gas('verifyCode',{email:email,code:document.getElementById('nqLCode').value.trim()}).then(function(j){
+      gas('verifyCode',{email:email,code:document.getElementById('nqLCode').value.trim(),name:nm?nm.value.trim():''}).then(function(j){
         go.disabled=false;
         if(!j.success)return nqErr('nqLErr',j.error||'Mã chưa đúng.');
-        accApply(j.account);dlg.close();toast('Đã đăng nhập');if(after)after();else render(route);
+        accApply(j.account);dlg.close();toast(reg?'Đã tạo tài khoản':'Đã đăng nhập');if(after)after();else render(route);
       }).catch(function(){go.disabled=false;nqErr('nqLErr','Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé.');});
     }
   });
 }
+function canStart(m){return unlocked(m.id)||(!!ACC&&S.credits>=cr(m));}
 function openAccount(){
   if(!ACC){openLogin();return;}
   var rights=[];if(S.full)rights.push('Trọn bộ 23 Quiz');
