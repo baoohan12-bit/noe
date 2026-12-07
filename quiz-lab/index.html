@@ -482,6 +482,15 @@ dialog::backdrop{background:rgba(27,20,16,.55);backdrop-filter:blur(3px)}
 .nq-tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 4px;margin-right:14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
 .nq-tab.on{color:var(--teal);border-bottom-color:var(--teal)}
 .nq-lock{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;background:var(--sand-2)}
+.q00-frame .q00{padding:0;font-size:inherit}
+.q00-frame .q00 .paper{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.q00-frame .q00 .q0-hero{padding:0}
+.q00-frame .q00 h2.section-title{font-size:clamp(28px,3.6vw,40px)}
+.q00-frame .q00 .q00-intro p.lead{margin:0 0 4px}
+.q00-frame .q00 .q00-intro .q00-more{color:var(--muted);max-width:72ch;margin:2px 0}
+.q00-frame .q00 .q00-intro .note{margin:0}
+.q00-frame .q00 .q00-intro{display:grid;gap:18px}
+.q00-frame .q00 .progress{display:none}
 </style>
 <script src="/config.js"></script>
 <script>
@@ -552,9 +561,10 @@ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
 
 function openPacks(after){
   openDlg('<h3 id="dlgTitle">Gói credit</h3><p class="muted">Bạn có thể dùng credit để mở những Quiz mình quan tâm. Quiz tự đánh giá cần 1 credit, Quiz tình huống cần 2 credit, Quiz thực hành chuyên sâu cần 4 credit. Các gói credit có giá trung bình thấp hơn mức tham chiếu 49.000đ/credit.</p>'+
-   '<div>'+PACKS.map(function(p,i){return '<div class="row"><span><b>'+p.n+' credit</b><br><span class="muted" style="font-size:13px">'+money(Math.round(p.gia/p.n))+' /credit · tiết kiệm khoảng '+p.tk.replace('~','')+'</span></span><span style="display:flex;gap:12px;align-items:center"><b class="price">'+money(p.gia)+'</b><button class="btn btn-pink btn-sm" type="button" data-pack="'+i+'">Chọn gói</button></span></div>';}).join('')+'</div>'+
+   '<div>'+'<div class="row"><span><b>Mua lẻ 1 credit</b><br><span class="muted" style="font-size:13px">Giá tham chiếu 49.000đ /credit</span></span><span style="display:flex;gap:12px;align-items:center"><b class="price">49.000đ</b><button class="btn btn-outline btn-sm" type="button" data-single="1">Mua lẻ</button></span></div>'+PACKS.map(function(p,i){return '<div class="row"><span><b>'+p.n+' credit</b><br><span class="muted" style="font-size:13px">'+money(Math.round(p.gia/p.n))+' /credit · tiết kiệm khoảng '+p.tk.replace('~','')+'</span></span><span style="display:flex;gap:12px;align-items:center"><b class="price">'+money(p.gia)+'</b><button class="btn btn-pink btn-sm" type="button" data-pack="'+i+'">Chọn gói</button></span></div>';}).join('')+'</div>'+
    '<p class="note">Thanh toán bằng chuyển khoản qua mã QR, xác nhận tự động sau khoảng 30 giây.</p>');
   dlgBody.querySelectorAll('[data-pack]').forEach(function(b){b.addEventListener('click',function(){checkout('pack-'+b.getAttribute('data-pack'),after);});});
+  dlgBody.querySelectorAll('[data-single]').forEach(function(b){b.addEventListener('click',function(){checkout('single-'+b.getAttribute('data-single'),after);});});
 }
 function openCombo(n,after){
   var lo=LO[n-1],ids=lo.ids.filter(function(i){return META[i].gia_k>0;});
@@ -1592,12 +1602,13 @@ function viewPricing(){
   app.innerHTML='<section class="noe-price-page" style="padding-top:20px"><div class="sec-head"><h2>Giá <span>& Credit</span></h2><p>Bạn có thể bắt đầu với Quiz miễn phí, chọn từng bài hoặc mở gói để khám phá nhiều hơn. Chi phí được hiển thị rõ trước khi làm.</p></div>'+
     '<div class="noe-credit-intro"><b>Credit là gì?</b><p>Credit là đơn vị dùng để mở các Quiz trả phí. Tùy nội dung, mỗi Quiz cần 1, 2 hoặc 4 credit. Bạn có thể chọn gói credit để làm những Quiz mình quan tâm, hoặc mở combo theo từng lộ trình.</p></div>'+
     '<div class="grid noe-price-tiers">'+tiers.map(function(t){return '<div class="card"><div class="lo-en">'+t[0]+'</div><div class="noe-price-amount">'+t[2]+'</div><p>'+t[1]+'</p><p style="margin-top:auto"><b>'+t[3]+' credit</b> · '+t[4]+'</p></div>';}).join('')+'</div></section>'+
-    '<section class="noe-price-section" style="padding-top:0"><div class="sec-head"><h2>Gói <span>Credit</span></h2><p>Nếu muốn làm nhiều Quiz ở các lộ trình khác nhau, bạn có thể dùng credit. Gói càng lớn, chi phí trung bình cho mỗi credit càng thấp.</p></div><div class="card"><div class="tscroll"><table><thead><tr><th>Gói credit</th><th class="num">Giá gói</th><th class="num">Giá/credit</th><th class="num">Tiết kiệm*</th><th></th></tr></thead><tbody>'+PACKS.map(function(p,i){return '<tr><td><b>'+p.n+' credit</b></td><td class="num">'+money(p.gia)+'</td><td class="num">'+money(Math.round(p.gia/p.n))+'</td><td class="num">'+p.tk+'</td><td class="num"><button class="btn btn-outline btn-sm" type="button" data-pack="'+i+'">Chọn gói</button></td></tr>';}).join('')+'</tbody></table></div><p class="note" style="margin-top:10px">*Mức tiết kiệm ước tính so với giá tham chiếu 49.000đ/credit. Credit không có thời hạn sử dụng. Thanh toán bằng chuyển khoản, xác nhận tự động sau khoảng 30 giây.</p></div></section>'+
+    '<section class="noe-price-section" style="padding-top:0"><div class="sec-head"><h2>Gói <span>Credit</span></h2><p>Nếu muốn làm nhiều Quiz ở các lộ trình khác nhau, bạn có thể dùng credit. Gói càng lớn, chi phí trung bình cho mỗi credit càng thấp.</p></div><div class="card"><div class="tscroll"><table><thead><tr><th>Gói credit</th><th class="num">Giá gói</th><th class="num">Giá/credit</th><th class="num">Tiết kiệm*</th><th></th></tr></thead><tbody><tr><td><b>1 credit</b> <span class="muted">(mua lẻ)</span></td><td class="num">49.000đ</td><td class="num">49.000đ</td><td class="num">–</td><td class="num"><button class="btn btn-outline btn-sm" type="button" data-single="1">Mua lẻ</button></td></tr>'+PACKS.map(function(p,i){return '<tr><td><b>'+p.n+' credit</b></td><td class="num">'+money(p.gia)+'</td><td class="num">'+money(Math.round(p.gia/p.n))+'</td><td class="num">'+p.tk+'</td><td class="num"><button class="btn btn-outline btn-sm" type="button" data-pack="'+i+'">Chọn gói</button></td></tr>';}).join('')+'</tbody></table></div><p class="note" style="margin-top:10px">*Mức tiết kiệm ước tính so với giá tham chiếu 49.000đ/credit. Credit không có thời hạn sử dụng. Thanh toán bằng chuyển khoản, xác nhận tự động sau khoảng 30 giây.</p></div></section>'+
     '<section class="noe-price-section" style="padding-top:0"><div class="sec-head"><h2>Combo <span>lộ trình</span></h2><p>Nếu muốn khám phá trọn một nhóm kỹ năng, bạn có thể mở combo của lộ trình đó thay vì chọn từng Quiz. Kết quả đã làm vẫn được giữ lại trong hồ sơ.</p></div><div class="card"><div class="tscroll"><table><thead><tr><th>Lộ trình</th><th class="num">Mua từng Quiz</th><th class="num">Giá combo</th><th class="num">Tiết kiệm</th><th></th></tr></thead><tbody>'+LO.map(function(l,i){return '<tr><td><b>'+esc(l.ten)+'</b><br><span class="muted" style="font-size:13px">Quiz '+l.ids[0]+'–'+l.ids[l.ids.length-1]+'</span></td><td class="num">'+money(l.le*1000)+'</td><td class="num"><b>'+money(l.combo*1000)+'</b></td><td class="num">'+Math.round((1-l.combo/l.le)*100)+'%</td><td class="num"><button class="btn btn-outline btn-sm" type="button" data-combo="'+(i+1)+'">Xem combo</button></td></tr>';}).join('')+'</tbody></table></div><p class="note" style="margin-top:10px">Combo mở các Quiz trả phí trong lộ trình. Giá combo không tự động trừ chi phí của những Quiz bạn đã mở riêng trước đó.</p></div></section>'+
     '<section class="noe-price-section" style="padding-top:0"><div class="sec-head"><h2>Trọn bộ <span>Communication Skills</span></h2><p>Mở toàn bộ 23 Quiz trả phí với một lần thanh toán và xem các kết quả được tổng hợp trong hồ sơ của bạn.</p></div><div class="offers noe-price-offers">'+
     '<div class="offer hi"><div class="tagline">Tự khám phá theo lộ trình</div><h3>Trọn bộ Communication Skills</h3><div class="big-p">990.000đ <s>2.177.000đ</s></div><ul><li>Mở toàn bộ 23 Quiz trả phí</li><li>Kết quả được bổ sung vào Hồ sơ Communication Skills</li><li>Những điều nổi bật và gợi ý phát triển dựa trên kết quả đã có</li></ul><button class="btn btn-pink" type="button" id="pFull">Xem gói trọn bộ</button></div>'+
     '</div></section>';
   app.querySelectorAll('[data-pack]').forEach(function(b){b.addEventListener('click',function(){checkout('pack-'+b.getAttribute('data-pack'));});});
+  app.querySelectorAll('[data-single]').forEach(function(b){b.addEventListener('click',function(){checkout('single-'+b.getAttribute('data-single'));});});
   app.querySelectorAll('[data-combo]').forEach(function(b){b.addEventListener('click',function(){openCombo(+b.getAttribute('data-combo'));});});
   document.getElementById('pFull').addEventListener('click',openFull);
 }
@@ -1664,13 +1675,14 @@ function quizIntro(m,q){
    (canStart(m)?'<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-dark" id="qStart" type="button"><span class="arrow"></span> Bắt đầu</button>':
     '<div class="nq-lock"><b>'+(ACC?'Bạn cần thêm credit để làm Quiz này':'Đăng nhập để làm Quiz này')+'</b><span class="muted" style="font-size:14px">'+(ACC?'Quiz cần '+cr(m)+' credit, bạn đang có '+S.credits+' credit. Bạn có thể mua gói credit hoặc mở combo cả lộ trình.':'Quiz này cần '+cr(m)+' credit. Tạo tài khoản miễn phí bằng email, sau đó chọn gói credit hoặc combo lộ trình để bắt đầu.')+'</span>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+(ACC?'':'<button class="btn btn-dark" id="qReg" type="button">Tạo tài khoản</button><button class="btn btn-ghost btn-sm" id="qLogin" type="button">Đã có tài khoản? Đăng nhập</button>')+
-    (ACC?'<button class="btn btn-pink" id="qPack" type="button">Chọn gói credit</button><button class="btn btn-outline" id="qCombo" type="button">Combo lộ trình '+m.lo_trinh+' · '+money(LO[m.lo_trinh-1].combo*1000)+'</button>':'')+'</div></div>'+
+    (ACC?'<button class="btn btn-dark" id="qSingle" type="button">Mua lẻ '+(cr(m)-S.credits)+' credit · '+money((cr(m)-S.credits)*49000)+'</button><button class="btn btn-pink" id="qPack" type="button">Chọn gói credit</button><button class="btn btn-outline" id="qCombo" type="button">Combo lộ trình '+m.lo_trinh+' · '+money(LO[m.lo_trinh-1].combo*1000)+'</button>':'')+'</div></div>'+
     '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">')+(S.results[m.id]?'<button class="btn btn-ghost btn-sm" id="qSee" type="button">Xem kết quả đã lưu</button>':'')+'</div></div>';
   shell(m,esc(m.ten),esc(LO[m.lo_trinh-1].en)+' · Quiz '+m.id,0,body,'');
   var qs=document.getElementById('qStart');if(qs)qs.addEventListener('click',function(){if(!canStart(m)){render('quiz-'+m.id);return;}QS.stage='run';render('quiz-'+m.id);});
   var back=function(){render('quiz-'+m.id);};
   var qr=document.getElementById('qReg');if(qr)qr.addEventListener('click',function(){openLogin(back,'register');});
   var ql=document.getElementById('qLogin');if(ql)ql.addEventListener('click',function(){openLogin(back,'login');});
+  var qsg=document.getElementById('qSingle');if(qsg)qsg.addEventListener('click',function(){checkout('single-'+(cr(m)-S.credits),back);});
   var qp=document.getElementById('qPack');if(qp)qp.addEventListener('click',function(){openPacks(back);});
   var qc=document.getElementById('qCombo');if(qc)qc.addEventListener('click',function(){openCombo(m.lo_trinh,back);});
   var se=document.getElementById('qSee');if(se)se.addEventListener('click',function(){QS={id:m.id,stage:'result'};render('quiz-'+m.id);});
@@ -1777,7 +1789,7 @@ function quizGate(m,q){
   var c=cr(m),enough=!!ACC&&S.credits>=c;
   var body='<div class="intro"><div class="hook">Kết quả của bạn đã sẵn sàng</div><p>Quiz này cần <b>'+c+' credit</b> ('+k(m.gia_k)+' giá tham chiếu khi mua lẻ). '+(ACC?'Bạn hiện có <b>'+S.credits+' credit</b>. ':'')+'Câu trả lời của bạn đã được giữ lại.</p>'+
    (enough?'<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-dark" id="gSpend" type="button">Dùng '+c+' credit để xem kết quả</button></div>':
-   '<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-pink" id="gPack" type="button">Chọn gói credit</button><button class="btn btn-outline" id="gCombo" type="button">Xem combo lộ trình '+m.lo_trinh+' · '+money(LO[m.lo_trinh-1].combo*1000)+'</button></div>'+
+   '<div style="display:flex;gap:12px;flex-wrap:wrap">'+(ACC?'<button class="btn btn-dark" id="gSingle" type="button">Mua lẻ '+(c-S.credits)+' credit · '+money((c-S.credits)*49000)+'</button>':'')+'<button class="btn btn-pink" id="gPack" type="button">Chọn gói credit</button><button class="btn btn-outline" id="gCombo" type="button">Xem combo lộ trình '+m.lo_trinh+' · '+money(LO[m.lo_trinh-1].combo*1000)+'</button></div>'+
    (ACC?'':'<p class="note">Đã mua credit hoặc combo trước đó? <button class="nq-link" id="gLogin" type="button">Đăng nhập bằng email</button> để dùng tiếp.</p>'))+'</div>';
   shell(m,'Xem kết quả',esc(m.ten),100,body,'');
   var sp=document.getElementById('gSpend');
@@ -1787,6 +1799,7 @@ function quizGate(m,q){
       if(j.success){toast('Đã dùng '+c+' credit');finishQuiz(m,q);}
       else{toast(j.error==='not_enough_credits'?'Bạn chưa đủ credit để mở kết quả này.':'Chưa mở được kết quả. Bạn thử lại sau ít phút nhé.');render('quiz-'+m.id);}
     }).catch(function(){toast('Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé.');sp.disabled=false;sp.textContent='Dùng '+c+' credit để xem kết quả';});});
+  var gsg=document.getElementById('gSingle');if(gsg)gsg.addEventListener('click',function(){checkout('single-'+(c-S.credits),function(){render('quiz-'+m.id);});});
   var gp=document.getElementById('gPack');if(gp)gp.addEventListener('click',function(){openPacks(function(){render('quiz-'+m.id);});});
   var gc=document.getElementById('gCombo');if(gc)gc.addEventListener('click',function(){openCombo(m.lo_trinh,function(){finishQuiz(m,q);});});
   var gl=document.getElementById('gLogin');if(gl)gl.addEventListener('click',function(){openLogin(function(){unlocked(m.id)?finishQuiz(m,q):render('quiz-'+m.id);});});
@@ -1940,17 +1953,20 @@ const state={page:0,ratings:{},style:{},other:{},context:'new',focus:null,detail
 function clearAnswers(){state.ratings={};state.style={};state.other={};state.context='new';state.focus=null;state.detail='';state.barrier=null;state.sampleKey=null;state.sampleEdited=false;}
 function markEdited(){if(state.sampleKey)state.sampleEdited=true;}
 
-const app={set innerHTML(h){document.getElementById('app').innerHTML='<div class="q00">'+h+'</div>';}};
+const app={set innerHTML(h){var p=state.page,pct=p===0?0:p>=6?100:Math.round(p/5*100);
+  document.getElementById('app').innerHTML='<section style="padding-top:20px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-go="home">&larr; Trang chủ</button></div>'+
+  '<div class="quiz q00-frame" id="quizBox"><div class="qhead"><div class="t"><b>'+(p>=6?'Kết quả · Quiz 00':'Bản đồ thế mạnh trò chuyện')+'</b><small>'+(p>=6?'Bản đồ thế mạnh trò chuyện':'Bắt đầu tại đây · Quiz 00')+'</small></div><div class="prog" aria-label="Tiến độ"><i style="width:'+pct+'%"></i></div></div>'+
+  '<div class="qbody"><div class="q00">'+h+'</div></div></div></section>';}};
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function stepBar(page){let group=page<=2?'01 · Những điều bạn muốn nói':page<=4?'02 · Cách bạn tham gia cuộc trò chuyện':'03 · Điều bạn muốn thử';return `<div class="step-head"><span class="q0-eyebrow">${group}</span><span class="muted" style="font-size:11px">Bước ${page}/5</span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${page}"><div style="width:${page*20}%"></div></div>`;}
 function nav(prev,next){return `<div class="button-row"><button class="btn btn-outline" type="button" data-nav="${prev}">Quay lại</button><button class="btn btn-dark" type="button" data-next="${next}">${next===6?'Xem kết quả của bạn':'Tiếp tục'}</button></div><div id="error" role="alert"></div>`;}
-function intro(){app.innerHTML=`<section class="paper q0-hero"><div class="q0-eyebrow">NOE QUIZ LAB · QUIZ 00 · MIỄN PHÍ</div><h1>Bản đồ thế mạnh<br>trò chuyện</h1><div class="hero-intro">
-<p>Mỗi người đều có một cách riêng để kết nối qua những cuộc trò chuyện.</p>
-<p>Có người dễ dàng mở lời bằng những câu chuyện đời thường, có người lại hào hứng khi trao đổi về những điều đáng suy ngẫm. Có người thích chia sẻ, cũng có người cảm thấy thoải mái hơn khi lắng nghe và đặt câu hỏi.</p>
-<p>Đôi khi, không phải bạn thiếu khả năng giao tiếp, mà chỉ là bạn chưa thực sự nhận ra đâu là cách trò chuyện phù hợp với mình.</p>
-<p>Bởi một cuộc trò chuyện thú vị không nhất thiết phải bắt đầu từ sự hoạt ngôn. Khả năng lắng nghe, sự tinh tế trong cách đặt câu hỏi hay những hiểu biết riêng của mỗi người đều có thể trở thành điểm khởi đầu cho một sự kết nối ý nghĩa.</p>
-<p>Thông qua bài Quiz này, NOE mời bạn khám phá những chủ đề mình quan tâm, cách mình thường tham gia vào các cuộc trò chuyện và những thế mạnh có thể phát huy. Từ đó, tìm ra cách kết nối tự nhiên, thoải mái và phù hợp hơn với chính mình.</p>
-</div><div class="pill-group"><span class="q0-pill">Khoảng 6–9 phút</span><span class="q0-pill">Không có đáp án đúng hay sai</span><span class="q0-pill">Kết quả mang tính tham khảo</span></div><div class="button-row"><button class="btn btn-dark" data-start>Bắt đầu Quiz</button></div><p class="q0-note" style="margin-top:18px">Câu trả lời và kết quả chỉ được lưu trên trình duyệt của bạn, không gửi lên máy chủ.</p></section>
+function intro(){app.innerHTML=`<div class="intro q00-intro"><div class="facts"><span class="chip">Quiz 00</span><span class="chip">Khám phá bản thân</span><span class="chip">~6–9 phút</span><span class="chip free">Miễn phí</span></div>
+<p class="lead">Mỗi người đều có một cách riêng để kết nối qua những cuộc trò chuyện. Có người dễ dàng mở lời bằng những câu chuyện đời thường, có người lại hào hứng khi trao đổi về những điều đáng suy ngẫm. Có người thích chia sẻ, cũng có người cảm thấy thoải mái hơn khi lắng nghe và đặt câu hỏi.</p>
+<div class="scene"><span>Điều có thể bạn chưa nhận ra</span>Đôi khi, không phải bạn thiếu khả năng giao tiếp, mà chỉ là bạn chưa thực sự nhận ra đâu là cách trò chuyện phù hợp với mình.</div>
+<p class="q00-more">Bởi một cuộc trò chuyện thú vị không nhất thiết phải bắt đầu từ sự hoạt ngôn. Khả năng lắng nghe, sự tinh tế trong cách đặt câu hỏi hay những hiểu biết riêng của mỗi người đều có thể trở thành điểm khởi đầu cho một sự kết nối ý nghĩa. Thông qua bài Quiz này, NOE mời bạn khám phá những chủ đề mình quan tâm, cách mình thường tham gia vào các cuộc trò chuyện và những thế mạnh có thể phát huy. Từ đó, tìm ra cách kết nối tự nhiên, thoải mái và phù hợp hơn với chính mình.</p>
+<div class="cost"><b>Miễn phí</b>Quiz này mở cho tất cả mọi người. Không có đáp án đúng hay sai, kết quả mang tính tham khảo.</div>
+<p class="note">Câu trả lời và kết quả chỉ được lưu trên trình duyệt của bạn, không gửi lên máy chủ.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-dark" type="button" data-start><span class="arrow"></span> Bắt đầu</button></div></div>
 `;}
 function drawTopic(t){let r=state.ratings[t.id]||{};let scale=(dim,labels,heading)=>`<div><div class="scale-title">${heading}</div><div class="scale" role="group" aria-label="${esc(heading)}: ${esc(t.name)}">${labels.map((lbl,i)=>`<button type="button" class="q0-opt ${r[dim]===i?'selected':''}" aria-pressed="${r[dim]===i}" data-topic="${t.id}" data-dim="${dim}" data-val="${i}">${lbl}</button>`).join('')}</div></div>`;return `<div class="topic-card"><div><div class="topic-title">${esc(t.name)}</div><div class="topic-desc">${esc(t.desc)}</div></div>${scale('interest',['Chưa','Ít','Khá','Rất'],'Bạn có muốn trò chuyện về chủ đề này không?')}${scale('share',['Chưa','Một ít','Khá nhiều','Rất nhiều'],'Bạn cảm thấy mình có nhiều điều để chia sẻ không?')}</div>`;}
 function drawTopics(p){let topics=TOPICS.slice(p===1?0:6,p===1?6:12);app.innerHTML=`<section class="paper">${stepBar(p)}<h2 class="section-title">${p===1?'Bạn thích trò chuyện về điều gì?':'Những điều khác bạn quan tâm'}</h2><p class="section-intro">Có những chuyện bạn muốn nghe mãi dù chưa biết nhiều; cũng có những điều bạn hiểu khá rõ nhưng không hứng thú nhắc đến. Với mỗi chủ đề, hãy chọn mức độ bạn muốn trò chuyện và mức độ bạn cảm thấy mình có điều để chia sẻ.</p><div class="topic-grid">${topics.map(drawTopic).join('')}</div>${nav(p-1,p+1)}<p class="q0-note" style="margin-top:12px">Hãy chọn theo cảm nhận hiện tại, không cần cân nhắc mình có đủ hiểu biết để nói về chủ đề ấy hay không.</p></section>`;}
@@ -2152,6 +2168,7 @@ function accSync(quiet){
 var ITEM_NAMES={'pack-0':'Gói 5 credit','pack-1':'Gói 12 credit','pack-2':'Gói 30 credit','full':'Trọn bộ Communication Skills (23 Quiz)'};
 function itemInfo(item){
   if(item.indexOf('pack-')===0){var p=PACKS[+item.slice(5)];return {label:ITEM_NAMES[item],price:p.gia};}
+  if(item.indexOf('single-')===0){var n=+item.slice(7);return {label:'Mua lẻ '+n+' credit',price:n*49000};}
   if(item.indexOf('combo-')===0){var n=+item.slice(6),lo=LO[n-1];return {label:'Combo lộ trình '+n+' · '+lo.ten,price:lo.combo*1000};}
   return {label:ITEM_NAMES.full,price:990000};
 }

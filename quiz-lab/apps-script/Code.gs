@@ -38,6 +38,10 @@ const CONFIG = {
 
 // Bảng giá: phải khớp với trang (NOE.packs, NOE.lo[].combo)
 const CATALOG = {
+  'single-1': { label: 'Mua lẻ 1 credit', price: 49000, credits: 1 },
+  'single-2': { label: 'Mua lẻ 2 credit', price: 98000, credits: 2 },
+  'single-3': { label: 'Mua lẻ 3 credit', price: 147000, credits: 3 },
+  'single-4': { label: 'Mua lẻ 4 credit', price: 196000, credits: 4 },
   'pack-0':  { label: 'Gói 5 credit',  price: 199000, credits: 5 },
   'pack-1':  { label: 'Gói 12 credit', price: 449000, credits: 12 },
   'pack-2':  { label: 'Gói 30 credit', price: 990000, credits: 30 },
@@ -89,6 +93,7 @@ function normPhone(p) {
   p = String(p || '').replace(/[^\d+]/g, '');
   if (p.indexOf('+84') === 0) p = '0' + p.slice(3);
   else if (p.indexOf('84') === 0 && p.length === 11) p = '0' + p.slice(2);
+  if (/^[1-9]\d{8}$/.test(p)) p = '0' + p;
   return p;
 }
 function normEmail(e) { return String(e || '').trim().toLowerCase(); }
@@ -130,7 +135,7 @@ function saveAccount(row, v) {
 function getOrCreateAccount(email, phone, name) {
   let a = findAccount('email', email);
   if (a) return a;
-  tab('Accounts').appendRow([email, phone, name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0]);
+  tab('Accounts').appendRow([email, phone ? "'" + phone : '', name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0]);
   return findAccount('email', email);
 }
 function ledger(email, type, detail, delta, after) { tab('Ledger').appendRow([new Date(), email, type, detail, delta, after]); }
@@ -188,7 +193,7 @@ function createOrder(d) {
   return withLock(function () {
     const orderId = Utilities.getUuid();
     const ck = nextCk();
-    tab('Orders').appendRow([orderId, new Date(), name, phone, email, d.item, item.label, item.price, discount, amount, ck, 'PENDING', '', '', '', '', '']);
+    tab('Orders').appendRow([orderId, new Date(), name, "'" + phone, email, d.item, item.label, item.price, discount, amount, ck, 'PENDING', '', '', '', '', '']);
     return {
       success: true, orderId: orderId, ckContent: ck, amount: amount, basePrice: item.price, discount: discount,
       discountLabel: discount ? 'Ưu đãi học viên webinar NOE' : '', itemLabel: item.label
