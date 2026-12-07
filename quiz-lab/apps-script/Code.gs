@@ -23,7 +23,7 @@ const CONFIG = {
   AI_SECRET: '__AI_SECRET__',             // giống biến NOE_AI_SECRET trên Vercel
 
   // Ưu đãi cho người đã mua vé webinar
-  WEBINAR_SHEET_ID: '__WEBINAR_SHEET_ID__',
+  WEBINAR_SHEET_ID: '1nHxRhjGGh8lXkZH4v5vcB4DlCaQ6zYVJh45QGkQ2ZKE', // NOE · Vé webinar 9–10/12
   WEBINAR_TAB: 'Orders',
   WEBINAR_DISCOUNT: 0.5,                  // giảm 50%
   WEBINAR_VOUCHER_END: '2026-12-20T23:59:59+07:00',
