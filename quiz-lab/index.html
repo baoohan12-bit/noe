@@ -975,7 +975,7 @@ function noeV6Form(m,q){
  '<div class="field"><label for="noeV6Text">Bài viết của bạn</label><textarea id="noeV6Text" maxlength="1200" placeholder="Viết theo cách bạn thực sự sẽ diễn đạt…">'+esc(w.text||'')+'</textarea><p class="hint" id="noeV6Count"></p></div>'+
  '<label class="noe-ai-check"><input type="checkbox" id="noeV6Consent"'+(w.consent?' checked':'')+'><span>Tôi đồng ý gửi bài viết đến dịch vụ phân tích để nhận phản hồi cá nhân hóa. Không nhập dữ liệu nhạy cảm hoặc thông tin nhận diện người khác.</span></label>'+
  
- '<p class="noe-v6-small">Phản hồi được tạo bằng AI dựa trên chính bài viết của bạn và các tiêu chí của Quiz. Nếu bạn không chọn gửi, bài viết vẫn được lưu trên trình duyệt, không có điểm số hay nhận xét giả.</p>'+
+ '<p class="noe-v6-small">Phản hồi được tạo riêng dựa trên chính bài viết của bạn và các tiêu chí của Quiz. Nếu bạn không chọn gửi, bài viết vẫn được lưu trên trình duyệt, không có điểm số hay nhận xét giả.</p>'+
  '<div class="noe-v6-actions"><button type="button" class="btn btn-dark" id="noeV6Submit">'+(QS.editV15Existing?'Lưu bổ sung và xem kết quả':'Lưu bài và xem kết quả')+'</button>'+(QS.editV15Existing?'<button type="button" class="btn btn-ghost btn-sm" id="noeV6Back">Quay lại kết quả</button>':(choice?'<button type="button" class="btn btn-ghost btn-sm" id="noeV6Back">Xem lại lựa chọn</button>':''))+'</div><p class="hint err" id="noeV6Error" role="status"></p></div>';
  shell(m,'Thực hành viết',esc(m.ten),95,body,'');
  var select=document.getElementById('noeV6Case');if(select)select.addEventListener('change',function(){w.scenarioIndex=+select.value;document.getElementById('noeV6CaseText').textContent=noeV6CaseContent(q,w.scenarioIndex);});
@@ -1106,7 +1106,7 @@ function composeQuiz14(m,q){
  '<div class="field"><label for="noe14Case">Chọn tình huống muốn thử</label><select id="noe14Case">'+NOE14_CASES.map(function(c,i){return '<option value="'+i+'"'+(idx===i?' selected':'')+'>'+(i+1)+'. '+esc(c.name)+'</option>';}).join('')+'</select></div>'+ 
  '<div class="case-box" id="noe14CaseText">'+esc(NOE14_CASES[idx].prompt)+'</div>'+ 
  '<div class="field"><label for="noe14Text">Bạn sẽ nói nguyên văn như thế nào?</label><textarea id="noe14Text" maxlength="1200" placeholder="Viết khoảng 2–5 câu như khi bạn đang trực tiếp trả lời trong cuộc họp…">'+esc(w.text||'')+'</textarea><p class="hint">Không cần viết câu trả lời hoàn hảo. Hãy viết theo cách bạn thực sự sẽ nói.</p><p class="hint" id="noe14Count"></p></div>'+ 
- '<label class="noe-ai-check"><input type="checkbox" id="noe14Consent" '+(w.agreeToAI?'checked':'')+'><span>Tôi đồng ý gửi câu trả lời viết đến dịch vụ AI để nhận nhận xét cá nhân hóa. Không nhập thông tin cá nhân nhạy cảm hoặc thông tin nhận diện người khác.</span></label><p class="hint">Phản hồi được tạo bằng AI dựa trên chính bài viết của bạn. Nếu bạn không chọn đồng ý, trang hiển thị nhận xét theo bộ tiêu chí định sẵn của Quiz.</p>'+ 
+ '<label class="noe-ai-check"><input type="checkbox" id="noe14Consent" '+(w.agreeToAI?'checked':'')+'><span>Tôi đồng ý gửi câu trả lời viết để nhận nhận xét cá nhân hóa. Không nhập thông tin cá nhân nhạy cảm hoặc thông tin nhận diện người khác.</span></label><p class="hint">Phản hồi được tạo riêng dựa trên chính bài viết của bạn. Nếu bạn không chọn đồng ý, trang hiển thị nhận xét theo bộ tiêu chí định sẵn của Quiz.</p>'+ 
  '<div style="display:flex;gap:12px;flex-wrap:wrap"><button type="button" id="noe14Submit" class="btn btn-dark">Xem nhận xét về câu trả lời <span class="arrow"></span></button><button type="button" id="noe14Back" class="btn btn-ghost btn-sm">Sửa lựa chọn</button></div><p class="hint" id="noe14Err" role="status"></p></div>';
  shell(m,'Thực hành viết',esc(m.ten),95,body,'');
  document.getElementById('noe14Case').addEventListener('change',function(){w.scenarioIndex=+this.value;document.getElementById('noe14CaseText').textContent=NOE14_CASES[w.scenarioIndex].prompt;});
@@ -1138,11 +1138,11 @@ function noe14WrittenFeedbackAI(w){
  '<div class="note" style="font-size:12px">'+esc(f.scope_note)+'</div></div>';
  if(w.revisedText){
   if(w.aiComparison){var c=w.aiComparison;
-   main+='<div class="noe-ai-report"><div class="eyebrow">So sánh hai lần viết · phản hồi AI</div><h2>'+esc(c.headline)+'</h2>'+ 
+   main+='<div class="noe-ai-report"><div class="eyebrow">So sánh hai lần viết</div><h2>'+esc(c.headline)+'</h2>'+ 
    '<div class="noe-compare"><div><b>Lần đầu</b><div class="noe-ai-answer">'+esc(w.text)+'</div></div><div><b>Lần viết lại</b><div class="noe-ai-answer">'+esc(w.revisedText)+'</div></div></div>'+ 
    '<div><h3>Điều đã thay đổi</h3>'+ (c.before_quote?'<div class="noe-ai-quote">Trước: “'+esc(c.before_quote)+'”</div>':'')+(c.after_quote?'<div class="noe-ai-quote">Sau: “'+esc(c.after_quote)+'”</div>':'')+'<p>'+esc(c.what_improved)+'</p></div>'+ 
    '<div><h3>Điều còn cần chú ý</h3><p>'+esc(c.what_still_needs_work)+'</p></div></div>';
-  }else main+='<div class="noe-ai-status" role="status">'+(noe14Busy?'AI đang so sánh hai bản viết...':esc(w.aiCompareError||'Chưa có phản hồi AI cho lần viết lại.'))+'</div>';
+  }else main+='<div class="noe-ai-status" role="status">'+(noe14Busy?'Đang so sánh hai bản viết...':esc(w.aiCompareError||'Chưa có phản hồi cho lần viết lại.'))+'</div>';
  }
  main+='<div class="noe-ai-actions"><button class="btn btn-outline" type="button" id="noe14Revise">'+(w.revisedText?'Sửa bản viết lần hai':'Viết lại và so sánh')+'</button>'+
  ((w.revisedText&&!w.aiComparison||w.aiError)&&!noe14Busy?'<button class="btn btn-dark btn-sm" id="noe14RetryAI" type="button">Thử phân tích lại</button>':'')+'</div>';
@@ -1167,13 +1167,13 @@ async function noe14RequestAI(mode){
    if(mode==='compare'){w.aiComparison=json.feedback;w.aiCompareVersion=json.version;}else{w.aiFeedback=json.feedback;w.aiFeedbackVersion=json.version;}
    save();
   }
- }catch(err){if(mode==='compare')w.aiCompareError=err.message||'Không thể so sánh hai bản viết.';else w.aiError=err.message||'Không thể nhận phản hồi AI.';save();}
+ }catch(err){if(mode==='compare')w.aiCompareError=err.message||'Không thể so sánh hai bản viết.';else w.aiError=err.message||'Không thể nhận phản hồi.';save();}
  finally{noe14Busy=false;if(route==='quiz-14'&&QS&&QS.stage==='result')render('quiz-14');}
 }
 function noe14ConnectThenRun(mode){if(!noeTok()){openLogin(function(){noe14RequestAI(mode);});return;}
  var code='';try{code=noeTok()||'';}catch(_){}
  if(code){noe14RequestAI(mode);return;}
- openDlg('<h3 id="dlgTitle">Kết nối phản hồi AI</h3><p class="muted">Để thử nghiệm bản AI thật, nhập mã truy cập nội bộ NOE đã cấp. Mã này không nằm trong mã nguồn trang web.</p><div class="field"><label for="noe14DialogCode">Mã truy cập AI thử nghiệm</label><input type="password" id="noe14DialogCode" autocomplete="off" /></div><button type="button" class="btn btn-dark" id="noe14DialogGo">Phân tích câu trả lời</button>');
+ openDlg('<h3 id="dlgTitle">Nhận phản hồi về bài viết</h3><p class="muted">Đăng nhập để nhận phản hồi về bài viết.</p><div class="field"><label for="noe14DialogCode">Mã truy cập</label><input type="password" id="noe14DialogCode" autocomplete="off" /></div><button type="button" class="btn btn-dark" id="noe14DialogGo">Phân tích câu trả lời</button>');
  document.getElementById('noe14DialogGo').addEventListener('click',function(){var v=document.getElementById('noe14DialogCode').value.trim();if(!v){toast('Bạn chưa nhập mã truy cập.');return;}try{void 0;}catch(_){}dlg.close();noe14RequestAI(mode);});
 }
 function noe14WrittenFeedback(rec){
@@ -1190,11 +1190,11 @@ function noe14WrittenFeedback(rec){
   var changes=labs.map(function(x){var before=a.flags[x[0]],after=b.flags[x[0]];return '<div class="row"><span>'+esc(x[1])+'</span><b>'+(!before&&after?'Đã thêm':before&&!after?'Không còn thấy':before&&after?'Có trong cả hai':'Chưa thấy')+'</b></div>';}).join('');
   cards+='<div class="ctx"><div class="eyebrow">So sánh hai lần viết</div><div class="noe-compare"><div><b>Lần đầu</b><blockquote>'+esc(w.text)+'</blockquote></div><div><b>Lần viết lại</b><blockquote>'+esc(revised)+'</blockquote></div></div><p class="muted" style="font-size:13px">Bảng đối chiếu ghi nhận sự xuất hiện của một số dấu hiệu ngôn ngữ; không phải điểm tiến bộ đã được xác nhận.</p>'+changes+'</div>';
  }
- return '<div id="noeWrittenFeedback" class="ctx"><div class="eyebrow">Nhận xét mẫu về bài viết · chưa phải AI</div>'+
-    (w.agreeToAI?'<div class="noe-ai-status" role="status"><b>'+(noe14Busy?'Đang phân tích câu trả lời bằng AI...':w.aiError?'Không nhận được phản hồi AI.':'Đã đồng ý gửi bài viết để phân tích bằng AI.')+'</b> '+esc(w.aiError||'')+'</div>':'<p class="noe-ai-status">Bạn chưa chọn gửi bài viết để nhận phản hồi AI. Nhận xét dưới đây dựa trên bộ tiêu chí định sẵn của Quiz.</p>')+
+ return '<div id="noeWrittenFeedback" class="ctx"><div class="eyebrow">Nhận xét theo bộ tiêu chí của Quiz</div>'+
+    (w.agreeToAI?'<div class="noe-ai-status" role="status"><b>'+(noe14Busy?'Đang phân tích câu trả lời...':w.aiError?'Chưa nhận được phản hồi.':'Đã đồng ý gửi bài viết để nhận phản hồi.')+'</b> '+esc(w.aiError||'')+'</div>':'<p class="noe-ai-status">Bạn chưa chọn gửi bài viết để nhận phản hồi cá nhân hóa. Nhận xét dưới đây dựa trên bộ tiêu chí định sẵn của Quiz.</p>')+
     cards+'</div>'+ 
- '<div class="noe-ai-actions"><button class="btn btn-outline" type="button" id="noe14Revise">'+(revised?'Sửa bản viết lần hai':'Viết lại và so sánh')+'</button>'+(w.agreeToAI&&!noe14Busy?'<button class="btn btn-dark btn-sm" type="button" id="noe14RetryAI">Thử phân tích bằng AI</button>':'')+'</div>'+
- '<div class="note" style="font-size:12px">Nhận xét này dựa trên bộ tiêu chí định sẵn của Quiz, không phải AI. Muốn nhận phản hồi AI, bạn làm lại Quiz 14 và chọn đồng ý gửi bài viết.</div>';
+ '<div class="noe-ai-actions"><button class="btn btn-outline" type="button" id="noe14Revise">'+(revised?'Sửa bản viết lần hai':'Viết lại và so sánh')+'</button>'+(w.agreeToAI&&!noe14Busy?'<button class="btn btn-dark btn-sm" type="button" id="noe14RetryAI">Nhận phản hồi về bài viết</button>':'')+'</div>'+
+ '<div class="note" style="font-size:12px">Nhận xét này dựa trên bộ tiêu chí định sẵn của Quiz. Muốn nhận phản hồi cá nhân hóa, bạn làm lại Quiz 14 và chọn đồng ý gửi bài viết.</div>';
 }
 function reviseQuiz14(m,q){
  var r=S.results['14'];if(!r||!r.written14){QS.stage='compose';return composeQuiz14(m,q);}
@@ -1509,7 +1509,7 @@ function noePProfile(){
   var tracks='<section class="noe-p-section"><div class="sec-head"><h2>Bản đồ <span>Communication Skills</span></h2><p>Kết quả được trình bày theo đúng loại bài: tự đánh giá, tình huống hay bài thực hành. Những dữ liệu khác nhau không được cộng thành một điểm chung.</p></div><div class="noe-p-tracks">'+LO.map(function(l,i){var firstWithResults=LO.findIndex(function(x){return x.ids.some(function(id){return active.includes(id);});});return noePTrack(i+1,preview,i===firstWithResults);}).join('')+'</div></section>';
   var demoTools='';var _unusedDemoTools='<div class="noe-p-tools">'+(demo.length?'<span class="muted">Có '+demo.length+' kết quả mẫu đang lưu trong trình duyệt.</span><button class="btn btn-outline btn-sm" type="button" id="noePTogglePreview">'+(preview?'Xem hồ sơ thật':'Xem dữ liệu mẫu')+'</button>':'<span class="muted">Muốn xem cấu trúc hồ sơ khi đã có đủ dữ liệu?</span><button class="btn btn-outline btn-sm" type="button" id="noePSeed">Tạo hồ sơ minh họa</button>')+'</div>';
   app.innerHTML='<section class="noe-p-head" style="padding-top:20px"><div class="sec-head"><div><div class="eyebrow">NOE Quiz Lab · People Skills</div><h2>Hồ sơ <span>cá nhân</span></h2></div><p>Mỗi Quiz mở ra một góc nhìn về cách bạn giao tiếp. Khi có đủ dữ liệu, những kết quả liên quan sẽ được đặt cạnh nhau để giúp bạn hiểu mình rõ hơn.</p></div>'+banner+progress+'</section>'+insightHtml+tracks+goals+
-    '<section class="noe-p-section"><div class="card"><b>Cách đọc hồ sơ này</b><p>Những điểm 1–5 phản ánh câu trả lời tự đánh giá, không phải điểm năng lực. Lựa chọn trong tình huống và bài viết được lưu như những bằng chứng riêng, không dùng để so sánh hoặc xếp hạng với thang tự đánh giá. Khi chưa có đủ dữ liệu, NOE không đưa ra kết luận kết hợp.</p><p class="note">Kết quả được lưu trên trình duyệt bạn dùng để làm Quiz, gồm kết quả gần nhất và tối đa ba lần làm trước của mỗi Quiz. Phản hồi AI chỉ được tạo khi bạn đồng ý gửi bài viết.</p>'+demoTools+'</div></section>';
+    '<section class="noe-p-section"><div class="card"><b>Cách đọc hồ sơ này</b><p>Những điểm 1–5 phản ánh câu trả lời tự đánh giá, không phải điểm năng lực. Lựa chọn trong tình huống và bài viết được lưu như những bằng chứng riêng, không dùng để so sánh hoặc xếp hạng với thang tự đánh giá. Khi chưa có đủ dữ liệu, NOE không đưa ra kết luận kết hợp.</p><p class="note">Kết quả được lưu trên trình duyệt bạn dùng để làm Quiz, gồm kết quả gần nhất và tối đa ba lần làm trước của mỗi Quiz. Phản hồi về bài viết chỉ được tạo khi bạn đồng ý gửi bài viết.</p>'+demoTools+'</div></section>';
   var el=document.getElementById('noePGoal');if(el)el.addEventListener('change',function(){S.profileGoal=this.value;save();noePProfile();});
   var btn=document.getElementById('noePSeed');if(btn)btn.addEventListener('click',function(){S.profilePreviewMode=true;seedAll();});
   btn=document.getElementById('noePTogglePreview');if(btn)btn.addEventListener('click',function(){S.profilePreviewMode=!S.profilePreviewMode;save();noePProfile();});
