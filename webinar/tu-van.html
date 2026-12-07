@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5efe7"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/noe.css"><script src="/config.js"></script><script src="/pixel.js"></script>
+<title>NOE · Đăng ký trao đổi tư vấn 1-1</title>
+<style>
+textarea,select{width:100%;padding:13px 14px;border:1px solid #d9c6b5;background:#fff;font:inherit;color:var(--ink);border-radius:0}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;border-color:var(--bronze)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;margin:0;padding:11px 14px;border:1px solid #e3d4c6;background:#fff;font-weight:400;font-size:14px;cursor:pointer}
+.opt input{width:auto;margin:5px 0 0;accent-color:var(--bronze)}
+.opt:has(input:checked){border-color:var(--bronze);background:#fbf3ec}
+.sec{font-family:var(--serif);font-size:22px;font-weight:600;margin:30px 0 2px;padding-top:20px;border-top:1px solid var(--line)}
+.is{background:var(--ivory);border:1px solid var(--line);padding:14px 16px;font-size:14px;margin:0 0 6px}
+.is p{margin:0}.is p+p{margin-top:6px}.is b{color:#b36b50}
+.consent{margin-top:22px}
+#done{display:none}
+</style></head><body>
+<header class="top"><a href="/"><img src="/logo.png" alt="NOE"></a></header>
+<main class="wrap"><div class="card">
+<div id="formbox">
+ <p class="eyebrow">Trao đổi tư vấn 1-1 · Miễn phí</p>
+ <h1>Tìm hiểu chương trình đồng hành cùng NOE</h1>
+ <p class="lead">Nếu điều bạn muốn cải thiện phức tạp hơn một Quiz, hoặc bạn muốn có người đồng hành theo một lộ trình, bạn để lại vài thông tin dưới đây. NOE sẽ liên hệ để hẹn một buổi trao đổi ngắn.</p>
+ <div class="is">
+  <p><b>Buổi này là:</b> Trao đổi về nhu cầu, mục tiêu của bạn và cùng xem chương trình chuyên sâu có phù hợp không.</p>
+  <p><b>Buổi này không phải:</b> Một phiên coaching hay trị liệu.</p>
+ </div>
+ <form id="f" novalidate>
+  <p class="sec">Thông tin liên hệ</p>
+  <label for="name">Họ và tên</label>
+  <input id="name" autocomplete="name" required maxlength="120">
+  <label for="phone">Số điện thoại (Zalo)</label>
+  <input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xx xxx xxx">
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="email" required placeholder="ban@email.com">
+
+  <p class="sec">Về công việc của bạn</p>
+  <label for="role">Vai trò hiện tại</label>
+  <select id="role" required>
+   <option value="">Chọn một</option>
+   <option>Nhân viên chuyên môn</option>
+   <option>Quản lý, trưởng nhóm</option>
+   <option>Founder, chủ doanh nghiệp</option>
+   <option>Freelancer, làm tự do</option>
+   <option>Khác</option>
+  </select>
+  <label>Hoàn cảnh giao tiếp bạn muốn cải thiện nhất <span style="font-weight:400;color:var(--muted)">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="ctx">
+   <label class="opt"><input type="checkbox" value="Trò chuyện riêng">Trò chuyện riêng với sếp, đồng nghiệp, khách hàng</label>
+   <label class="opt"><input type="checkbox" value="Thảo luận nhóm">Thảo luận nhóm</label>
+   <label class="opt"><input type="checkbox" value="Cuộc họp">Cuộc họp</label>
+   <label class="opt"><input type="checkbox" value="Nói trước nhiều người">Nói trước nhiều người</label>
+  </div>
+  <label for="goal">Điều bạn mong thay đổi trong 3 tháng tới</label>
+  <textarea id="goal" maxlength="1500" placeholder="Ví dụ: Mình muốn nêu được ý kiến trong cuộc họp có cấp trên mà không phải chuẩn bị quá lâu."></textarea>
+
+  <p class="sec">Sắp xếp buổi trao đổi</p>
+  <label>Bạn muốn bắt đầu khi nào?</label>
+  <div class="opts" id="when">
+   <label class="opt"><input type="radio" name="when" value="Trong tháng này">Trong tháng này</label>
+   <label class="opt"><input type="radio" name="when" value="Trong 1–3 tháng tới">Trong 1–3 tháng tới</label>
+   <label class="opt"><input type="radio" name="when" value="Đang tìm hiểu, chưa chắc">Mình đang tìm hiểu, chưa chắc</label>
+  </div>
+  <label>Khung giờ NOE có thể liên hệ <span style="font-weight:400;color:var(--muted)">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="slot">
+   <label class="opt"><input type="checkbox" value="Buổi trưa ngày thường">Buổi trưa ngày thường (12:00–13:30)</label>
+   <label class="opt"><input type="checkbox" value="Buổi tối ngày thường">Buổi tối ngày thường (19:00–21:00)</label>
+   <label class="opt"><input type="checkbox" value="Cuối tuần">Cuối tuần</label>
+  </div>
+  <label for="src">Bạn biết NOE qua đâu?</label>
+  <select id="src">
+   <option value="">Chọn một</option>
+   <option>Webinar “Khám phá trải nghiệm giao tiếp của bạn”</option>
+   <option>NOE Quiz Lab</option>
+   <option>Facebook, Instagram</option>
+   <option>Bạn bè giới thiệu</option>
+   <option>Khác</option>
+  </select>
+
+  <label class="opt consent"><input type="checkbox" id="ok">Mình hiểu đây là buổi trao đổi tìm hiểu nhu cầu, không phải một phiên coaching hay trị liệu, và đồng ý để NOE liên hệ qua Zalo hoặc email.</label>
+  <button class="btn" id="go" type="submit">Gửi đăng ký →</button>
+  <p class="error" id="err"></p>
+ </form>
+ <p class="note">NOE chỉ dùng thông tin này để liên hệ hẹn buổi trao đổi và không chia sẻ cho bên thứ ba.</p>
+</div>
+<div id="done">
+ <div class="check">✓</div>
+ <p class="eyebrow">Đã nhận đăng ký</p>
+ <h1>Cảm ơn bạn đã gửi thông tin</h1>
+ <p class="lead">NOE sẽ liên hệ qua Zalo hoặc email trong khung giờ bạn chọn để hẹn buổi trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.</p>
+ <p class="lead">Cần trao đổi sớm hơn, bạn nhắn NOE qua Zalo <a id="zl" href="https://zalo.me/0342580741">0342 580 741</a>.</p>
+</div>
+</div></main>
+<script>
+(function(){
+ var C=window.NOE_PAY||{}, f=document.getElementById('f'), btn=document.getElementById('go'), err=document.getElementById('err');
+ var qs=new URLSearchParams(location.search), utm=qs.get('utm_content')||qs.get('utm_source')||sessionStorage.getItem('noe_utm')||'';
+ if(qs.get('from')==='webinar'){document.getElementById('src').selectedIndex=1;}
+ function show(m){err.textContent=m;err.style.display='block';}
+ function vals(id){return [].slice.call(document.querySelectorAll('#'+id+' input:checked')).map(function(i){return i.value;});}
+ function phone(p){p=String(p||'').replace(/[^\d+]/g,'');if(p.indexOf('+84')===0)p='0'+p.slice(3);else if(p.indexOf('84')===0&&p.length===11)p='0'+p.slice(2);return p;}
+ f.addEventListener('submit',async function(e){
+  e.preventDefault(); err.style.display='none';
+  var g=function(id){return document.getElementById(id).value.trim();};
+  var d={name:g('name'),phone:phone(g('phone')),email:g('email').toLowerCase(),role:g('role'),contexts:vals('ctx').join(', '),
+         goal:g('goal'),when:vals('when').join(''),slots:vals('slot').join(', '),source:g('src'),utm:utm};
+  if(!d.name) return show('Bạn điền giúp NOE họ và tên nhé.');
+  if(!/^0\d{9,10}$/.test(d.phone)) return show('Số điện thoại chưa đúng. Bạn kiểm tra lại giúp NOE nhé.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return show('Email chưa đúng. Bạn kiểm tra lại giúp NOE nhé.');
+  if(!d.role) return show('Bạn chọn giúp NOE vai trò hiện tại nhé.');
+  if(!d.contexts) return show('Bạn chọn ít nhất một hoàn cảnh muốn cải thiện nhé.');
+  if(!d.when) return show('Bạn chọn giúp NOE thời điểm muốn bắt đầu nhé.');
+  if(!d.slots) return show('Bạn chọn ít nhất một khung giờ NOE có thể liên hệ nhé.');
+  if(!document.getElementById('ok').checked) return show('Bạn đánh dấu ô xác nhận ở cuối form giúp NOE nhé.');
+  if(!C.GAS_URL) return show('Form đang được kết nối. Bạn nhắn NOE qua Zalo '+(C.ZALO||'')+' nhé.');
+  btn.disabled=true; btn.textContent='Đang gửi...';
+  try{
+   var r=await fetch(C.GAS_URL,{method:'POST',body:JSON.stringify({action:'createConsult',data:d})});
+   var j=await r.json(); if(!j.success) throw new Error(j.error||'');
+   if(window.noeTrack) noeTrack('Lead',{content_name:'Tư vấn 1-1'},{eventID:'consult-'+j.id});
+   document.getElementById('formbox').style.display='none'; document.getElementById('done').style.display='block'; window.scrollTo(0,0);
+  }catch(x){
+   show('Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'')+'.');
+   btn.disabled=false; btn.textContent='Gửi đăng ký →';
+  }
+ });
+})();
+</script></body></html>
