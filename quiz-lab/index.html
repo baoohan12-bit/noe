@@ -1620,8 +1620,8 @@ function profileData(){
 function viewProfile(){return viewProfileSafe();
 
   var n=totalDone();
-  if(!n){app.innerHTML='<section style="padding-top:20px"><div class="sec-head"><h2>Hồ sơ <span>Communication Skills</span></h2></div><div class="empty"><b>Hồ sơ của bạn đang trống</b><span class="muted" style="max-width:52ch">Mỗi Quiz bạn hoàn thành sẽ được lưu và ghép vào đây. Khi hoàn thành đủ 24 Quiz, bạn sẽ thấy rõ thế mạnh của mình, những tình huống còn gặp khó khăn, ba kỹ năng nên ưu tiên và các gợi ý để tiếp tục rèn luyện.</span><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn btn-dark" type="button" data-go="quiz-00">Làm Quiz miễn phí</button><button class="btn btn-outline" type="button" id="btnSeed">Tạo hồ sơ mẫu để xem thử</button></div></div></section>';
-    document.getElementById('btnSeed').addEventListener('click',seedAll);return;}
+  if(!n){app.innerHTML='<section style="padding-top:20px"><div class="sec-head"><h2>Hồ sơ <span>Communication Skills</span></h2></div><div class="empty"><b>Hồ sơ của bạn đang trống</b><span class="muted" style="max-width:52ch">Mỗi Quiz bạn hoàn thành sẽ được lưu và ghép vào đây. Khi hoàn thành đủ 24 Quiz, bạn sẽ thấy rõ thế mạnh của mình, những tình huống còn gặp khó khăn, ba kỹ năng nên ưu tiên và các gợi ý để tiếp tục rèn luyện.</span><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn btn-dark" type="button" data-go="quiz-00">Làm Quiz miễn phí</button></div></div></section>';
+    return;}
   var rows=profileData();rows.sort(function(a,b){return b.sev-a.sev;});
   var seen={},top=[];rows.forEach(function(r){if(!seen[r.name]&&top.length<3){seen[r.name]=1;top.push(r);}});
   var strong=rows.slice().sort(function(a,b){return a.sev-b.sev;}),ss={},st=[];strong.forEach(function(r){if(!ss[r.name]&&st.length<3){ss[r.name]=1;st.push(r);}});
@@ -1631,8 +1631,7 @@ function viewProfile(){return viewProfileSafe();
   '<div class="card"><div class="eyebrow">3 thế mạnh nổi bật</div>'+st.map(function(t,i){return '<div class="prio"><span class="no" style="color:var(--teal)">'+(i+1)+'</span><span><b>'+esc(t.name)+'</b><small>Quiz '+t.id+' · mức cần cải thiện chỉ '+t.sev+'/100</small></span><button class="btn btn-ghost btn-sm" type="button" data-go="quiz-'+t.id+'">Xem</button></div>';}).join('')+'</div></div></section>'+
   '<section style="padding-top:0"><div class="sec-head"><h2>Từng <span>lộ trình</span></h2></div><div style="display:grid;gap:18px">'+LO.map(function(l,i){return '<div><div class="eyebrow" style="margin-bottom:10px">0'+(i+1)+' · '+esc(l.en)+'</div>'+loProfile(i+1)+'</div>';}).join('')+'</div></section>'+
   '<section style="padding-top:0"><div class="offers"><div class="offer hi"><div class="tagline">Bước tiếp theo</div><h3>Buổi trao đổi 1-1</h3><div class="big-p">Miễn phí</div><ul><li>30 phút cùng NOE để trao đổi về mục tiêu giao tiếp của bạn</li><li>Cùng xem chương trình đồng hành có phù hợp với bạn không</li><li>Bạn điền một form ngắn trước để NOE chuẩn bị cho buổi trao đổi</li></ul><a class="btn btn-outline" href="https://webinar.noe.com.vn/tu-van" target="_blank" rel="noopener">Đăng ký trao đổi</a></div>'+
-  '<div class="offer"><div class="tagline">Công cụ demo</div><h3>Hoàn tất hồ sơ mẫu</h3><ul><li>Tự điền các Quiz còn thiếu bằng dữ liệu ngẫu nhiên để xem hồ sơ đủ 24 Quiz</li><li>Không trừ credit</li></ul><button class="btn btn-outline" type="button" id="btnSeed">Điền các Quiz còn thiếu</button></div></div></section>';
-  document.getElementById('btnSeed').addEventListener('click',seedAll);
+  '</div></section>';
 }
 function randomAnswers(q,seed){
   var r=rng(seed||Math.floor(Math.random()*1e9));
