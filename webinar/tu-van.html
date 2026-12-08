@@ -13,11 +13,17 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
 .opt{display:flex;gap:12px;align-items:flex-start;margin:0;padding:11px 14px;border:1px solid #e3d4c6;background:#fff;font-weight:400;font-size:14px;cursor:pointer}
 .opt input{width:auto;margin:5px 0 0;accent-color:var(--bronze)}
 .opt:has(input:checked){border-color:var(--bronze);background:#fbf3ec}
+.opts.two{grid-template-columns:1fr 1fr}
 .sec{font-family:var(--serif);font-size:22px;font-weight:600;margin:30px 0 2px;padding-top:20px;border-top:1px solid var(--line)}
+.opt-l{font-weight:400;color:var(--muted)}
 .is{background:var(--ivory);border:1px solid var(--line);padding:14px 16px;font-size:14px;margin:0 0 6px}
 .is p{margin:0}.is p+p{margin-top:6px}.is b{color:#b36b50}
+.progress{display:flex;gap:8px;margin:22px 0 6px}.progress i{flex:1;height:4px;background:var(--line)}.progress i.on{background:var(--bronze)}
+.stepl{font-size:12px;color:var(--muted);margin:0}
 .consent{margin-top:22px}
-#done{display:none}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+#p2,#done{display:none}
+@media(max-width:420px){.opts.two{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top"><a href="/"><img src="/logo.png" alt="NOE"></a></header>
 <main class="wrap"><div class="card">
@@ -29,18 +35,57 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
   <p><b>Buổi này là:</b> Một buổi trao đổi 30 phút, miễn phí, về nhu cầu, mục tiêu của bạn và cùng xem chương trình chuyên sâu có phù hợp không.</p>
   <p><b>Buổi này không phải:</b> Một phiên coaching hay trị liệu.</p>
  </div>
+ <p class="hint" style="margin-top:12px">Form gồm 2 trang, khoảng 5 phút. Câu trả lời càng cụ thể, buổi trao đổi càng đi thẳng vào điều bạn cần.</p>
+
  <form id="f" novalidate>
+ <div id="p1">
+  <div class="progress"><i class="on"></i><i></i></div><p class="stepl">Trang 1/2 · Bạn và điều đang vướng</p>
+
   <p class="sec">Thông tin liên hệ</p>
   <label for="name">Họ và tên</label>
-  <input id="name" autocomplete="name" required maxlength="120">
+  <input id="name" autocomplete="name" maxlength="120">
   <label for="phone">Số điện thoại (Zalo)</label>
-  <input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xx xxx xxx">
+  <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
   <label for="email">Email</label>
-  <input id="email" type="email" autocomplete="email" required placeholder="ban@email.com">
+  <input id="email" type="email" autocomplete="email" placeholder="ban@email.com">
+
+  <p class="sec">Điều đang vướng</p>
+  <label>Hoàn cảnh giao tiếp bạn muốn cải thiện nhất <span class="opt-l">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="ctx">
+   <label class="opt"><input type="checkbox" value="Trò chuyện riêng">Trò chuyện riêng với sếp, đồng nghiệp, khách hàng</label>
+   <label class="opt"><input type="checkbox" value="Thảo luận nhóm">Thảo luận nhóm</label>
+   <label class="opt"><input type="checkbox" value="Cuộc họp">Cuộc họp</label>
+   <label class="opt"><input type="checkbox" value="Nói trước nhiều người">Nói trước nhiều người</label>
+  </div>
+  <label for="story">Kể ngắn một tình huống gần đây khiến bạn thấy mình cần thay đổi</label>
+  <textarea id="story" maxlength="2000" placeholder="Ví dụ: Tuần trước trong cuộc họp dự án, mình thấy kế hoạch thiếu thời gian kiểm thử nhưng chần chừ không nói. Hai tuần sau đúng phần đó bị trễ."></textarea>
+  <label>Điều này đang ảnh hưởng thế nào đến công việc của bạn? <span class="opt-l">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="impact">
+   <label class="opt"><input type="checkbox" value="Ý kiến hay bị bỏ qua">Ý kiến của mình hay bị bỏ qua</label>
+   <label class="opt"><input type="checkbox" value="Người khác nhận công">Người khác nhận công cho ý tưởng của mình</label>
+   <label class="opt"><input type="checkbox" value="Chậm thăng tiến">Chậm được thăng tiến hoặc giao trách nhiệm lớn hơn</label>
+   <label class="opt"><input type="checkbox" value="Khó dẫn dắt đội nhóm">Khó dẫn dắt đội nhóm</label>
+   <label class="opt"><input type="checkbox" value="Lỡ cơ hội với khách hàng, đối tác">Lỡ cơ hội với khách hàng hoặc đối tác</label>
+   <label class="opt"><input type="checkbox" value="Mất nhiều năng lượng">Mất nhiều năng lượng sau mỗi lần giao tiếp</label>
+   <label class="opt"><input type="checkbox" value="Khác">Khác</label>
+  </div>
+  <label>Nếu 6 tháng tới mọi thứ vẫn như hiện tại, bạn thấy thế nào?</label>
+  <div class="opts two" id="urgency">
+   <label class="opt"><input type="radio" name="urgency" value="Vẫn ổn">Vẫn ổn</label>
+   <label class="opt"><input type="radio" name="urgency" value="Hơi tiếc">Hơi tiếc</label>
+   <label class="opt"><input type="radio" name="urgency" value="Ảnh hưởng rõ">Ảnh hưởng rõ</label>
+   <label class="opt"><input type="radio" name="urgency" value="Rất cần thay đổi">Rất cần thay đổi</label>
+  </div>
+  <button class="btn" id="next" type="button">Tiếp tục · Trang 2 →</button>
+  <p class="error" id="err1"></p>
+ </div>
+
+ <div id="p2">
+  <div class="progress"><i class="on"></i><i class="on"></i></div><p class="stepl">Trang 2/2 · Công việc, mục tiêu và cách đồng hành</p>
 
   <p class="sec">Về công việc của bạn</p>
   <label for="role">Vai trò hiện tại</label>
-  <select id="role" required>
+  <select id="role">
    <option value="">Chọn một</option>
    <option>Nhân viên chuyên môn</option>
    <option>Quản lý, trưởng nhóm</option>
@@ -48,15 +93,68 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
    <option>Freelancer, làm tự do</option>
    <option>Khác</option>
   </select>
-  <label>Hoàn cảnh giao tiếp bạn muốn cải thiện nhất <span style="font-weight:400;color:var(--muted)">(chọn một hoặc nhiều)</span></label>
-  <div class="opts" id="ctx">
-   <label class="opt"><input type="checkbox" value="Trò chuyện riêng">Trò chuyện riêng với sếp, đồng nghiệp, khách hàng</label>
-   <label class="opt"><input type="checkbox" value="Thảo luận nhóm">Thảo luận nhóm</label>
-   <label class="opt"><input type="checkbox" value="Cuộc họp">Cuộc họp</label>
-   <label class="opt"><input type="checkbox" value="Nói trước nhiều người">Nói trước nhiều người</label>
+  <label for="field">Lĩnh vực bạn đang làm</label>
+  <input id="field" maxlength="120" placeholder="Ví dụ: Kỹ thuật phần mềm, tài chính, marketing">
+  <label>Số năm kinh nghiệm</label>
+  <div class="opts two" id="years">
+   <label class="opt"><input type="radio" name="years" value="Dưới 3 năm">Dưới 3 năm</label>
+   <label class="opt"><input type="radio" name="years" value="3–7 năm">3–7 năm</label>
+   <label class="opt"><input type="radio" name="years" value="7–12 năm">7–12 năm</label>
+   <label class="opt"><input type="radio" name="years" value="Trên 12 năm">Trên 12 năm</label>
   </div>
-  <label for="goal">Điều bạn mong thay đổi trong 3 tháng tới</label>
-  <textarea id="goal" maxlength="1500" placeholder="Ví dụ: Mình muốn nêu được ý kiến trong cuộc họp có cấp trên mà không phải chuẩn bị quá lâu."></textarea>
+  <label>Trong công việc, bạn giao tiếp nhiều nhất với ai? <span class="opt-l">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="audience">
+   <label class="opt"><input type="checkbox" value="Cấp trên">Cấp trên</label>
+   <label class="opt"><input type="checkbox" value="Đồng nghiệp ngang cấp">Đồng nghiệp ngang cấp</label>
+   <label class="opt"><input type="checkbox" value="Đội nhóm mình quản lý">Đội nhóm mình quản lý</label>
+   <label class="opt"><input type="checkbox" value="Khách hàng, đối tác">Khách hàng hoặc đối tác</label>
+   <label class="opt"><input type="checkbox" value="Ban lãnh đạo, nhà đầu tư">Ban lãnh đạo hoặc nhà đầu tư</label>
+  </div>
+
+  <p class="sec">Những gì bạn đã thử</p>
+  <label>Bạn đã thử những cách nào? <span class="opt-l">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="tried">
+   <label class="opt"><input type="checkbox" value="Sách, video, podcast">Sách, video, podcast</label>
+   <label class="opt"><input type="checkbox" value="Khóa học giao tiếp, thuyết trình">Khóa học giao tiếp hoặc thuyết trình</label>
+   <label class="opt"><input type="checkbox" value="Coaching, mentor">Coaching hoặc mentor</label>
+   <label class="opt"><input type="checkbox" value="Tự luyện tập">Tự luyện tập</label>
+   <label class="opt"><input type="checkbox" value="Chưa thử cách nào">Chưa thử cách nào</label>
+  </div>
+  <label for="worked">Điều gì đã giúp được, điều gì chưa? <span class="opt-l">(không bắt buộc)</span></label>
+  <textarea id="worked" maxlength="1500" style="min-height:90px"></textarea>
+
+  <p class="sec">Mục tiêu và cách đồng hành</p>
+  <label for="goal">Nếu 90 ngày tới diễn ra tốt, điều gì trong công việc của bạn sẽ khác đi?</label>
+  <textarea id="goal" maxlength="1500" placeholder="Ví dụ: Mình nêu được ý kiến trong cuộc họp có cấp trên mà không phải chuẩn bị quá lâu."></textarea>
+  <label>Bạn muốn được đồng hành theo hình thức nào?</label>
+  <div class="opts two" id="format">
+   <label class="opt"><input type="radio" name="format" value="Nhóm nhỏ">Nhóm nhỏ</label>
+   <label class="opt"><input type="radio" name="format" value="1-1">1-1</label>
+   <label class="opt"><input type="radio" name="format" value="Kết hợp cả hai">Kết hợp cả hai</label>
+   <label class="opt"><input type="radio" name="format" value="Chưa rõ">Chưa rõ</label>
+  </div>
+  <label>Mỗi tuần bạn có thể dành bao nhiêu thời gian để thực hành?</label>
+  <div class="opts" id="hours">
+   <label class="opt"><input type="radio" name="hours" value="Dưới 1 giờ">Dưới 1 giờ</label>
+   <label class="opt"><input type="radio" name="hours" value="1–2 giờ">1–2 giờ</label>
+   <label class="opt"><input type="radio" name="hours" value="Từ 3 giờ trở lên">Từ 3 giờ trở lên</label>
+  </div>
+
+  <p class="sec">Sẵn sàng đầu tư</p>
+  <label>Bạn dự định đầu tư cho việc phát triển kỹ năng này trong khoảng nào?</label>
+  <div class="opts" id="budget">
+   <label class="opt"><input type="radio" name="budget" value="Dưới 5 triệu">Dưới 5 triệu</label>
+   <label class="opt"><input type="radio" name="budget" value="5–15 triệu">5–15 triệu</label>
+   <label class="opt"><input type="radio" name="budget" value="15–30 triệu">15–30 triệu</label>
+   <label class="opt"><input type="radio" name="budget" value="Trên 30 triệu">Trên 30 triệu</label>
+   <label class="opt"><input type="radio" name="budget" value="Muốn nghe tư vấn trước">Mình muốn nghe tư vấn trước</label>
+  </div>
+  <label>Quyết định này do ai đưa ra?</label>
+  <div class="opts" id="decider">
+   <label class="opt"><input type="radio" name="decider" value="Tự quyết">Mình tự quyết</label>
+   <label class="opt"><input type="radio" name="decider" value="Công ty tài trợ">Công ty tài trợ</label>
+   <label class="opt"><input type="radio" name="decider" value="Cần trao đổi với gia đình">Cần trao đổi thêm với gia đình</label>
+  </div>
 
   <p class="sec">Sắp xếp buổi trao đổi</p>
   <label>Bạn muốn bắt đầu khi nào?</label>
@@ -65,7 +163,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
    <label class="opt"><input type="radio" name="when" value="Trong 1–3 tháng tới">Trong 1–3 tháng tới</label>
    <label class="opt"><input type="radio" name="when" value="Đang tìm hiểu, chưa chắc">Mình đang tìm hiểu, chưa chắc</label>
   </div>
-  <label>Khung giờ NOE có thể liên hệ <span style="font-weight:400;color:var(--muted)">(chọn một hoặc nhiều)</span></label>
+  <label>Khung giờ NOE có thể liên hệ <span class="opt-l">(chọn một hoặc nhiều)</span></label>
   <div class="opts" id="slot">
    <label class="opt"><input type="checkbox" value="Buổi trưa ngày thường">Buổi trưa ngày thường (12:00–13:30)</label>
    <label class="opt"><input type="checkbox" value="Buổi tối ngày thường">Buổi tối ngày thường (19:00–21:00)</label>
@@ -80,51 +178,89 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
    <option>Bạn bè giới thiệu</option>
    <option>Khác</option>
   </select>
+  <label for="quiz">Hoàn cảnh nổi bật nhất trong kết quả Quiz 02 của bạn <span class="opt-l">(nếu đã làm)</span></label>
+  <select id="quiz">
+   <option value="">Chưa làm, hoặc không nhớ</option>
+   <option>Trò chuyện riêng</option>
+   <option>Thảo luận nhóm</option>
+   <option>Cuộc họp</option>
+   <option>Nói trước nhiều người</option>
+  </select>
 
   <label class="opt consent"><input type="checkbox" id="ok">Mình hiểu đây là buổi trao đổi tìm hiểu nhu cầu, không phải một phiên coaching hay trị liệu, và đồng ý để NOE liên hệ qua Zalo hoặc email.</label>
-  <button class="btn" id="go" type="submit">Gửi đăng ký →</button>
+  <div class="row2"><button class="btn ghost" id="back" type="button">← Trang 1</button><button class="btn" id="go" type="submit">Gửi đăng ký →</button></div>
   <p class="error" id="err"></p>
+ </div>
  </form>
- <p class="note">NOE chỉ dùng thông tin này để liên hệ hẹn buổi trao đổi và không chia sẻ cho bên thứ ba.</p>
+ <p class="note">NOE chỉ dùng thông tin này để chuẩn bị và liên hệ hẹn buổi trao đổi, không chia sẻ cho bên thứ ba.</p>
 </div>
 <div id="done">
  <div class="check">✓</div>
  <p class="eyebrow">Đã nhận đăng ký</p>
  <h1>Cảm ơn bạn đã gửi thông tin</h1>
- <p class="lead">NOE sẽ liên hệ qua Zalo hoặc email trong khung giờ bạn chọn để hẹn buổi trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.</p>
- <p class="lead">Cần trao đổi sớm hơn, bạn nhắn NOE qua Zalo <a id="zl" href="https://zalo.me/0342580741">0342 580 741</a>.</p>
+ <p class="lead">NOE sẽ đọc kỹ những gì bạn chia sẻ và liên hệ qua Zalo hoặc email trong khung giờ bạn chọn để hẹn buổi trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.</p>
+ <p class="lead">Cần trao đổi sớm hơn, bạn nhắn NOE qua Zalo <a href="https://zalo.me/0342580741">0342 580 741</a>.</p>
 </div>
 </div></main>
 <script>
 (function(){
- var C=window.NOE_PAY||{}, f=document.getElementById('f'), btn=document.getElementById('go'), err=document.getElementById('err');
+ var C=window.NOE_PAY||{}, f=document.getElementById('f'), btn=document.getElementById('go');
  var qs=new URLSearchParams(location.search), utm=qs.get('utm_content')||qs.get('utm_source')||sessionStorage.getItem('noe_utm')||'';
  if(qs.get('from')==='webinar'){document.getElementById('src').selectedIndex=1;}
- function show(m){err.textContent=m;err.style.display='block';}
- function vals(id){return [].slice.call(document.querySelectorAll('#'+id+' input:checked')).map(function(i){return i.value;});}
+ var rid='TV'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+ var g=function(id){return document.getElementById(id).value.trim();};
+ function vals(id){return [].slice.call(document.querySelectorAll('#'+id+' input:checked')).map(function(i){return i.value;}).join(', ');}
  function phone(p){p=String(p||'').replace(/[^\d+]/g,'');if(p.indexOf('+84')===0)p='0'+p.slice(3);else if(p.indexOf('84')===0&&p.length===11)p='0'+p.slice(2);return p;}
+ function show(id,m){var e=document.getElementById(id);e.textContent=m;e.style.display='block';}
+ function hide(){['err','err1'].forEach(function(i){document.getElementById(i).style.display='none';});}
+ function page1(){
+  var d={rid:rid,name:g('name'),phone:phone(g('phone')),email:g('email').toLowerCase(),contexts:vals('ctx'),story:g('story'),impact:vals('impact'),urgency:vals('urgency'),utm:utm};
+  if(!d.name) return [null,'Bạn điền giúp NOE họ và tên nhé.'];
+  if(!/^0\d{9,10}$/.test(d.phone)) return [null,'Số điện thoại chưa đúng. Bạn kiểm tra lại giúp NOE nhé.'];
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return [null,'Email chưa đúng. Bạn kiểm tra lại giúp NOE nhé.'];
+  if(!d.contexts) return [null,'Bạn chọn ít nhất một hoàn cảnh muốn cải thiện nhé.'];
+  if(d.story.length<15) return [null,'Bạn kể ngắn giúp NOE một tình huống gần đây nhé, vài câu là đủ.'];
+  if(!d.impact) return [null,'Bạn chọn ít nhất một ảnh hưởng đến công việc nhé.'];
+  if(!d.urgency) return [null,'Bạn chọn giúp NOE câu về 6 tháng tới nhé.'];
+  return [d,''];
+ }
+ async function send(d,stage){
+  if(!C.GAS_URL) throw new Error('no url');
+  d.stage=stage;
+  var r=await fetch(C.GAS_URL,{method:'POST',body:JSON.stringify({action:'createConsult',data:d})});
+  var j=await r.json(); if(!j.success) throw new Error(j.error||''); return j;
+ }
+ document.getElementById('next').addEventListener('click',function(){
+  hide(); var r=page1(); if(!r[0]) return show('err1',r[1]);
+  // Lưu trước phần trang 1: ai dừng giữa chừng vẫn để lại thông tin (cùng mã, trang 2 sẽ cập nhật đè)
+  send(r[0],'Trang 1').catch(function(){});
+  document.getElementById('p1').style.display='none'; document.getElementById('p2').style.display='block';
+  window.scrollTo(0,document.getElementById('f').offsetTop-20);
+ });
+ document.getElementById('back').addEventListener('click',function(){
+  document.getElementById('p2').style.display='none'; document.getElementById('p1').style.display='block';
+ });
  f.addEventListener('submit',async function(e){
-  e.preventDefault(); err.style.display='none';
-  var g=function(id){return document.getElementById(id).value.trim();};
-  var d={name:g('name'),phone:phone(g('phone')),email:g('email').toLowerCase(),role:g('role'),contexts:vals('ctx').join(', '),
-         goal:g('goal'),when:vals('when').join(''),slots:vals('slot').join(', '),source:g('src'),utm:utm};
-  if(!d.name) return show('Bạn điền giúp NOE họ và tên nhé.');
-  if(!/^0\d{9,10}$/.test(d.phone)) return show('Số điện thoại chưa đúng. Bạn kiểm tra lại giúp NOE nhé.');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return show('Email chưa đúng. Bạn kiểm tra lại giúp NOE nhé.');
-  if(!d.role) return show('Bạn chọn giúp NOE vai trò hiện tại nhé.');
-  if(!d.contexts) return show('Bạn chọn ít nhất một hoàn cảnh muốn cải thiện nhé.');
-  if(!d.when) return show('Bạn chọn giúp NOE thời điểm muốn bắt đầu nhé.');
-  if(!d.slots) return show('Bạn chọn ít nhất một khung giờ NOE có thể liên hệ nhé.');
-  if(!document.getElementById('ok').checked) return show('Bạn đánh dấu ô xác nhận ở cuối form giúp NOE nhé.');
-  if(!C.GAS_URL) return show('Form đang được kết nối. Bạn nhắn NOE qua Zalo '+(C.ZALO||'')+' nhé.');
+  e.preventDefault(); hide();
+  var r=page1(); if(!r[0]){document.getElementById('back').click(); return show('err1',r[1]);}
+  var d=Object.assign(r[0],{role:g('role'),field:g('field'),years:vals('years'),audience:vals('audience'),tried:vals('tried'),worked:g('worked'),
+   goal:g('goal'),format:vals('format'),hours:vals('hours'),budget:vals('budget'),decider:vals('decider'),
+   when:vals('when'),slots:vals('slot'),source:g('src'),quiz:g('quiz')});
+  if(!d.role) return show('err','Bạn chọn giúp NOE vai trò hiện tại nhé.');
+  if(!d.years) return show('err','Bạn chọn giúp NOE số năm kinh nghiệm nhé.');
+  if(!d.goal) return show('err','Bạn chia sẻ giúp NOE điều mong thay đổi trong 90 ngày tới nhé.');
+  if(!d.format) return show('err','Bạn chọn giúp NOE hình thức đồng hành mong muốn nhé.');
+  if(!d.budget) return show('err','Bạn chọn giúp NOE khoảng đầu tư dự kiến nhé.');
+  if(!d.when) return show('err','Bạn chọn giúp NOE thời điểm muốn bắt đầu nhé.');
+  if(!d.slots) return show('err','Bạn chọn ít nhất một khung giờ NOE có thể liên hệ nhé.');
+  if(!document.getElementById('ok').checked) return show('err','Bạn đánh dấu ô xác nhận ở cuối form giúp NOE nhé.');
   btn.disabled=true; btn.textContent='Đang gửi...';
   try{
-   var r=await fetch(C.GAS_URL,{method:'POST',body:JSON.stringify({action:'createConsult',data:d})});
-   var j=await r.json(); if(!j.success) throw new Error(j.error||'');
+   var j=await send(d,'Hoàn tất');
    if(window.noeTrack) noeTrack('Lead',{content_name:'Tư vấn 1-1'},{eventID:'consult-'+j.id});
    document.getElementById('formbox').style.display='none'; document.getElementById('done').style.display='block'; window.scrollTo(0,0);
   }catch(x){
-   show('Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'')+'.');
+   show('err','Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'0342 580 741')+'.');
    btn.disabled=false; btn.textContent='Gửi đăng ký →';
   }
  });
