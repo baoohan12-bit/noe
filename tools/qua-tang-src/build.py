@@ -4,6 +4,7 @@ import base64, html, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
+OUT = HERE
 LOGO = base64.b64encode((HERE / 'logo.png').read_bytes()).decode()
 E = html.escape
 
@@ -136,7 +137,7 @@ def closing(title, n, para1, para2_quiz):
 <p style="margin-top:8mm">{E(para1[1])}</p>
 <p style="margin-top:4mm">{E(para2_quiz)}</p>
 <div class="offer"><b>Ưu đãi dành riêng cho người tham dự webinar</b>
-<p>NOE đã gửi mã ưu đãi gắn với email hoặc số điện thoại bạn dùng khi mua vé. Bạn xem chi tiết trong email từ hello.noevn@gmail.com hoặc trong nhóm Zalo của webinar.</p>
+<p>Bạn nhập email hoặc số điện thoại đã dùng khi mua vé ở bước thanh toán để được giảm 50% mọi gói trên NOE Quiz Lab, đến hết ngày 20/12.</p>
 <a class="cta" href="https://quiz.noe.com.vn">quiz.noe.com.vn →</a></div>
 <p class="contact">Cần hỗ trợ, bạn nhắn NOE qua Zalo 0342 580 741 hoặc email hello.noevn@gmail.com.</p>
 <p class="legal">Ghi chú: Tài liệu thuộc bản quyền của NOE, dành cho người tham dự webinar. Vui lòng không chia sẻ lại khi chưa có sự đồng ý của NOE.</p>''', title, n, 'dark')
@@ -162,7 +163,7 @@ def planner():
         '<p>Nếu lần này bạn vẫn chưa lên tiếng, hãy thử nhìn lại điều khiến mình chần chừ. Hiểu được điều đó cũng giúp bạn chuẩn bị tốt hơn cho lần sau.</p></div>', T, 2))
     ex = [('1 · Hoàn cảnh', 'Họp tiến độ dự án sáng thứ Hai. Có 6 người tham dự, trong đó có trưởng phòng.'),
           ('2 · Điều chính mình muốn nói', 'Mình muốn đề xuất lùi ngày ra mắt một tuần để kiểm tra lại số liệu thử nghiệm.'),
-          ('3 · Lý do mình muốn chia sẻ', 'Tỷ lệ lỗi tuần trước cao gấp đôi tuần trước đó. Nếu ra mắt ngay, đội hỗ trợ khách hàng có thể phải xử lý nhiều vấn đề hơn.'),
+          ('3 · Lý do mình muốn chia sẻ', 'Tỉ lệ lỗi tuần trước cao gấp đôi tuần trước đó. Nếu ra mắt ngay, đội hỗ trợ khách hàng có thể phải xử lý nhiều vấn đề hơn.'),
           ('4 · Câu mở lời của mình', '“Trước khi chốt ngày ra mắt, em muốn chia sẻ một điểm đáng lưu ý trong số liệu thử nghiệm tuần trước.”'),
           ('5 · Câu hỏi có thể gặp và cách trả lời', '“Lùi một tuần có ảnh hưởng đến kế hoạch truyền thông không?” Có một bài đăng cần dời sang tuần sau, nội dung vẫn giữ nguyên.'),
           ('6 · Thời điểm mình sẽ lên tiếng', 'Khi trưởng phòng hỏi về ngày ra mắt, trước khi cả nhóm đưa ra quyết định.'),
@@ -247,8 +248,8 @@ def sayit():
 TPL = [
  ('Bổ sung và làm rõ', [
   ('Bổ sung một ý chưa kịp nói', 'Khi cuộc họp đã chuyển sang chủ đề khác, hoặc bạn mới nghĩ ra ý muốn góp sau khi họp xong.',
-   '“Chị ơi, em có thêm một ý về ngân sách quảng cáo trong cuộc họp sáng nay. Quý trước, phần lớn khách quay lại mua hàng qua email nhắc đơn. Em nghĩ mình nên giữ ngân sách cho kênh này. Em gửi chị số liệu để mình xem trước cuộc họp thứ Sáu ạ.”',
-   'Bổ sung ý về ngân sách kênh email sau họp kế hoạch quý', ['Chào chị Lan,', 'Em muốn bổ sung một ý về ngân sách kênh bán hàng sau cuộc họp sáng nay. Quý trước, phần lớn khách quay lại mua hàng qua email nhắc đơn, nên em đề xuất giữ ngân sách cho kênh này thay vì cắt giảm. Em đính kèm số liệu ba tháng gần nhất. Mình có thể trao đổi thêm trong cuộc họp thứ Sáu được không ạ?', 'Em cảm ơn chị.']),
+   '“Chị ơi, em có thêm một ý về ngân sách kênh email trong cuộc họp sáng nay. Quý trước, phần lớn khách quay lại mua hàng qua email nhắc đơn. Em nghĩ mình nên giữ ngân sách cho kênh này. Em gửi chị số liệu để mình xem trước cuộc họp thứ Sáu ạ.”',
+   'Bổ sung ý về ngân sách kênh email sau họp kế hoạch quý', ['Chào chị Lan,', 'Em muốn bổ sung một ý về ngân sách kênh email sau cuộc họp sáng nay. Quý trước, phần lớn khách quay lại mua hàng qua email nhắc đơn, nên em đề xuất giữ ngân sách cho kênh này thay vì cắt giảm. Em đính kèm số liệu ba tháng gần nhất. Mình có thể trao đổi thêm trong cuộc họp thứ Sáu được không ạ?', 'Em cảm ơn chị.']),
   ('Làm rõ một đề xuất đã nói nhưng chưa trọn vẹn', 'Khi bạn đã chia sẻ ý kiến nhưng chưa nói rõ, hoặc nhận ra người nghe chưa hiểu đúng ý mình.',
    '“Anh ơi, em muốn làm rõ đề xuất lùi ngày ra mắt lúc chiều. Em đề xuất lùi một tuần để kiểm tra lại số liệu thử nghiệm, các hạng mục khác vẫn theo lịch cũ. Em gửi anh hai điểm chính để anh tiện xem ạ.”',
    'Làm rõ đề xuất lùi mốc ra mắt một tuần', ['Chào anh Minh,', 'Em muốn làm rõ đề xuất trong cuộc họp tiến độ chiều nay. Em đề xuất lùi ngày ra mắt một tuần để kiểm tra lại số liệu thử nghiệm; lịch thiết kế và truyền thông vẫn giữ nguyên. Tỉ lệ lỗi tuần trước cao gấp đôi tuần trước đó. Nếu cần, em có thể trình bày thêm trong 10 phút ở cuộc họp ngày mai ạ.']),
