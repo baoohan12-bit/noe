@@ -19,5 +19,7 @@ window.NOE_PAY = {
   // Nhóm Zalo dành cho người đã mua vé webinar 9–10/12
   ZALO_GROUP: 'https://zalo.me/g/yqpqwmptxcjmqfnyyrl1',
   // Meta Pixel "NOE Workshop" (TKQC 2) — ghi nhận lượt xem, đăng ký và mua vé
-  PIXEL_ID: '2483114602153995'
+  PIXEL_ID: '2483114602153995',
+  // Web app Apps Script nhận đánh giá webinar (trang /danh-gia) — xem tools/webinar-apps-script/DanhGia.gs
+  FEEDBACK_URL: ''
 };

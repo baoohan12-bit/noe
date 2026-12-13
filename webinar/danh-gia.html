@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5efe7"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/noe.css"><script src="/config.js"></script><script src="/pixel.js"></script>
+<title>NOE · Đánh giá webinar</title>
+<style>
+textarea{width:100%;padding:13px 14px;border:1px solid #d9c6b5;background:#fff;font:inherit;color:var(--ink);border-radius:0;min-height:96px;resize:vertical}
+textarea:focus{outline:2px solid var(--bronze);outline-offset:-1px;border-color:var(--bronze)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;margin:0;padding:11px 14px;border:1px solid #e3d4c6;background:#fff;font-weight:400;font-size:14px;cursor:pointer}
+.opt input{width:auto;margin:5px 0 0;accent-color:var(--bronze)}
+.opt:has(input:checked){border-color:var(--bronze);background:#fbf3ec}
+.opts.two{grid-template-columns:1fr 1fr}
+.sec{font-family:var(--serif);font-size:22px;font-weight:600;margin:30px 0 2px;padding-top:20px;border-top:1px solid var(--line)}
+.opt-l{font-weight:400;color:var(--muted)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale label{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border:1px solid #e3d4c6;background:#fff;cursor:pointer;font:600 18px var(--sans)}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label:has(input:checked){background:var(--bronze);border-color:var(--bronze);color:#fff}
+.scale label:has(input:focus-visible){outline:2px solid var(--bronze);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+#done{display:none}
+@media(max-width:420px){.opts.two{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><a href="/"><img src="/logo.png" alt="NOE"></a></header>
+<main class="wrap"><div class="card">
+<div id="formbox">
+ <p class="eyebrow">Đánh giá webinar · 2 phút</p>
+ <h1>Bạn thấy hai buổi vừa qua thế nào?</h1>
+ <p class="lead">Cảm nhận của bạn về webinar “Khám phá trải nghiệm giao tiếp của bạn” giúp NOE chuẩn bị những chương trình tiếp theo tốt hơn. Bạn có thể trả lời ẩn danh.</p>
+
+ <form id="f" novalidate>
+  <label>Nhìn chung, bạn hài lòng với webinar ở mức nào?</label>
+  <div class="scale" id="overall">
+   <label><input type="radio" name="overall" value="1">1</label>
+   <label><input type="radio" name="overall" value="2">2</label>
+   <label><input type="radio" name="overall" value="3">3</label>
+   <label><input type="radio" name="overall" value="4">4</label>
+   <label><input type="radio" name="overall" value="5">5</label>
+  </div>
+  <div class="ends"><span>Chưa hài lòng</span><span>Rất hài lòng</span></div>
+
+  <label>Nội dung có hữu ích với bạn không?</label>
+  <div class="opts two" id="useful">
+   <label class="opt"><input type="radio" name="useful" value="Rất hữu ích">Rất hữu ích</label>
+   <label class="opt"><input type="radio" name="useful" value="Hữu ích">Hữu ích</label>
+   <label class="opt"><input type="radio" name="useful" value="Bình thường">Bình thường</label>
+   <label class="opt"><input type="radio" name="useful" value="Ít hữu ích">Ít hữu ích</label>
+  </div>
+
+  <label>Cách truyền đạt của người chia sẻ</label>
+  <div class="opts two" id="delivery">
+   <label class="opt"><input type="radio" name="delivery" value="Dễ hiểu, cuốn hút">Dễ hiểu, cuốn hút</label>
+   <label class="opt"><input type="radio" name="delivery" value="Dễ hiểu">Dễ hiểu</label>
+   <label class="opt"><input type="radio" name="delivery" value="Bình thường">Bình thường</label>
+   <label class="opt"><input type="radio" name="delivery" value="Khó theo dõi">Khó theo dõi</label>
+  </div>
+
+  <label>Bạn đã dùng thử công cụ nào? <span class="opt-l">(chọn một hoặc nhiều)</span></label>
+  <div class="opts" id="tools">
+   <label class="opt"><input type="checkbox" value="Action Card">Action Card</label>
+   <label class="opt"><input type="checkbox" value="5-Minute Speak-up Planner">5-Minute Speak-up Planner</label>
+   <label class="opt"><input type="checkbox" value="NOE Quiz Lab">NOE Quiz Lab</label>
+   <label class="opt"><input type="checkbox" value="Chưa dùng thử">Chưa dùng thử</label>
+  </div>
+
+  <p class="sec">Chia sẻ thêm</p>
+  <label for="best">Điều bạn thấy giá trị nhất</label>
+  <textarea id="best" maxlength="1500"></textarea>
+  <label for="improve">Điều NOE có thể làm tốt hơn <span class="opt-l">(không bắt buộc)</span></label>
+  <textarea id="improve" maxlength="1500"></textarea>
+
+  <label>Bạn có muốn trao đổi 1-1 miễn phí 30 phút với NOE không?</label>
+  <div class="opts two" id="consult">
+   <label class="opt"><input type="radio" name="consult" value="Có">Có, mình muốn</label>
+   <label class="opt"><input type="radio" name="consult" value="Để sau">Để sau</label>
+  </div>
+
+  <label for="name">Tên của bạn <span class="opt-l">(không bắt buộc)</span></label>
+  <input id="name" autocomplete="name" maxlength="120">
+  <label for="contact">Email hoặc số điện thoại <span class="opt-l">(không bắt buộc, nếu muốn NOE liên hệ)</span></label>
+  <input id="contact" maxlength="120">
+
+  <button class="btn" id="go" type="submit">Gửi đánh giá →</button>
+  <p class="error" id="err"></p>
+ </form>
+ <p class="note">NOE chỉ dùng câu trả lời để cải thiện chương trình, không chia sẻ cho bên thứ ba.</p>
+</div>
+<div id="done">
+ <div class="check">✓</div>
+ <p class="eyebrow">Đã nhận đánh giá</p>
+ <h1>Cảm ơn bạn đã dành thời gian</h1>
+ <p class="lead">NOE sẽ đọc kỹ từng góp ý để những chương trình sau gần hơn với điều bạn cần.</p>
+ <div id="tv" style="display:none">
+  <p class="lead">Bạn muốn trao đổi 1-1: Bạn để lại vài thông tin ở form dưới đây để NOE chuẩn bị và hẹn lịch nhé.</p>
+  <a class="btn" href="/tu-van?from=webinar">Đăng ký trao đổi 1-1 →</a>
+ </div>
+</div>
+</div></main>
+<script>
+(function(){
+ var C=window.NOE_PAY||{}, URL_=C.FEEDBACK_URL, f=document.getElementById('f'), btn=document.getElementById('go');
+ var qs=new URLSearchParams(location.search), utm=qs.get('utm_content')||qs.get('utm_source')||'';
+ var rid='DG'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+ var g=function(id){return document.getElementById(id).value.trim();};
+ function vals(id){return [].slice.call(document.querySelectorAll('#'+id+' input:checked')).map(function(i){return i.value;}).join(', ');}
+ function show(m){var e=document.getElementById('err');e.textContent=m;e.style.display='block';}
+ f.addEventListener('submit',async function(e){
+  e.preventDefault(); document.getElementById('err').style.display='none';
+  var d={rid:rid,overall:vals('overall'),useful:vals('useful'),delivery:vals('delivery'),tools:vals('tools'),
+   best:g('best'),improve:g('improve'),consult:vals('consult'),name:g('name'),contact:g('contact'),utm:utm};
+  if(!d.overall) return show('Bạn chọn giúp NOE mức hài lòng từ 1 đến 5 nhé.');
+  if(!d.useful) return show('Bạn chọn giúp NOE mức độ hữu ích của nội dung nhé.');
+  if(!d.delivery) return show('Bạn chọn giúp NOE cảm nhận về cách truyền đạt nhé.');
+  if(!d.consult) return show('Bạn chọn giúp NOE câu về buổi trao đổi 1-1 nhé.');
+  btn.disabled=true; btn.textContent='Đang gửi...';
+  try{
+   if(!URL_) throw new Error('no url');
+   var r=await fetch(URL_,{method:'POST',body:JSON.stringify({action:'createFeedback',data:d})});
+   var j=await r.json(); if(!j.success) throw new Error(j.error||'');
+   document.getElementById('formbox').style.display='none'; document.getElementById('done').style.display='block';
+   if(d.consult==='Có') document.getElementById('tv').style.display='block';
+   window.scrollTo(0,0);
+  }catch(x){
+   show('Chưa gửi được đánh giá. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'0342 580 741')+'.');
+   btn.disabled=false; btn.textContent='Gửi đánh giá →';
+  }
+ });
+})();
+</script></body></html>
