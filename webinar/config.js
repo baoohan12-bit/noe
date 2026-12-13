@@ -21,5 +21,5 @@ window.NOE_PAY = {
   // Meta Pixel "NOE Workshop" (TKQC 2) — ghi nhận lượt xem, đăng ký và mua vé
   PIXEL_ID: '2483114602153995',
   // Web app Apps Script nhận đánh giá webinar (trang /danh-gia) — xem tools/webinar-apps-script/DanhGia.gs
-  FEEDBACK_URL: ''
+  FEEDBACK_URL: 'https://script.google.com/macros/s/AKfycbzXq0CiWbCbi8LAQXgDlhoX93SDrDZQUCqnEhEtzR3Tdyh2ibJI1N_yHggcfwZWyUMd/exec'
 };
