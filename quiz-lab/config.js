@@ -10,6 +10,6 @@ window.NOE_QL = {
   ZALO_URL: 'https://zalo.me/0342580741',
   PIXEL_ID: '2483114602153995',            // Meta Pixel dùng chung với trang vé webinar
   // Apps Script "NOE Quiz Lab Leads" (apps-script/Leads.gs). Để trống thì kết quả Quiz 02 mở đầy đủ như cũ.
-  LEAD_URL: '',
+  LEAD_URL: 'https://script.google.com/macros/s/AKfycbwgpU4BCGt-phq9NgfPgmMeWUr4MjdGN_42_aA08bMgohgajKBokFEvnAEaEIBfZ3z3/exec',
   GATE_FROM: '2026-12-20T17:00:00.000Z'    // 00:00 ngày 21/12 giờ VN; kết quả hoàn thành trước mốc này luôn xem được đầy đủ
 };
