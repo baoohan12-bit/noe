@@ -2376,6 +2376,10 @@ function render(r){
     else viewHome();
   }catch(e){app.innerHTML='<section><div class="empty"><b>Có lỗi khi hiển thị trang này</b><span class="muted">'+esc(String(e))+'</span><button class="btn btn-outline" type="button" data-go="home">Về trang chủ</button></div></section>';}
 }
+// Đến từ landing page: mở thẳng câu hỏi đầu tiên nếu chưa làm Quiz này
+(function(){var id=null;try{id=sessionStorage.getItem('noe-ql-start');sessionStorage.removeItem('noe-ql-start');}catch(e){}
+ if(id==='02'&&parse(location.hash)==='quiz-02'&&!S.results['02']&&QZ['02']){startQuiz('02');QS.stage='run';if(LAUNCH)LAUNCH.quizStart('02');}
+})();
 render(parse(location.hash));
 })();
 </script>

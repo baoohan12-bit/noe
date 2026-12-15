@@ -41,6 +41,7 @@
 
   window.noeLaunch={
     leadOn:!!C.LEAD_URL,gateFrom:C.GATE_FROM||'',
+    landingClick:function(pos){custom('LandingClick',{position:pos});},
     quizStart:function(id){custom('QuizStart',{quiz:id});},
     quizDone:function(id){custom('QuizComplete',{quiz:id});},
     lead:function(d){
