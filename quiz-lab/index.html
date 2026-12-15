@@ -1241,8 +1241,8 @@ function guessNote(m,q,rec){
  var g=null;try{g=localStorage.getItem('noe-ql-guess');}catch(e){}
  var st=safeLikert(q,rec.a||[]).filter(function(s){return s.mean!==null;}),mine=st.find(function(s){return s.key===g;});if(!mine)return '';
  var I=noeQ02Insight(st),top=I.tag?I.hi:null;
- return '<div class="noe-guess"><p><small>Bạn đã đoán</small><b>'+esc(mine.name)+'</b></p><p><small>Câu trả lời của bạn cho thấy</small><b>'+(top?esc(top.name):'Chưa có hoàn cảnh nổi bật')+'</b></p><p class="x">'+
-  (!top?'Mức e ngại của bạn ở bốn hoàn cảnh khá gần nhau.':top===mine?'Cảm nhận ban đầu và câu trả lời của bạn gặp nhau ở cùng một nơi.':'Lời đoán và câu trả lời chỉ về hai nơi khác nhau. Đây là điều đáng để bạn nhìn kỹ hơn.')+'</p></div>';
+ return '<div class="noe-guess"><p><small>Cảm nhận ban đầu của bạn</small><b>'+esc(mine.name)+'</b></p><p><small>Kết quả từ câu trả lời</small><b>'+(top?esc(top.name):'Chưa có hoàn cảnh nổi bật')+'</b></p><p class="x">'+
+  (!top?'Mức độ e ngại của bạn khá tương đồng ở cả bốn hoàn cảnh. Kết quả chưa cho thấy một hoàn cảnh nào nổi bật hơn rõ rệt.':top===mine?'Kết quả phù hợp với cảm nhận ban đầu của bạn về hoàn cảnh mình dễ e ngại nhất.':'Kết quả khác với điều bạn nghĩ ban đầu. Hãy thử nhìn lại phần diễn giải của cả hai hoàn cảnh để hiểu thêm sự khác biệt này.')+'</p></div>';
 }
 function leadLocked(m,rec){
  return !!(LAUNCH&&LAUNCH.leadOn&&m.id==='02'&&!ACC&&!S.leadDone&&!safeDatasetDemo(rec)&&rec.completedAt&&rec.completedAt>=LAUNCH.gateFrom);
