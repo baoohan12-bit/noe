@@ -61,6 +61,7 @@ function doPost(e) {
 // Chỉ gửi cho người đã đánh dấu đồng ý (marketing = TRUE) và chưa ngừng nhận.
 var TZ = 'Asia/Ho_Chi_Minh', GIO_GUI = 20, GIO_DUNG = 22;   // email 2–5 gửi trong khung 20:00–22:00
 var CHUA_LAI = 25;                                          // chừa hạn mức gửi trong ngày cho email xác nhận đơn và mã đăng nhập
+var WEB_URL = 'https://script.google.com/macros/s/AKfycbwgpU4BCGt-phq9NgfPgmMeWUr4MjdGN_42_aA08bMgohgajKBokFEvnAEaEIBfZ3z3/exec';   // ghi cố định: getUrl() trả về địa chỉ /dev mà khách không mở được
 var WEBINAR_SHEET = '1nHxRhjGGh8lXkZH4v5vcB4DlCaQ6zYVJh45QGkQ2ZKE';   // để bỏ qua người đã mua vé 9–10/12 ở email mời webinar
 
 function ngayVN(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
@@ -70,7 +71,7 @@ function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // Cách viết trong tab EmailMau: mỗi đoạn cách nhau một dòng trống; dòng bắt đầu bằng "- " là gạch đầu dòng; [[Chữ trên nút|link]] là nút; **chữ** là in đậm
 function dungEmail(mau, ten, token) {
   var chao = function (t) { return String(t).split('{TÊN}').join(String(ten || '').trim() || 'bạn'); };
-  var huy = ScriptApp.getService().getUrl() + '?huy=' + token, inline = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); };
+  var huy = WEB_URL + '?huy=' + token, inline = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); };
   var than = chao(mau.body).trim().split(/\n\s*\n/).map(function (p) {
     var nut = p.match(/^\[\[(.+?)\|(.+?)\]\]$/);
     if (nut) return '<p style="margin:26px 0"><a href="' + esc(nut[2]) + '" style="display:inline-block;background:#b84e24;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold">' + esc(nut[1]) + '</a></p>';
