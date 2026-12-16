@@ -1262,6 +1262,12 @@ function bindLead(m){
   S.leadDone=new Date().toISOString();save();render('quiz-'+m.id);window.scrollTo(0,0);toast('Đã mở kết quả của bạn');
  });
 }
+// Lời mời trao đổi 1-1 ở cuối kết quả Quiz 02; mở form rút gọn, kèm nguồn quảng cáo nếu có
+function consultCard(m,demo){
+ if(m.id!=='02'||demo)return '';
+ var u='';try{u=(JSON.parse(localStorage.getItem('noe-ql-src')||'{}').utm_content||'').replace(/[^\w-]/g,'').slice(0,40);}catch(e){}
+ return '<div class="ctx" id="consultCard"><div><div class="eyebrow" style="margin-bottom:6px">Khi bạn muốn trao đổi thêm</div><h3>Trao đổi 1-1 cùng NOE, 30 phút</h3></div><p class="cause">Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể dành 30 phút trò chuyện cùng NOE về điều mình đang gặp và hướng thực hành phù hợp. Buổi trao đổi này miễn phí.</p><div><a class="btn btn-outline" href="https://webinar.noe.com.vn/tu-van?from=quiz-02'+(u?'&utm_content='+u:'')+'" target="_blank" rel="noopener">Đăng ký trao đổi 1-1</a></div></div>';
+}
 function quizResultRefined(m,q){
  var rec=S.results[m.id];if(!rec){startQuiz(m.id);QS.stage='intro';return viewQuiz(m.id);}
  if(leadLocked(m,rec)){shell(m,'Quiz '+m.id+' · Hoàn thành',esc(m.ten),100,leadCard(),'');bindLead(m);return;}
@@ -1309,7 +1315,7 @@ function quizResultRefined(m,q){
   // Written analysis follows. The single 24-hour action closes both parts.
   var hasChoicePart=q.format==='scenario'||q.format==='accuracy';
   var resultSections=hasChoicePart?summary+reads+writtenBlock:((m.id==='14'||noeV6Supports(m.id))?writtenBlock+summary+reads:summary+reads+writtenBlock);
-  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+nxt+keep+scope+'</div></div></div></section>';
+  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+consultCard(m,demo)+nxt+keep+scope+'</div></div></div></section>';
  if(document.getElementById('revRolePanel'))document.querySelectorAll('.rtabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.rtabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.getElementById('revRolePanel').textContent=(window.__revisedRoles||{})[b.getAttribute('data-r')]||'';});});
  document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   var rev14=document.getElementById('noe14Revise');if(rev14)rev14.addEventListener('click',function(){QS.stage='revise';render('quiz-14');topScroll();});

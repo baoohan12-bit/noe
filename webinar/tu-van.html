@@ -22,20 +22,21 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
 .stepl{font-size:12px;color:var(--muted);margin:0}
 .consent{margin-top:22px}
 .row2{display:flex;gap:10px}.row2 .btn{flex:1}
-#p2,#done{display:none}
+#p2,#done,#book{display:none}
+body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
 @media(max-width:420px){.opts.two{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top"><a href="/"><img src="/logo.png" alt="NOE"></a></header>
 <main class="wrap"><div class="card">
 <div id="formbox">
  <p class="eyebrow">Trao đổi tư vấn 1-1 · Miễn phí</p>
- <h1>Tìm hiểu chương trình đồng hành cùng NOE</h1>
- <p class="lead">Nếu điều bạn muốn cải thiện phức tạp hơn một Quiz, hoặc bạn muốn có người đồng hành theo một lộ trình, bạn để lại vài thông tin dưới đây. NOE sẽ liên hệ để hẹn một buổi trao đổi ngắn.</p>
+ <h1 id="tt">Tìm hiểu chương trình đồng hành cùng NOE</h1>
+ <p class="lead" id="ld">Nếu điều bạn muốn cải thiện phức tạp hơn một Quiz, hoặc bạn muốn có người đồng hành theo một lộ trình, bạn để lại vài thông tin dưới đây. NOE sẽ liên hệ để hẹn một buổi trao đổi ngắn.</p>
  <div class="is">
   <p><b>Buổi này là:</b> Một buổi trao đổi 30 phút, miễn phí, về nhu cầu, mục tiêu của bạn và cùng xem chương trình chuyên sâu có phù hợp không.</p>
   <p><b>Buổi này không phải:</b> Một phiên coaching hay trị liệu.</p>
  </div>
- <p class="hint" style="margin-top:12px">Form gồm 2 trang, khoảng 5 phút. Câu trả lời càng cụ thể, buổi trao đổi càng đi thẳng vào điều bạn cần.</p>
+ <p class="hint" id="ht" style="margin-top:12px">Form gồm 2 trang, khoảng 5 phút. Câu trả lời càng cụ thể, buổi trao đổi càng đi thẳng vào điều bạn cần.</p>
 
  <form id="f" novalidate>
  <div id="p1">
@@ -59,7 +60,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
   </div>
   <label for="story">Kể ngắn một tình huống gần đây khiến bạn thấy mình cần thay đổi</label>
   <textarea id="story" maxlength="2000" placeholder="Ví dụ: Tuần trước trong cuộc họp dự án, mình thấy kế hoạch thiếu thời gian kiểm thử nhưng chần chừ không nói. Hai tuần sau đúng phần đó bị trễ."></textarea>
-  <label>Điều này đang ảnh hưởng thế nào đến công việc của bạn? <span class="opt-l">(chọn một hoặc nhiều)</span></label>
+  <div class="full"><label>Điều này đang ảnh hưởng thế nào đến công việc của bạn? <span class="opt-l">(chọn một hoặc nhiều)</span></label>
   <div class="opts" id="impact">
    <label class="opt"><input type="checkbox" value="Ý kiến hay bị bỏ qua">Ý kiến của mình hay bị bỏ qua</label>
    <label class="opt"><input type="checkbox" value="Người khác nhận công">Người khác nhận công cho ý tưởng của mình</label>
@@ -76,6 +77,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
    <label class="opt"><input type="radio" name="urgency" value="Ảnh hưởng rõ">Ảnh hưởng rõ</label>
    <label class="opt"><input type="radio" name="urgency" value="Rất cần thay đổi">Rất cần thay đổi</label>
   </div>
+  </div><div id="slotNgan"></div>
   <button class="btn" id="next" type="button">Tiếp tục · Trang 2 →</button>
   <p class="error" id="err1"></p>
  </div>
@@ -84,7 +86,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
   <div class="progress"><i class="on"></i><i class="on"></i></div><p class="stepl">Trang 2/2 · Công việc, mục tiêu và cách đồng hành</p>
 
   <p class="sec">Về công việc của bạn</p>
-  <label for="role">Vai trò hiện tại</label>
+  <div id="boxRole"><label for="role">Vai trò hiện tại</label>
   <select id="role">
    <option value="">Chọn một</option>
    <option>Nhân viên chuyên môn</option>
@@ -92,7 +94,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
    <option>Founder, chủ doanh nghiệp</option>
    <option>Freelancer, làm tự do</option>
    <option>Khác</option>
-  </select>
+  </select></div>
   <label for="field">Lĩnh vực bạn đang làm</label>
   <input id="field" maxlength="120" placeholder="Ví dụ: Kỹ thuật phần mềm, tài chính, marketing">
   <label>Số năm kinh nghiệm</label>
@@ -187,7 +189,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
    <option>Nói trước nhiều người</option>
   </select>
 
-  <label class="opt consent"><input type="checkbox" id="ok">Mình hiểu đây là buổi trao đổi tìm hiểu nhu cầu, không phải một phiên coaching hay trị liệu, và đồng ý để NOE liên hệ qua Zalo hoặc email.</label>
+  <label class="opt consent" id="boxOk"><input type="checkbox" id="ok">Mình hiểu đây là buổi trao đổi tìm hiểu nhu cầu, không phải một phiên coaching hay trị liệu, và đồng ý để NOE liên hệ qua Zalo hoặc email.</label>
   <div class="row2"><button class="btn ghost" id="back" type="button">← Trang 1</button><button class="btn" id="go" type="submit">Gửi đăng ký →</button></div>
   <p class="error" id="err"></p>
  </div>
@@ -198,7 +200,8 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
  <div class="check">✓</div>
  <p class="eyebrow">Đã nhận đăng ký</p>
  <h1>Cảm ơn bạn đã gửi thông tin</h1>
- <p class="lead">NOE sẽ đọc kỹ những gì bạn chia sẻ và liên hệ qua Zalo hoặc email trong khung giờ bạn chọn để hẹn buổi trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.</p>
+ <div id="book"><p class="lead">Còn một bước cuối: Bạn chọn khung giờ phù hợp để trao đổi cùng NOE.</p><a class="btn" id="bk" href="#" style="text-decoration:none;text-align:center;margin-bottom:26px">Chọn giờ trao đổi →</a></div>
+ <p class="lead" id="wait">NOE sẽ đọc kỹ những gì bạn chia sẻ và liên hệ qua Zalo hoặc email trong khung giờ bạn chọn để hẹn buổi trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.</p>
  <p class="lead">Cần trao đổi sớm hơn, bạn nhắn NOE qua Zalo <a href="https://zalo.me/0342580741">0342 580 741</a>.</p>
 </div>
 </div></main>
@@ -207,6 +210,17 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
  var C=window.NOE_PAY||{}, f=document.getElementById('f'), btn=document.getElementById('go');
  var qs=new URLSearchParams(location.search), utm=qs.get('utm_content')||qs.get('utm_source')||sessionStorage.getItem('noe_utm')||'';
  if(qs.get('from')==='webinar'){document.getElementById('src').selectedIndex=1;}
+ // Khách đến từ Quiz: form một trang, 5 mục. Phần còn lại NOE hỏi trực tiếp trong buổi trao đổi.
+ var from=qs.get('from')||'', NGAN=from.indexOf('quiz')===0, $=function(i){return document.getElementById(i);};
+ if(NGAN){
+  document.body.classList.add('ngan');
+  $('tt').textContent='Trao đổi 30 phút cùng NOE';
+  $('ld').textContent='Bạn vừa có thêm một góc nhìn về cách mình giao tiếp. Nếu muốn trò chuyện kỹ hơn về một tình huống cụ thể, bạn để lại vài thông tin để NOE chuẩn bị trước cho buổi trao đổi.';
+  $('ht').textContent='Form ngắn, khoảng 2 phút.'+(C.BOOKING_URL?' Sau khi gửi, bạn chọn khung giờ phù hợp với mình.':'');
+  $('slotNgan').append($('boxRole'),$('boxOk')); $('next').textContent='Gửi đăng ký →';
+  $('wait').textContent='NOE sẽ đọc kỹ những gì bạn chia sẻ và liên hệ qua Zalo hoặc email để hẹn giờ trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.';
+ }
+ if(/^https:\/\/calendar\.(google\.com|app\.google)\//.test(C.BOOKING_URL||'')){$('bk').href=C.BOOKING_URL;$('book').style.display='block';$('wait').style.display='none';}
  var rid='TV'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
  var g=function(id){return document.getElementById(id).value.trim();};
  function vals(id){return [].slice.call(document.querySelectorAll('#'+id+' input:checked')).map(function(i){return i.value;}).join(', ');}
@@ -220,8 +234,8 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return [null,'Email chưa đúng. Bạn kiểm tra lại giúp NOE nhé.'];
   if(!d.contexts) return [null,'Bạn chọn ít nhất một hoàn cảnh muốn cải thiện nhé.'];
   if(d.story.length<15) return [null,'Bạn kể ngắn giúp NOE một tình huống gần đây nhé, vài câu là đủ.'];
-  if(!d.impact) return [null,'Bạn chọn ít nhất một ảnh hưởng đến công việc nhé.'];
-  if(!d.urgency) return [null,'Bạn chọn giúp NOE câu về 6 tháng tới nhé.'];
+  if(!NGAN&&!d.impact) return [null,'Bạn chọn ít nhất một ảnh hưởng đến công việc nhé.'];
+  if(!NGAN&&!d.urgency) return [null,'Bạn chọn giúp NOE câu về 6 tháng tới nhé.'];
   return [d,''];
  }
  async function send(d,stage){
@@ -230,8 +244,21 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
   var r=await fetch(C.GAS_URL,{method:'POST',body:JSON.stringify({action:'createConsult',data:d})});
   var j=await r.json(); if(!j.success) throw new Error(j.error||''); return j;
  }
+ function xong(j){
+  if(window.noeTrack) noeTrack('Schedule',{content_name:'Tư vấn 1-1'},{eventID:'consult-'+j.id});
+  $('formbox').style.display='none'; $('done').style.display='block'; window.scrollTo(0,0);
+ }
+ async function guiNgan(d){
+  if(!g('role')) return show('err1','Bạn chọn giúp NOE vai trò hiện tại nhé.');
+  if(!$('ok').checked) return show('err1','Bạn đánh dấu ô xác nhận giúp NOE nhé.');
+  Object.assign(d,{role:g('role'),source:'NOE Quiz Lab',budget:'Hỏi khi trao đổi',slots:C.BOOKING_URL?'Khách tự đặt lịch':'NOE liên hệ hẹn giờ',quiz:from==='quiz-02'?'Đã làm Quiz 02':''});
+  var b=$('next'); b.disabled=true; b.textContent='Đang gửi...';
+  try{ xong(await send(d,'Hoàn tất')); }
+  catch(x){ show('err1','Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'0342 580 741')+'.'); b.disabled=false; b.textContent='Gửi đăng ký →'; }
+ }
  document.getElementById('next').addEventListener('click',function(){
   hide(); var r=page1(); if(!r[0]) return show('err1',r[1]);
+  if(NGAN) return guiNgan(r[0]);
   // Lưu trước phần trang 1: ai dừng giữa chừng vẫn để lại thông tin (cùng mã, trang 2 sẽ cập nhật đè)
   send(r[0],'Trang 1').catch(function(){});
   document.getElementById('p1').style.display='none'; document.getElementById('p2').style.display='block';
@@ -257,8 +284,7 @@ textarea:focus,select:focus{outline:2px solid var(--bronze);outline-offset:-1px;
   btn.disabled=true; btn.textContent='Đang gửi...';
   try{
    var j=await send(d,'Hoàn tất');
-   if(window.noeTrack) noeTrack('Lead',{content_name:'Tư vấn 1-1'},{eventID:'consult-'+j.id});
-   document.getElementById('formbox').style.display='none'; document.getElementById('done').style.display='block'; window.scrollTo(0,0);
+   xong(j);
   }catch(x){
    show('err','Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'0342 580 741')+'.');
    btn.disabled=false; btn.textContent='Gửi đăng ký →';
