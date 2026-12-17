@@ -2,6 +2,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {"source": "/(.*)", "has": [{"type": "host", "value": {"eq": "noe.com.vn"}}], "destination": "https://quiz.noe.com.vn/", "permanent": false},
+    {"source": "/(.*)", "has": [{"type": "host", "value": {"eq": "www.noe.com.vn"}}], "destination": "https://quiz.noe.com.vn/", "permanent": false},
     {"source": "/t:tuyen(\\d{2}):bai(\\d{2})", "destination": "/lam-quiz?utm_source=facebook&utm_medium=organic&utm_campaign=30ngay&utm_content=T:tuyen-:bai", "permanent": false},
     {"source": "/th:tuyen(\\d{2}):bai(\\d{2})", "destination": "/lam-quiz?utm_source=threads&utm_medium=organic&utm_campaign=30ngay&utm_content=T:tuyen-:bai", "permanent": false},
     {"source": "/ig", "destination": "/lam-quiz?utm_source=instagram&utm_medium=organic&utm_campaign=30ngay&utm_content=bio", "permanent": false}
