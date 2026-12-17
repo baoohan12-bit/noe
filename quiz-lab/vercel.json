@@ -1,6 +1,11 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {"source": "/t:tuyen(\\d{2}):bai(\\d{2})", "destination": "/lam-quiz?utm_source=facebook&utm_medium=organic&utm_campaign=30ngay&utm_content=T:tuyen-:bai", "permanent": false},
+    {"source": "/th:tuyen(\\d{2}):bai(\\d{2})", "destination": "/lam-quiz?utm_source=threads&utm_medium=organic&utm_campaign=30ngay&utm_content=T:tuyen-:bai", "permanent": false},
+    {"source": "/ig", "destination": "/lam-quiz?utm_source=instagram&utm_medium=organic&utm_campaign=30ngay&utm_content=bio", "permanent": false}
+  ],
   "functions": { "api/*.js": { "maxDuration": 60 } },
   "headers": [
     { "source": "/(.*)", "headers": [ { "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" } ] }
