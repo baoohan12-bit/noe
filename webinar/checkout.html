@@ -25,7 +25,7 @@
 <script>
 (function(){
  var C=window.NOE_PAY||{}, o=JSON.parse(sessionStorage.getItem('noe_order')||'{}');
- if(!o.orderId){location.replace('/dang-ky');return;}
+ if(!o.orderId||C.REG_OPEN===false){location.replace('/dang-ky');return;}
  function vnd(n){return Number(n).toLocaleString('en-US').replace(/,/g,'.')+'đ';}
  var amount=o.amount||C.PRICE;
  if(window.noeTrack) noeTrack('InitiateCheckout',{value:amount,currency:'VND',num_items:1},{eventID:'ic-'+o.orderId});

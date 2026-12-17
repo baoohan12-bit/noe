@@ -2,6 +2,9 @@
 // NOE · Cấu hình cổng thanh toán
 // ============================================================
 window.NOE_PAY = {
+  // false = đang đóng đăng ký, trang thanh toán chuyển về /dang-ky. Khi mở đợt mới: đổi thành true và khôi phục
+  // index.html, dang-ky.html từ commit c065c41 rồi sửa ngày
+  REG_OPEN: false,
   // Link Web app của Apps Script (đã điền sẵn)
   GAS_URL: 'https://script.google.com/macros/s/AKfycbwBfRmvRIbr6ALtu-PM2gRlD1OS0YApLhk_vhPaEGc8hJbs15h87WmVxQi2-UBqzrc/exec',
   // Số VA của Sepay (bắt đầu bằng VQRQ...) — dùng để tạo mã QR
