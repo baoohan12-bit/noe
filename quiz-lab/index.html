@@ -706,7 +706,7 @@ function safeNextAction(q){
 /* Giai đoạn 1, vòng 2: giữ trải nghiệm kết quả V2 với diễn giải đúng loại bằng chứng.
    Thang 1–5 chỉ áp dụng cho bài tự đánh giá, là trung bình các câu trả lời có đảo chiều.
    Phản hồi tình huống và bài thực hành KHÔNG tự nhận là điểm kỹ năng chuẩn hóa. */
-function revisedMeanLevel(v){return v<2.5?'low':v<=3.5?'mid':'high';}
+function revisedMeanLevel(v){return v<2.5?'low':v<3.5?'mid':'high';}
 function revisedSummary01(stats,q){
   var vals={};stats.forEach(function(x){vals[x.key]=x.mean;});
   var a=vals.a,b=vals.b,c=vals.c,d=vals.d;
@@ -781,7 +781,7 @@ function noeQ02Insight(has){
   var others=has.filter(function(s){return s!==hi;}),avgO=others.length?others.reduce(function(a,s){return a+s.mean;},0)/others.length:hi.mean;
   var NOTAG=['Bạn thường cảm thấy e ngại khi giao tiếp','Bạn khá thoải mái trong các hoàn cảnh giao tiếp','Chưa có một hoàn cảnh giao tiếp nổi bật rõ ràng'];
   var I;
-  if(all(function(s){return s.mean>3.5;}))I={t:NOTAG[0],n:'Dù là trò chuyện riêng hay trình bày trước nhiều người, bạn đều có xu hướng cảm thấy e ngại. Có thể những lúc giao tiếp, bạn vừa nghĩ về điều mình muốn nói, vừa lo lắng người khác sẽ nhìn nhận mình thế nào. Điều đó không có nghĩa là bạn không biết giao tiếp. Bạn có thể bắt đầu từ những cuộc trò chuyện ngắn, ít áp lực để dần cảm thấy thoải mái hơn.',w:'Đôi khi bạn có ý kiến muốn chia sẻ, nhưng vì mải giữ bình tĩnh hoặc cân nhắc cách nói mà cuối cùng lại chọn im lặng. Hãy bắt đầu với những ý kiến ngắn mà bạn đã nắm rõ.',q:'Khi giao tiếp, bạn lo người khác đánh giá năng lực của mình hay lo họ có ấn tượng không tốt về mình? Quiz 03 sẽ giúp bạn hiểu rõ hơn điều mình đang bận tâm.'};
+  if(all(function(s){return s.mean>=3.5;}))I={t:NOTAG[0],n:'Dù là trò chuyện riêng hay trình bày trước nhiều người, bạn đều có xu hướng cảm thấy e ngại. Có thể những lúc giao tiếp, bạn vừa nghĩ về điều mình muốn nói, vừa lo lắng người khác sẽ nhìn nhận mình thế nào. Điều đó không có nghĩa là bạn không biết giao tiếp. Bạn có thể bắt đầu từ những cuộc trò chuyện ngắn, ít áp lực để dần cảm thấy thoải mái hơn.',w:'Đôi khi bạn có ý kiến muốn chia sẻ, nhưng vì mải giữ bình tĩnh hoặc cân nhắc cách nói mà cuối cùng lại chọn im lặng. Hãy bắt đầu với những ý kiến ngắn mà bạn đã nắm rõ.',q:'Khi giao tiếp, bạn lo người khác đánh giá năng lực của mình hay lo họ có ấn tượng không tốt về mình? Quiz 03 sẽ giúp bạn hiểu rõ hơn điều mình đang bận tâm.'};
   else if(all(function(s){return s.mean<2.5;}))I={t:NOTAG[1],n:'Kết quả cho thấy bạn ít cảm thấy e ngại ở cả bốn hoàn cảnh giao tiếp. Dù nói chuyện riêng, tham gia thảo luận hay trình bày trước nhiều người, bạn nhìn chung không gặp nhiều áp lực về mặt cảm xúc. Đây là một thuận lợi để bạn tiếp tục phát triển cách giao tiếp của mình.',w:'Nếu đôi lúc bạn vẫn thấy ý kiến của mình chưa được hiểu đúng hoặc chưa được đón nhận, bạn có thể tìm hiểu thêm về cách diễn đạt và cách người nghe tiếp nhận thông tin.',q:'Dù khá thoải mái khi giao tiếp, bạn có bao giờ nghĩ lại về những điều mình đã nói và băn khoăn không biết người khác nghĩ gì không? Quiz 03 sẽ giúp bạn tìm hiểu thêm về điều này.'};
   else if(lo.key==='rieng'&&(hi.key==='hop'||hi.key==='dong')&&gap>=1.0)I={t:'Bạn thoải mái hơn khi trò chuyện riêng',n:'Bạn có xu hướng cảm thấy thoải mái hơn khi trò chuyện với một người, nhưng lại dè dặt hơn khi có nhiều người cùng lắng nghe. Có thể bạn biết rõ mình muốn nói gì, chỉ là khi được nhiều người chú ý, việc nói ra trở nên khó khăn hơn. Sự khác biệt này không đủ để kết luận rằng bạn thiếu khả năng diễn đạt trước tập thể.',w:'Bạn có thể chia sẻ suy nghĩ khá tự nhiên khi làm việc riêng với đồng nghiệp, nhưng ít lên tiếng hơn trong cuộc họp hoặc buổi trình bày. Hãy thử mang một ý bạn từng trao đổi riêng vào một cuộc họp phù hợp để nhiều người có cơ hội nghe được quan điểm của bạn.',q:'Khi nói trước nhiều người, bạn lo điều mình nói chưa đủ tốt hay lo mọi người nhận ra mình đang hồi hộp? Quiz 03 sẽ giúp bạn hiểu rõ hơn nỗi lo ấy.'};
   else if(hi.key==='hop'&&by.dong&&hi.mean-by.dong.mean>=0.5)I={t:'Bạn cảm thấy áp lực hơn trong các cuộc họp',n:'Điều đáng chú ý là bạn cảm thấy e ngại trong cuộc họp hơn cả khi trình bày trước đám đông. Có thể điều khiến bạn khó xử không hẳn là số người đang lắng nghe, mà là việc phải phản hồi ngay khi chưa kịp suy nghĩ, đặc biệt trước cấp trên. Bạn có thể cảm thấy dễ dàng hơn khi được chuẩn bị trước nội dung mình muốn nói.',w:'Có bao giờ cuộc họp vừa kết thúc thì bạn mới nghĩ ra điều mình muốn chia sẻ? Trước buổi họp tiếp theo, hãy thử ghi sẵn một ý kiến hoặc một câu hỏi để dễ tham gia hơn.',q:'Khi được hỏi bất ngờ, bạn chần chừ vì chưa nghĩ ra câu trả lời hay vì lo câu trả lời chưa đủ tốt trong mắt cấp trên? Quiz 03 sẽ giúp bạn phân biệt rõ hơn.'};
@@ -850,7 +850,7 @@ function revisedLikertView(m,q,rec){
  var bars=has.map(function(s){var v=s.mean;var tag=q02I&&q02I.tag?(s===q02I.lo?' <small class="noe-q02-tag">Ít e ngại nhất</small>':s===q02I.hi?' <small class="noe-q02-tag hi">E ngại nhiều nhất</small>':''):'';return '<div class="bar"><span class="lab">'+esc(s.name)+tag+'</span><span class="track"><i class="fill" style="width:'+Math.max(0,Math.min(100,((v-1)/4)*100))+'%"></i></span><span class="num">'+v.toFixed(1)+'</span></div>';}).join('');
  var reads=has.map(function(s){var lv=revisedMeanLevel(s.mean),d=q.dims.find(function(z){return z.key===s.key;})||{};
    var interpret=(q.levels&&q.levels[s.key]&&q.levels[s.key][lv])||d.desc||'';
-   var desc=(s.mean<2.5?'Ít gặp':s.mean<=3.5?'Tùy tình huống':'Thường gặp');
+   var desc=(s.mean<2.5?'Ít gặp':s.mean<3.5?'Tùy tình huống':'Thường gặp');
    // Với chiều rủi ro, giữ diễn giải đúng hướng.
    return '<div class="c"><b>'+esc(s.name)+'</b><div class="lv">'+s.mean.toFixed(2)+' / 5 · '+esc(desc)+'</div><p>'+esc(interpret)+'</p><p class="dn">'+esc(m.id==='02'?'Điểm càng cao, bạn càng cảm thấy e ngại trong hoàn cảnh này.':(d.risk==='high'?'Điểm càng cao, bạn càng cho biết mình thường gặp khó khăn này.':'Điểm càng cao, bạn càng cho biết nội dung này xuất hiện thường xuyên trong trải nghiệm của mình.'))+'</p></div>'; }).join('');
  return {title:headline,titleSplit:q02I?q02I.sp:null,verdict:verdict,sub:'',bars:bars,reads:reads,focus:focus,focusNote:focusNote,kind:'likert'};
@@ -1279,7 +1279,7 @@ function v16range(a,b){var lo=Math.min(a,b),hi=Math.max(a,b);return v16f(lo)===v
 function v16neg(q,key){var d=(q.dims||[]).find(function(x){return x.key===key;});return !!(d&&d.risk==='high');}
 function v16gap(q,s){return v16neg(q,s.key)?s.mean-1:5-s.mean;}
 function v16status(q,s){var v=s.mean,neg=v16neg(q,s.key);
-  if(v>3.5)return neg?{k:'hot',t:'Cần chú ý'}:{k:'ok',t:'Đang vững'};
+  if(v>=3.5)return neg?{k:'hot',t:'Cần chú ý'}:{k:'ok',t:'Đang vững'};
   if(v>=2.5)return {k:'mid',t:'Đang phát triển'};
   return neg?{k:'ok',t:'Đang vững'}:{k:'hot',t:'Cần chú ý'};}
 function v16lc(s){return s?s.charAt(0).toLowerCase()+s.slice(1):s;}
@@ -1324,19 +1324,18 @@ function v16by(has){var o={};has.forEach(function(s){o[s.key]=s;});return o;}
 function v16q01(q,has){
   var by=v16by(has),a=by.a,b=by.b,c=by.c,d=by.d;if(!a||!b||!c)return null;
   var pos=[a,b,c],mx=Math.max(a.mean,b.mean,c.mean),mn=Math.min(a.mean,b.mean,c.mean);
-  var pri=d&&d.mean>3.5?d:v16argmax(has,function(s){return v16gap(q,s);});
+  var pri=d&&d.mean>=3.5?d:v16argmax(has,function(s){return v16gap(q,s);});
   var h1,body,low=v16argmax(pos,function(s){return -s.mean;});
-  if(pos.every(function(s){return s.mean>=3.5;})){h1=['Bạn có nền tảng ổn','ở cả mở lời, lắng nghe và chuẩn bị'];body='Cả ba thói quen giao tiếp nền tảng đều đang ở mức ổn định ('+v16range(mn,mx)+'/5). Nếu muốn đi sâu hơn, bạn có thể quan sát cách mình phản ứng ở những tình huống áp lực cao.';}
-  else if(pos.every(function(s){return s.mean<2.5;})){h1=['Bạn đang cần thêm','không gian an toàn để làm quen nhịp nói'];body='Hiện cả ba thói quen giao tiếp nền tảng đều chưa xuất hiện thường xuyên trong câu trả lời của bạn ('+v16range(mn,mx)+'/5). Bạn không cần thay đổi tất cả cùng lúc. Hãy chọn đúng một điểm bắt đầu dễ nhất.';}
+  if(pos.every(function(s){return s.mean>=3.5;})){h1=['Bạn có nền tảng ổn','ở cả mở lời, lắng nghe và chuẩn bị'];body='Cả ba thói quen giao tiếp nền tảng đều đang ở mức ổn định ('+v16range(mn,mx)+'/5). Nếu muốn đi sâu hơn, bạn có thể quan sát cách mình phản ứng ở tình huống áp lực cao.';}
+  else if(pos.every(function(s){return s.mean<2.5;})){h1=['Bạn đang cần thêm','không gian an toàn để làm quen nhịp nói'];body='Hiện cả ba thói quen giao tiếp nền tảng đều chưa xuất hiện thường xuyên trong câu trả lời của bạn ('+v16range(mn,mx)+'/5). Bạn không cần sửa hết cùng lúc — hãy chọn đúng một điểm bắt đầu dễ nhất.';}
   else if(mx-mn>=0.5){
-    var others=pos.filter(function(s){return s!==low;}),strong=others.every(function(s){return s.mean>=3;});
+    // v1.1: chênh >= 0,5 luôn rơi vào LOW_<chiều thấp nhất>; đồng điểm thì ưu tiên chudong_moloi -> phoihop_thauhieu -> chuanbi_ky
     var T={a:[['Bạn phát huy tốt','khi được lắng nghe và chuẩn bị trước'],'Bạn thường dành thời gian tìm hiểu thông tin và lắng nghe quan điểm của người khác. Một cuộc trao đổi có nội dung gửi trước và đủ thời gian suy nghĩ có thể giúp bạn sắp xếp ý rõ ràng hơn trước khi chia sẻ.'],
            b:[['Bạn dễ lên tiếng hơn','khi chủ đề và mục tiêu đã rõ'],'Bạn thường chuẩn bị điều mình muốn nói và chủ động tham gia khi có cơ hội. Với những cuộc họp có chủ đề rõ ràng, hãy tận dụng thời gian chuẩn bị để đưa ra ý kiến của mình ngay khi nội dung liên quan được nhắc đến.'],
            c:[['Bạn phát huy tốt','khi được trao đổi hai chiều trực tiếp'],'Bạn thường chủ động bắt chuyện và cũng quan tâm đến điều người khác muốn nói. Những cuộc thảo luận cho phép bạn vừa chia sẻ suy nghĩ, vừa lắng nghe và hỏi thêm có thể là môi trường phù hợp với bạn.']}[low.key];
-    if(strong){h1=T[0];body=T[1]+' Trong ba thói quen, '+v16lc(low.name)+' xuất hiện ít nhất trong câu trả lời của bạn ('+v16f(low.mean)+'/5).';}
-    else{h1=['Cách bạn tham gia','thay đổi tùy điều kiện cuộc trò chuyện'];body='Trong ba thói quen, '+v16lc(low.name)+' xuất hiện ít nhất trong câu trả lời của bạn ('+v16f(low.mean)+'/5). Hai thói quen còn lại cũng chưa nổi bật rõ, nên bạn có thể bắt đầu từ thói quen dễ thử nhất trước.';}
+    h1=T[0];body=T[1]+' Trong ba thói quen, '+v16lc(low.name)+' xuất hiện ít nhất trong câu trả lời của bạn ('+v16f(low.mean)+'/5).';
   }else{h1=['Cách bạn tham gia','thay đổi tùy điều kiện cuộc trò chuyện'];body='Ba thói quen của bạn đang ở mức trung bình và khá đồng đều ('+v16range(mn,mx)+'/5). Hãy đối chiếu với một cuộc họp gần nhất để chọn điểm muốn thử trước.';}
-  var pr='';if(d){pr=d.mean>3.5?'Điều cần lưu ý: Khi bị hỏi bất ngờ hoặc ngắt lời, bạn thường khó giữ mạch nói. Bạn có thể thử xin thêm thời gian suy nghĩ trước khi phản hồi.':d.mean>=2.5?'Điều cần để ý thêm: Có những lúc áp lực hoặc câu hỏi bất ngờ khiến mạch nói của bạn chậm lại. Hãy để ý xem điều đó thường xảy ra với ai.':'Trong những tình huống được hỏi, bạn ít gặp khó khăn khi bị hỏi bất ngờ hoặc ngắt lời.';}
+  var pr='';if(d){pr=d.mean>=3.5?'Điều cần lưu ý: Khi bị hỏi bất ngờ hoặc ngắt lời, bạn thường khó giữ mạch nói. Bạn có thể thử xin thêm thời gian suy nghĩ trước khi phản hồi.':d.mean>=2.5?'Điều cần để ý thêm: Có những lúc áp lực hoặc câu hỏi bất ngờ khiến mạch nói của bạn chậm lại. Hãy để ý xem điều đó thường xảy ra với ai.':'Trong những tình huống được hỏi, bạn ít gặp khó khăn khi bị hỏi bất ngờ hoặc ngắt lời.';}
   return {h1:h1,verdict:esc(body)+(pr?'<span style="display:block;margin-top:12px;font-size:.9em;color:var(--muted)">'+esc(pr)+'</span>':''),focus:pri};
 }
 /* ---- Quiz 02 ---- */
@@ -1456,6 +1455,7 @@ function v16q20(q,has){
   else if(c>=3.5&&mxn>=3.5){var nh=neg.filter(function(s){return s.mean>=3.5;}),nmin=Math.min.apply(null,nh.map(function(s){return s.mean;}));body='Bạn đang dùng cả cùng tìm lời giải ('+v16f(c)+'/5) lẫn các phản ứng đối phó: '+v16join(nh.map(function(s){return v16lc(s.name);}))+' ('+v16range(nmin,mxn)+'/5). Rất có thể bạn linh hoạt tùy người đối diện. Hãy kiểm tra xem ở hoàn cảnh nào bạn chuyển từ đối thoại sang đối phó.';focus=v16argmax(nh,function(s){return s.mean;});}
   else if(c>=3.5&&mxn<3.0){body='Cùng tìm lời giải là xu hướng nổi bật ('+v16f(c)+'/5), trong khi các cách nhường, dùng sức ép hoặc né vấn đề đều ở mức thấp.';focus=v16argmax(has,function(s){return v16gap(q,s);});}
   else if(mxn>=3.0&&c<3.5){var nt=v16tops(neg,'max');body=names(nt)+(nt.length>1?' đang là những phản ứng nổi bật':' đang là phản ứng nổi bật')+' ('+v16f(mxn)+'/5), cao hơn mức cùng tìm lời giải ('+v16f(c)+'/5). Mỗi cách đều có thể phù hợp trong một hoàn cảnh nhất định. Hãy nhớ lại một lần bất đồng gần đây và xem lựa chọn của mình đã giúp giải quyết vấn đề hay còn điều gì chưa được nói rõ.';focus=nt[0];}
+  else if(c>=3.5){var nm2=neg.filter(function(s){return s.mean>=3.0;});body='Cùng tìm lời giải xuất hiện khá thường xuyên trong câu trả lời của bạn ('+v16f(c)+'/5). Bên cạnh đó, '+v16join(nm2.map(function(s){return v16lc(s.name);}))+' cũng ở mức trung bình ('+v16range(Math.min.apply(null,nm2.map(function(s){return s.mean;})),mxn)+'/5), nên chưa có phản ứng nào chiếm ưu thế rõ. Hãy để ý xem trong tình huống nào bạn chuyển từ cùng tìm lời giải sang cách còn lại.';focus=(5-c)>=(mxn-1)?P:v16argmax(neg,function(s){return s.mean;});}
   else{body='Các cách xử lý bất đồng của bạn phân bổ ở mức trung bình ('+v16range(mn,mx)+'/5), chưa có phản ứng nào chiếm ưu thế rõ.';focus=(5-c)>=(mxn-1)?P:v16argmax(neg,function(s){return s.mean;});}
   return {h1:['Cách bạn thường','xử lý bất đồng'],verdict:esc(body),focus:focus};
 }
@@ -1579,7 +1579,7 @@ function quizResultRefined(m,q){
   // Written analysis follows. The single 24-hour action closes both parts.
   var hasChoicePart=q.format==='scenario'||q.format==='accuracy';
   var resultSections=hasChoicePart?summary+reads+writtenBlock:((m.id==='14'||noeV6Supports(m.id))?writtenBlock+summary+reads:summary+reads+writtenBlock);
-  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+writeLater+consultCard(m,demo)+nxt+keep+scope+'</div></div></div></section>';
+  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+consultCard(m,demo)+nxt+keep+writeLater+scope+'</div></div></div></section>';
  if(document.getElementById('revRolePanel'))document.querySelectorAll('.rtabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.rtabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.getElementById('revRolePanel').textContent=(window.__revisedRoles||{})[b.getAttribute('data-r')]||'';});});
  document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   var rev14=document.getElementById('noe14Revise');if(rev14)rev14.addEventListener('click',function(){QS.stage='revise';render('quiz-14');topScroll();});
