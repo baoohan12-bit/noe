@@ -39,23 +39,24 @@ const CONFIG = {
 // Bảng giá: phải khớp với trang (NOE.packs, NOE.lo[].combo)
 const CATALOG = {
   'single-1': { label: 'Mua lẻ 1 credit', price: 49000, credits: 1 },
-  'single-2': { label: 'Mua lẻ 2 credit', price: 98000, credits: 2 },
-  'single-3': { label: 'Mua lẻ 3 credit', price: 147000, credits: 3 },
-  'single-4': { label: 'Mua lẻ 4 credit', price: 196000, credits: 4 },
+  'single-2': { label: 'Mua lẻ 2 credit', price: 99000, credits: 2 },
+  'single-3': { label: 'Mua lẻ 3 credit', price: 149000, credits: 3 },
+  'single-4': { label: 'Mua lẻ 4 credit', price: 199000, credits: 4 },
+  'single-5': { label: 'Mua lẻ 5 credit', price: 249000, credits: 5 },
   'pack-0':  { label: 'Gói 5 credit',  price: 199000, credits: 5 },
   'pack-1':  { label: 'Gói 12 credit', price: 449000, credits: 12 },
   'pack-2':  { label: 'Gói 30 credit', price: 990000, credits: 30 },
-  'combo-1': { label: 'Combo lộ trình 1 · Hiểu bản thân trong giao tiếp', price: 139000, combo: 1 },
-  'combo-2': { label: 'Combo lộ trình 2 · Quan sát và hiểu người đối diện', price: 299000, combo: 2 },
-  'combo-3': { label: 'Combo lộ trình 3 · Thể hiện năng lực và truyền đạt giá trị', price: 549000, combo: 3 },
-  'combo-4': { label: 'Combo lộ trình 4 · Xây dựng sự tin tưởng và kết nối', price: 279000, combo: 4 },
-  'combo-5': { label: 'Combo lộ trình 5 · Chủ động và duy trì các mối quan hệ', price: 199000, combo: 5 },
-  'full':    { label: 'Trọn bộ Communication Skills (23 Quiz)', price: 990000, full: true }
+  'combo-1': { label: 'Combo lộ trình 1 · Hiểu bản thân trong giao tiếp', price: 109000, combo: 1 },
+  'combo-2': { label: 'Combo lộ trình 2 · Quan sát và hiểu người đối diện', price: 209000, combo: 2 },
+  'combo-3': { label: 'Combo lộ trình 3 · Thể hiện năng lực và truyền đạt giá trị', price: 489000, combo: 3 },
+  'combo-4': { label: 'Combo lộ trình 4 · Xây dựng sự tin tưởng và kết nối', price: 249000, combo: 4 },
+  'combo-5': { label: 'Combo lộ trình 5 · Chủ động và duy trì các mối quan hệ', price: 179000, combo: 5 },
+  'full':    { label: 'Trọn bộ Communication Skills (18 Quiz)', price: 890000, full: true }
 };
 // Số credit cần cho từng Quiz (0 = miễn phí)
 const QUIZ_CREDITS = {
-  '00':0,'01':1,'02':0,'03':1,'04':1,'05':1,'06':2,'07':2,'08':1,'09':2,'10':1,'11':4,'12':4,
-  '13':4,'14':2,'15':2,'16':1,'17':2,'18':2,'19':2,'20':1,'21':1,'22':2,'23':2,'24':1
+  '00':0,'01':1,'02':0,'03':1,'04':1,'05':1,'06':2,'07':3,'08':1,'09':2,'10':1,'11':4,'12':5,
+  '13':4,'14':2,'15':2,'16':1,'17':2,'18':3,'19':2,'20':1,'21':1,'22':3,'23':2,'24':1
 };
 const QUIZ_PATH = {
   '01':1,'02':1,'03':1,'04':1,'05':1,'06':2,'07':2,'08':2,'09':2,'10':3,'11':3,'12':3,'13':3,'14':3,'15':3,
@@ -139,9 +140,11 @@ function getOrCreateAccount(email, phone, name) {
   return findAccount('email', email);
 }
 function ledger(email, type, detail, delta, after) { tab('Ledger').appendRow([new Date(), email, type, detail, delta, after]); }
+// Bản 19 Quiz (22/12/2026): khách đã mua bài cũ được mở bài gộp tương ứng
+const MERGED_FROM = { '02': ['04'], '07': ['06'], '12': ['13'], '18': ['19'], '22': ['23'] };
 function unlockedFor(v, quizId) {
   if (QUIZ_CREDITS[quizId] === 0) return true;
-  return !!(v.full || v.owned[quizId] || v.combos[QUIZ_PATH[quizId]]);
+  return !!(v.full || v.owned[quizId] || v.combos[QUIZ_PATH[quizId]] || (MERGED_FROM[quizId] || []).some(function (o) { return v.owned[o]; }));
 }
 
 // ============================================================
@@ -359,7 +362,7 @@ function mailWrap(inner) {
 }
 function sendPaidEmail(email, name, label, amount, v) {
   const rights = [];
-  if (v.full) rights.push('Trọn bộ 23 Quiz trả phí');
+  if (v.full) rights.push('Trọn bộ 18 Quiz trả phí');
   Object.keys(v.combos).forEach(function (n) { if (v.combos[n]) rights.push('Combo lộ trình ' + n); });
   rights.push('Số credit hiện có: ' + v.credits);
   MailApp.sendEmail({
