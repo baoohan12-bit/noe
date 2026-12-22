@@ -29,7 +29,7 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
 <header class="top"><a href="/"><img src="/logo.png" alt="NOE"></a></header>
 <main class="wrap"><div class="card">
 <div id="formbox">
- <p class="eyebrow" id="eb">Đọc kết quả 1-1 · 45 phút · 990.000đ</p>
+ <p class="eyebrow" id="eb">Đọc kết quả 1-1 · 60 phút · 990.000đ</p>
  <h1 id="tt">Tìm hiểu chương trình đồng hành cùng NOE</h1>
  <p class="lead" id="ld">Nếu điều bạn muốn cải thiện phức tạp hơn một Quiz, hoặc bạn muốn có người đồng hành theo một lộ trình, bạn để lại vài thông tin dưới đây. NOE sẽ liên hệ để hẹn một buổi trao đổi ngắn.</p>
  <div class="is">
@@ -227,7 +227,7 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
  if(!FREE){
   $('tt').textContent='Đọc kết quả 1-1 cùng NOE';
   $('ld').textContent='Bạn có thể mang kết quả Quiz và một tình huống mình còn băn khoăn đến buổi này. Bạn để lại vài thông tin để NOE chuẩn bị trước.';
-  $('la').innerHTML='<b>Buổi này là:</b> 45 phút cùng NOE đọc kết quả Quiz của bạn, nhìn lại một tình huống thật và chọn hướng thực hành phù hợp.';
+  $('la').innerHTML='<b>Buổi này là:</b> 60 phút cùng NOE đọc kết quả Quiz của bạn, nhìn lại một tình huống thật và chọn hướng thực hành phù hợp.';
   $('ok').nextSibling.textContent='Mình hiểu buổi đọc kết quả có phí 990.000đ, không phải một phiên coaching hay trị liệu, và đồng ý để NOE liên hệ qua Zalo hoặc email.';
  }
  if(FREE&&/^https:\/\/calendar\.(google\.com|app\.google)\//.test(C.BOOKING_URL||'')){$('bk').href=C.BOOKING_URL;$('book').style.display='block';$('wait').style.display='none';}
@@ -261,7 +261,7 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
  async function guiNgan(d){
   if(!g('role')) return show('err1','Bạn chọn giúp NOE vai trò hiện tại nhé.');
   if(!$('ok').checked) return show('err1','Bạn đánh dấu ô xác nhận giúp NOE nhé.');
-  Object.assign(d,{role:g('role'),source:'NOE Quiz Lab',budget:'Hỏi khi trao đổi',slots:FREE?(C.BOOKING_URL?'Khách tự đặt lịch':'NOE liên hệ hẹn giờ'):'Đọc kết quả 45 phút · 990.000đ · NOE liên hệ thanh toán và hẹn giờ',quiz:from.indexOf('quiz-02')===0?'Đã làm Quiz 02':''});
+  Object.assign(d,{role:g('role'),source:'NOE Quiz Lab',budget:'Hỏi khi trao đổi',slots:FREE?(C.BOOKING_URL?'Khách tự đặt lịch':'NOE liên hệ hẹn giờ'):'Đọc kết quả 60 phút · 990.000đ · NOE liên hệ thanh toán và hẹn giờ',quiz:from.indexOf('quiz-02')===0?'Đã làm Quiz 02':''});
   var b=$('next'); b.disabled=true; b.textContent='Đang gửi...';
   try{ xong(await send(d,'Hoàn tất')); }
   catch(x){ show('err1','Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'0342 580 741')+'.'); b.disabled=false; b.textContent='Gửi đăng ký →'; }
