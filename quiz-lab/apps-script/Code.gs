@@ -41,8 +41,6 @@ const CATALOG = {
   'single-1': { label: 'Mua lẻ 1 credit', price: 49000, credits: 1 },
   'single-2': { label: 'Mua lẻ 2 credit', price: 99000, credits: 2 },
   'single-3': { label: 'Mua lẻ 3 credit', price: 149000, credits: 3 },
-  'single-4': { label: 'Mua lẻ 4 credit', price: 199000, credits: 4 },
-  'single-5': { label: 'Mua lẻ 5 credit', price: 249000, credits: 5 },
   'pack-0':  { label: 'Gói 5 credit',  price: 199000, credits: 5 },
   'pack-1':  { label: 'Gói 12 credit', price: 449000, credits: 12 },
   'pack-2':  { label: 'Gói 30 credit', price: 990000, credits: 30 },
