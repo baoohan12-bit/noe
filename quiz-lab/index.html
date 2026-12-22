@@ -334,6 +334,19 @@ dialog::backdrop{background:rgba(27,20,16,.55);backdrop-filter:blur(3px)}
 .scarce{font-size:13px;color:var(--pink);font-weight:600}
 .demo-tag{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border-radius:999px;opacity:.85;pointer-events:none}
 
+.noe-ab .sec-head{margin-bottom:18px}
+.noe-ab p{font-size:17px;line-height:1.7;max-width:62ch;margin:0 0 14px}
+.noe-ab-2{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px 56px;align-items:start}
+.noe-get{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 36px}
+.noe-get>div{border-top:3px solid var(--teal);padding-top:14px}
+.noe-get h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+.noe-get p{font-size:16px;color:var(--muted);margin:0}
+.noe-ab .en{font-family:var(--script);font-style:italic;font-size:21px;color:var(--muted);margin:-8px 0 0}
+.noe-end{border-top:1px solid var(--line)}
+.noe-end h2{font-family:var(--serif);font-size:clamp(28px,4vw,44px);line-height:1.15;color:var(--teal);max-width:22ch;margin:0;text-wrap:balance}
+.noe-end .cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 20px}
+.noe-end p.note{font-size:13px;line-height:1.6;margin:0}
+@media(max-width:900px){.noe-ab-2,.noe-get{grid-template-columns:1fr}}
 @media (max-width:900px){
   .hero,.rhero,.offers,.g2,footer,.ringrow{grid-template-columns:1fr}
   .g3,.g5{grid-template-columns:1fr 1fr}
@@ -660,13 +673,15 @@ function safeTypeLabel(q){return q.format==='likert'?'Tự đánh giá':q.format
 function safeDatasetDemo(rec){return !!(rec&&(rec.demo||rec.seed));}
 function safeScope(q){
  if(q.id==='01')return 'Bài NOE thiết kế để khảo sát các thói quen giao tiếp, không phải bản BFI-2. Kết quả không dùng để phân loại hướng nội hay hướng ngoại.';
- if(q.id==='02')return '24 câu do NOE biên soạn, tham khảo nghiên cứu về sự e ngại trong giao tiếp.';
+ if(q.id==='02')return '24 câu do NOE biên soạn, tham khảo nghiên cứu về sự e ngại trong giao tiếp và cách mỗi người tự nhìn nhận khả năng giao tiếp của mình.';
  if(q.id==='06')return 'Tám tình huống hiện là mô tả bằng chữ, không phải video GERT-S. Không có đủ căn cứ để xác định chắc chắn cảm xúc thật từ các tín hiệu được kể lại.';
  if(q.id==='20')return 'Quiz do NOE biên soạn dựa trên các nghiên cứu liên quan. Bài hiện hỏi bốn cách xử lý bất đồng: Cùng tìm lời giải, nhường để êm chuyện, dùng sức ép và né vấn đề. Bài chưa bao gồm cách thỏa hiệp, nên chưa phải bản đầy đủ năm phong cách của khung DUTCH.';
  if(q.format==='practice')return 'Phần này giúp bạn tự nhìn lại bài viết, không phải điểm đánh giá kỹ năng. NOE chưa phân tích tệp âm thanh/video hoặc chấm bằng bộ tiêu chí đã được kiểm thử.';
  if(q.format==='scenario')return 'Các lựa chọn phản ánh cách bạn xử lý tình huống giả định; đây không phải phép đo khách quan năng lực hay dự đoán chắc chắn hành vi ngoài đời.';
  return 'Quiz do NOE biên soạn dựa trên các nghiên cứu liên quan. Kết quả phản ánh cách bạn tự mô tả trong những câu hỏi của bài, chưa có chuẩn so sánh với dân số.';
 }
+// Quiz 02: Chỉ lấy bốn hoàn cảnh e ngại (Phần A), bỏ các chiều tự tin tt_* (Phần B)
+function q02ctx(id,a){return id==='02'?a.filter(function(x){return x.key.indexOf('tt_')!==0;}):a;}
 function safeLikert(q,ans){
  return q.dims.map(function(d){
    var vals=[];
@@ -794,7 +809,7 @@ function noeQ02Insight(has){
 }
 function revisedLikertView(m,q,rec){
  var stats=safeLikert(q,rec.a||[]),vals={};stats.forEach(function(s){vals[s.key]=s.mean;});
- var has=stats.filter(function(s){return s.mean!==null;});
+ var has=q02ctx(m.id,stats.filter(function(s){return s.mean!==null;}));
  if(!has.length)return {title:'Chưa đủ dữ liệu',verdict:'Chưa có đủ câu trả lời để tạo kết quả.',bars:'',reads:'',focus:null};
  var low=has.slice().sort(function(a,b){return a.mean-b.mean;})[0],high=has.slice().sort(function(a,b){return b.mean-a.mean;})[0];
  var focus=low,head=high;
@@ -1245,7 +1260,7 @@ var LAUNCH=window.noeLaunch||null;
 function guessNote(m,q,rec){
  if(m.id!=='02'||safeDatasetDemo(rec))return '';
  var g=null;try{g=localStorage.getItem('noe-ql-guess');}catch(e){}
- var st=safeLikert(q,rec.a||[]).filter(function(s){return s.mean!==null;}),mine=st.find(function(s){return s.key===g;});if(!mine)return '';
+ var st=q02ctx(m.id,safeLikert(q,rec.a||[]).filter(function(s){return s.mean!==null;})),mine=st.find(function(s){return s.key===g;});if(!mine)return '';
  var I=v16q02(q,st),top=I.top;
  return '<div class="noe-guess"><p><small>Cảm nhận ban đầu của bạn</small><b>'+esc(mine.name)+'</b></p><p><small>Kết quả từ câu trả lời</small><b>'+(top?esc(top.name):'Chưa có hoàn cảnh nổi bật')+'</b></p><p class="x">'+
   (!top?'Mức độ e ngại của bạn khá tương đồng ở cả bốn hoàn cảnh. Kết quả chưa cho thấy một hoàn cảnh nào nổi bật hơn rõ rệt.':top===mine?'Kết quả phù hợp với cảm nhận ban đầu của bạn về hoàn cảnh mình dễ e ngại nhất.':'Kết quả khác với điều bạn nghĩ ban đầu. Hãy thử nhìn lại phần diễn giải của cả hai hoàn cảnh để hiểu thêm sự khác biệt này.')+'</p></div>';
@@ -1348,11 +1363,11 @@ function v16q02(q,has){
   var cx=function(s){return NOE_V16_Q02CX[s.key]||v16lc(s.name);};
   var least=loL.length===1?'ít e ngại nhất '+cx(loL[0])+' ('+v16f(loL[0].mean)+'/5)':'ít e ngại hơn '+v16join(loL.map(cx))+' ('+v16f(mn)+'/5)';
   var q03='Khi giao tiếp, bạn lo người khác đánh giá năng lực của mình hay lo họ có ấn tượng không tốt về mình? Quiz #3 sẽ giúp bạn hiểu rõ hơn điều mình đang bận tâm.';
-  if(spread<NOE_V16_UNI){
+  if(spread<NOE_V16_UNI||mx<2.5){ // Cả bốn đều thấp: Người làm khá thoải mái, kể cả khi điểm lệch nhau
     if(mn>=3.5){branch='UNIFORM_HIGH';h1=['Bạn đang chịu áp lực','ở hầu hết các hoàn cảnh giao tiếp'];n='Cả bốn hoàn cảnh đều đang ở mức cao ('+v16range(mn,mx)+'/5). Có thể khi giao tiếp, bạn vừa nghĩ về điều mình muốn nói, vừa lo người khác sẽ nhìn nhận mình thế nào. Điều đó không có nghĩa là bạn không biết giao tiếp. Hãy bắt đầu từ hoàn cảnh 1-1 hoặc nhóm nhỏ quen thuộc trước.';w='Đôi khi bạn có ý kiến muốn chia sẻ, nhưng vì mải giữ bình tĩnh hoặc cân nhắc cách nói mà cuối cùng lại chọn im lặng. Hãy bắt đầu với những ý kiến ngắn mà bạn đã nắm rõ.';}
     else if(mx<2.5){branch='UNIFORM_LOW';h1=['Bạn khá thoải mái','trong các hoàn cảnh giao tiếp'];n='Mức e ngại ở cả bốn hoàn cảnh đều ở mức thấp ('+v16range(mn,mx)+'/5). Dù nói chuyện riêng, tham gia thảo luận hay trình bày trước nhiều người, bạn nhìn chung không gặp nhiều áp lực về mặt cảm xúc. Đây là một thuận lợi để bạn tiếp tục phát triển cách giao tiếp của mình.';w='Nếu đôi lúc bạn vẫn thấy ý kiến của mình chưa được hiểu đúng hoặc chưa được đón nhận, bạn có thể tìm hiểu thêm về cách diễn đạt và cách người nghe tiếp nhận thông tin.';}
     else{branch='UNIFORM_MID';h1=['Mức độ e ngại của bạn','khá cân bằng giữa bốn hoàn cảnh'];n='Không có hoàn cảnh nào vượt trội hẳn ('+v16range(mn,mx)+'/5). Bạn có thể rà xem yếu tố nào, như người nghe, áp lực thời gian hay mức độ chuẩn bị, đang ảnh hưởng nhiều nhất đến cảm giác của mình.';w='Cùng là một cuộc họp, có thể bạn dễ dàng trao đổi với nhóm này nhưng lại dè dặt hơn với nhóm khác. Nhận ra sự khác biệt đó sẽ giúp bạn biết mình cần chuẩn bị gì trước mỗi cuộc gặp.';}
-    qq=q03;
+    qq=branch==='UNIFORM_LOW'?'Bạn phát huy tốt nhất trong điều kiện nào? Quiz #1 sẽ giúp bạn nhìn rõ hơn những thói quen đang giúp mình giao tiếp tự nhiên.':q03;
   }else{
     hiL.forEach(function(s){tags[s.key]={t:hiL.length>1?'E ngại nhiều hơn':'E ngại nhiều nhất',hi:true};});
     loL.forEach(function(s){tags[s.key]={t:loL.length>1?'Ít e ngại hơn':'Ít e ngại nhất'};});
@@ -1379,7 +1394,7 @@ function v16q02(q,has){
     }
   }
   var focus=branch.indexOf('UNIFORM')===0?v16argmax(has,function(s){return s.mean;}):hiL[0];
-  var verdict=esc(n)+'</p><p class="verdict"><b>Trong công việc:</b> '+esc(w)+'</p><div class="noe-q02-next"><p>'+esc(qq)+'</p><button class="btn btn-outline btn-sm" type="button" data-go="quiz-03">Xem Quiz #3</button></div><p class="verdict" hidden>';
+  var verdict=esc(n)+'</p><p class="verdict"><b>Trong công việc:</b> '+esc(w)+'</p><div class="noe-q02-next"><p>'+esc(qq)+'</p><button class="btn btn-outline btn-sm" type="button" data-go="'+(branch==='UNIFORM_LOW'?'quiz-01">Xem Quiz #1':'quiz-03">Xem Quiz #3')+'</button></div><p class="verdict" hidden>';
   return {h1:h1,verdict:verdict,focus:focus,tags:tags,branch:branch,top:(branch.indexOf('DISTINCT')===0?hiL[0]:null)};
 }
 /* ---- Quiz 03 ---- */
@@ -1636,6 +1651,7 @@ function v20sjt(m,q,rec){
 
 /* ---- Quiz 02: Phần B · Mức tự tin theo người đối diện (gộp từ Quiz 04) ---- */
 var V20_CX={rieng:'khi trò chuyện riêng',nhom:'khi thảo luận nhóm',hop:'trong cuộc họp',dong:'khi nói trước đám đông'};
+var V20_TT={tt_hop:'khi họp nhóm',tt_dong:'khi trình bày trước đông người',tt_moi:'với người mới quen, khách hàng',tt_cap:'với cấp trên, người quyết định'};
 function v20q02B(q,all){
   var A={},B=all.filter(function(s){return s.key.indexOf('tt_')===0&&s.mean!==null;});all.forEach(function(s){A[s.key]=s.mean;});
   if(!B.length)return '';
@@ -1643,22 +1659,39 @@ function v20q02B(q,all){
   var bars=B.map(function(s){var st=v16status(q,s);return '<div class="bar"><span class="lab">'+esc(s.name)+' <small class="noe-q02-tag'+(st.k==='ok'?' hi':'')+'">'+st.t+'</small></span><span class="track"><i class="fill'+(st.k==='hot'?' hot':'')+'" style="width:'+Math.max(0,Math.min(100,((s.mean-1)/4)*100))+'%"></i></span><span class="num">'+v16f(s.mean)+'</span></div>';}).join('');
   var lead;
   if(mx-mn<NOE_V16_UNI)lead='Mức tự tin của bạn khá đồng đều với cả bốn nhóm người ('+v16range(mn,mx)+'/5).';
-  else{var hi=v16tops(B,'max'),lo=v16tops(B,'min');lead='Bạn tự tin nhất với '+v16join(hi.map(function(s){return v16lc(s.name);}))+' ('+v16f(mx)+'/5) và ít tự tin hơn với '+v16join(lo.map(function(s){return v16lc(s.name);}))+' ('+v16f(mn)+'/5).';}
+  else{var hi=v16tops(B,'max'),lo=v16tops(B,'min');lead='Bạn tự tin nhất '+v16join(hi.map(function(s){return V20_TT[s.key]||v16lc(s.name);}))+' ('+v16f(mx)+'/5) và ít tự tin hơn '+v16join(lo.map(function(s){return V20_TT[s.key]||v16lc(s.name);}))+' ('+v16f(mn)+'/5).';}
   var cx='';
-  if(A.hop>=3.5&&A.tt_cap<2.5)cx='Điểm nghẽn tập trung ở quyền lực tổ chức và câu hỏi bất ngờ trước cấp trên, không phải ở số người nghe.';
+  if(A.hop>=3.5&&A.tt_cap<2.5)cx='Bạn e ngại nhiều trong cuộc họp và cũng ít tự tin hơn khi nói với cấp trên. Có thể điều khiến bạn chần chừ nằm ở người đang nghe và những câu hỏi bất ngờ, nhiều hơn là ở số người có mặt.';
   else if(A.dong>=3.5&&A.tt_dong<2.5)cx='Ở hoàn cảnh trước đám đông, cả mức e ngại lẫn mức tự tin đều cho thấy đây là nơi bạn cần chuẩn bị nhiều nhất.';
   else if(A.dong>=3.5&&A.tt_dong>=3.5)cx='Bạn tin mình trình bày được trước đông người, dù vẫn thấy e ngại. Cảm giác hồi hộp này có thể giảm dần khi bạn có thêm vài lần trình bày ngắn.';
   else if(A.rieng>=3.5&&A.tt_moi<2.5)cx='Với người mới quen, bạn vừa thấy e ngại vừa chưa thật sự tự tin. Một câu hỏi mở chuẩn bị sẵn có thể giúp bạn bắt đầu dễ hơn.';
   else cx='Mức e ngại ở Phần A và mức tự tin ở Phần B khá khớp nhau, chưa có điểm lệch rõ.';
   var low=v16argmax(B,function(s){return -s.mean;}),extra='';
-  if(low&&low.mean<2.5&&q.action24h&&q.action24h[low.key])extra='<p class="dn"><b>Gợi ý thêm cho nhóm '+esc(v16lc(low.name))+':</b> '+esc(q.action24h[low.key])+'</p>';
+  if(low&&low.mean<2.5&&q.action24h&&q.action24h[low.key])extra='<p class="dn"><b>Gợi ý thêm '+esc(V20_TT[low.key]||v16lc(low.name))+':</b> '+esc(q.action24h[low.key])+'</p>';
   return '<div class="c noe-v20-b"><b>Phần B · Mức tự tin theo người đối diện</b><div class="bars" style="margin:10px 0">'+bars+'</div><p>'+esc(lead)+'</p><p class="dn"><b>Mức e ngại và mức tự tin lệch nhau ở đâu?</b> '+esc(cx)+'</p>'+extra+'<p class="dn">Ở Phần B, điểm càng cao cho thấy bạn càng tự tin khi giao tiếp với nhóm người này.</p></div>';
 }
 
+/* Quiz 02 khi bốn hoàn cảnh gần như nhau: Không chọn đại một hoàn cảnh để giải thích như một khó khăn */
+var V20_EVEN02={
+ low:{name:'Sự thoải mái khi giao tiếp',cause:'Khi không phải bận tâm nhiều đến cảm giác e ngại, bạn có thêm sự chú ý dành cho nội dung và người nghe. Đây là thuận lợi để nói rõ điều cần nói, và để ý xem người khác đã hiểu đúng ý mình chưa.',
+  roles:{cv:'Trong cuộc họp tới, hãy thử mở đầu bằng điều bạn muốn mọi người nắm được, rồi mới đi vào chi tiết.',ql:'Bạn có thể dùng sự thoải mái của mình để tạo lượt nói cho người ít lên tiếng, chẳng hạn mời họ chia sẻ trước khi bạn kết luận.',cd:'Trước một buổi gặp khách hàng, hãy viết một câu về điều bạn muốn đạt được. Cuối buổi, hãy xem hai bên đã hiểu giống nhau chưa.'},
+  act:'Trong một cuộc trao đổi hôm nay, hãy nói điều quan trọng nhất của mình trong một câu, rồi hỏi người nghe còn điểm nào cần làm rõ.',why:'Khi đã nói khá tự nhiên, bước tiếp theo là biết điều mình nói có được hiểu đúng hay không.'},
+ mid:{name:'Điều tạo nên khác biệt giữa các cuộc trao đổi',cause:'Khi mức e ngại ở bốn hoàn cảnh gần như nhau, khác biệt thường nằm ở từng cuộc trao đổi cụ thể, như người nghe là ai, chủ đề là gì và bạn có bao nhiêu thời gian chuẩn bị.',
+  roles:{cv:'Trước cuộc họp tới, hãy ghi lại một ý bạn muốn nói và người bạn muốn nghe được ý ấy.',ql:'Hãy để ý xem bạn nói dễ hơn với thành viên nào trong nhóm, và điều gì trong cách trao đổi với họ giúp bạn thoải mái.',cd:'Hãy so sánh hai buổi gặp khách hàng gần đây, một buổi trôi chảy và một buổi khó hơn, để xem bạn đã chuẩn bị khác nhau ở đâu.'},
+  act:'Hôm nay, hãy nhớ lại hai cuộc trao đổi gần đây: Một lần bạn thấy dễ nói và một lần khó nói hơn. Ghi mỗi lần một dòng về người nghe, chủ đề và mức chuẩn bị của mình.',why:'Đặt hai lần ấy cạnh nhau có thể giúp bạn nhận ra điều kiện nào khiến mình dễ lên tiếng hơn.'}
+};
+function v20even02(m,q,rec){
+ if(m.id!=='02')return '';
+ var v=q02ctx('02',safeLikert(q,rec.a||[])).filter(function(s){return s.mean!==null;}).map(function(s){return s.mean;});
+ if(v.length<4)return '';
+ var mx=Math.max.apply(null,v),mn=Math.min.apply(null,v);
+ if(mx<2.5)return 'low';
+ return mx-mn<NOE_V16_UNI&&mn<3.5?'mid':'';
+}
 function consultCard(m,demo){
  if(m.id!=='02'||demo)return '';
  var u='';try{u=(JSON.parse(localStorage.getItem('noe-ql-src')||'{}').utm_content||'').replace(/[^\w-]/g,'').slice(0,40);}catch(e){}
- return '<div class="ctx" id="consultCard"><div><div class="eyebrow" style="margin-bottom:6px">Khi bạn muốn trao đổi thêm</div><h3>Trao đổi 1-1 cùng NOE, 30 phút</h3></div><p class="cause">'+(v16source()==='webinar'?'Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể dành 30 phút trò chuyện cùng NOE về điều mình đang gặp và hướng thực hành phù hợp. Buổi trao đổi 30 phút này miễn phí cho người tham dự Webinar và hoàn thành bài test.':'Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể đặt lịch trao đổi 1-1 (30 phút) cùng NOE để phân tích tình huống riêng. Phiên này có áp dụng phí tư vấn.')+'</p><div><a class="btn btn-outline" href="https://webinar.noe.com.vn/tu-van?from=quiz-02'+(u?'&utm_content='+u:'')+'" target="_blank" rel="noopener">Đăng ký trao đổi 1-1</a></div></div>';
+ return '<div class="ctx" id="consultCard"><div><div class="eyebrow" style="margin-bottom:6px">Khi bạn muốn trao đổi thêm</div><h3>Trao đổi 1-1 cùng NOE, 30 phút</h3></div><p class="cause">'+(v16source()==='webinar'?'Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể dành 30 phút trò chuyện cùng NOE về điều mình đang gặp và hướng thực hành phù hợp. Buổi trao đổi 30 phút này miễn phí cho người tham dự Webinar và hoàn thành bài test.':'Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể đặt lịch trao đổi 1-1 (30 phút) cùng NOE để phân tích tình huống riêng. Phiên này có áp dụng phí tư vấn. NOE sẽ báo mức phí để bạn xác nhận trước khi hẹn lịch.')+'</p><div><a class="btn btn-outline" href="https://webinar.noe.com.vn/tu-van?from=quiz-02'+(v16source()==='webinar'?'-webinar':'')+(u?'&utm_content='+u:'')+'" target="_blank" rel="noopener">Đăng ký trao đổi 1-1</a></div></div>';
 }
 function quizResultRefined(m,q){
  var rec=S.results[m.id];if(!rec){startQuiz(m.id);QS.stage='intro';return viewQuiz(m.id);}
@@ -1683,6 +1716,8 @@ function quizResultRefined(m,q){
   var actKey=view.actKey||focusKey;
   var act=view.customAction||(q.action24h&&q.action24h[actKey])||safeNextAction(q);
   var why=view.customAction?(view.kind==='accuracy'?'Một câu hỏi phù hợp có thể giúp bạn hiểu rõ hơn thay vì chỉ dựa vào suy đoán.':'Gợi ý được lựa chọn dựa trên cách bạn phản hồi các tình huống trong bài.'):(q.why&&q.why[actKey])||view.focusNote||'';
+  var evenKey=v20even02(m,q,rec);
+  if(evenKey){act=V20_EVEN02[evenKey].act;why=V20_EVEN02[evenKey].why;}
   var written=rec.writtenV6||null, written14=rec.written14||null;
   var fb=written&&(written.feedback||null), cmp=written&&(written.comparison||null);
   var fb14=written14&&(written14.aiFeedback||null), cmp14=written14&&(written14.aiComparison||null);
@@ -1697,11 +1732,11 @@ function quizResultRefined(m,q){
  if(q.format==='practice')details='<details><summary style="cursor:pointer;font-weight:600">Xem bài làm và tiêu chí gợi ý</summary><div style="margin-top:12px">'+safeMiniDim(q,rec)+'</div></details>';
  var ctx='';
  if(q.format==='likert'&&view.focus&&!view.hideCtx){
-  var fd=(q.dims||[]).find(function(d){return d.key===view.focus.key;});
+  var fd=(V20_EVEN02&&evenKey&&V20_EVEN02[evenKey])||(q.dims||[]).find(function(d){return d.key===view.focus.key;});
   if(fd&&(fd.cause||fd.roles)){
    var roles=fd.roles||{};
    var roleOptions=[['cv','Chuyên viên'],['ql','Quản lý, trưởng nhóm'],['cd','Chủ doanh nghiệp, làm độc lập']].filter(function(r){return !!roles[r[0]];});
-   ctx='<div class="ctx"><div><div class="eyebrow" style="margin-bottom:6px">Kết quả có thể liên quan đến công việc của bạn như thế nào?</div><h3>'+esc(fd.name)+'</h3></div>'+
+   ctx='<div class="ctx"><div><div class="eyebrow" style="margin-bottom:6px">'+(evenKey==='low'?'Bạn có thể phát huy điều này như thế nào?':'Kết quả có thể liên quan đến công việc của bạn như thế nào?')+'</div><h3>'+esc(fd.name)+'</h3></div>'+
     (fd.cause?'<p class="cause">'+esc(fd.cause)+'</p>':'')+
     (roleOptions.length?'<div><div class="eyebrow" style="margin-bottom:10px">Gợi ý theo công việc của bạn</div><div class="rtabs" role="group" aria-label="Vai trò công việc">'+roleOptions.map(function(r,i){return '<button type="button" data-r="'+r[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+r[1]+'</button>';}).join('')+'</div><div class="rpanel" id="revRolePanel">'+esc(roles[roleOptions[0][0]])+'</div></div>':'')+'</div>';
    window.__revisedRoles=roles;
@@ -1755,7 +1790,7 @@ function noePMean(id,key,preview){var r=S.results[id],q=QZ[id];if(!r||!q||(previ
 }
 function noePEvidence(id,rec){var q=QZ[id],w=rec.writtenV6, w14=rec.written14;
   if(q.format==='likert'){
-    var a=safeLikert(q,rec.a||[]).filter(function(x){return x.mean!==null;}).sort(function(x,y){return y.mean-x.mean;});
+    var a=q02ctx(id,safeLikert(q,rec.a||[]).filter(function(x){return x.mean!==null;})).sort(function(x,y){return y.mean-x.mean;});
     if(!a.length)return 'Chưa đủ câu trả lời để diễn giải.';
     if(a.length===1)return 'Trong các câu tự đánh giá về '+a[0].name.toLowerCase()+', mức trả lời trung bình là '+v16f(a[0].mean)+'/5.';
     var high=a[0],low=a[a.length-1];
@@ -1779,7 +1814,7 @@ function noePEvidence(id,rec){var q=QZ[id],w=rec.writtenV6, w14=rec.written14;
 function noePType(q){return q.format==='likert'?'Tự đánh giá':q.format==='practice'?'Bài thực hành viết':q.format==='accuracy'?'Suy luận từ tình huống':'Lựa chọn tình huống';}
 function noePPreviewCard(id,preview){var r=S.results[id],q=QZ[id],m=META[id],hist=!preview&&S.resultHistory&&S.resultHistory[id];
   var history=hist&&hist.length?'<details class="noe-p-history"><summary>'+hist.length+' kết quả trước đã lưu</summary><div style="display:grid;gap:8px;margin-top:12px">'+hist.slice().reverse().map(function(x){return '<div class="noteitem"><b>'+esc(noePDate(x.ts))+'</b><span>'+esc(noePEvidence(id,x))+'</span></div>';}).join('')+'</div><p class="note">Các lần thực hiện được lưu riêng; chưa tính thành điểm tiến bộ vì cần kiểm tra tính tương đương của dữ liệu.</p></details>':'';
-  return '<div class="noe-p-item"><div class="noe-p-no">'+esc(id)+'</div><div class="noe-p-item-content"><div class="noe-p-meta">'+esc(noePType(q))+' · '+esc(noePDate(r.ts))+(preview?' · Dữ liệu mẫu':'')+'</div><b>'+esc(m.ten)+'</b><p>'+esc(noePEvidence(id,r))+'</p>'+history+'</div><button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+esc(id)+'">Xem Quiz</button></div>';
+  return '<div class="noe-p-item"><div class="noe-p-no">'+esc(QN(id))+'</div><div class="noe-p-item-content"><div class="noe-p-meta">'+esc(noePType(q))+' · '+esc(noePDate(r.ts))+(preview?' · Dữ liệu mẫu':'')+'</div><b>'+esc(m.ten)+'</b><p>'+esc(noePEvidence(id,r))+'</p>'+history+'</div><button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+esc(id)+'">Xem Quiz</button></div>';
 }
 function noePTrack(n,preview,expand){var lo=LO[n-1],ids=lo.ids.filter(function(id){return S.results[id]&&QZ[id]&&(preview?safeDatasetDemo(S.results[id]):!safeDatasetDemo(S.results[id]));});
   var total=lo.ids.length;
@@ -1799,9 +1834,9 @@ function noePInsights(ids,preview){var owns=function(i){return ids.includes(i);}
       else if(h02!==null&&h04!==null)o.push({title:'Cảm giác e ngại và sự tự tin khi họp',body:'Ở Quiz #2, mức e ngại bạn báo cáo khi tham gia cuộc họp là '+v16f(h02)+'/5. Ở Quiz #2, mức tự tin trong họp nhóm là '+v16f(h04)+'/5. Đây là hai câu hỏi khác nhau: một bài hỏi về cảm giác e ngại, bài còn lại hỏi về cách bạn nhìn nhận khả năng của mình. Hãy xem lại những tình huống thực tế để hiểu rõ hơn sự khác biệt này.',refs:['02','04']});}
   }
   if(owns('02')&&owns('03')){
-    var da=safeLikert(QZ['02'],S.results['02'].a||[]),db=safeLikert(QZ['03'],S.results['03'].a||[]);
+    var da=q02ctx('02',safeLikert(QZ['02'],S.results['02'].a||[])).sort(function(a,b){return (b.mean||0)-(a.mean||0);}),db=safeLikert(QZ['03'],S.results['03'].a||[]);
     var aa=da.filter(function(x){return x.mean!==null&&x.mean>=3.5;})[0],bb=db.filter(function(x){return x.mean!==null&&x.mean>=3.5;})[0];
-    if(aa&&bb)o.push({title:'Một điều có thể liên quan đến cảm giác e ngại',body:'Ở Quiz #2, bạn tự báo cáo mức e ngại tương đối cao trong bối cảnh '+aa.name.toLowerCase()+'. Ở Quiz #3, nỗi lo '+bb.name.toLowerCase()+' cũng xuất hiện nhiều trong các câu trả lời. Đây là hai dấu hiệu đáng tìm hiểu cùng nhau, chưa đủ để kết luận điều nào gây ra điều nào.',refs:['02','03']});
+    if(aa&&bb)o.push({title:'Một điều có thể liên quan đến cảm giác e ngại',body:'Ở Quiz #2, bạn tự báo cáo mức e ngại tương đối cao '+V20_CX[aa.key]+'. Ở Quiz #3, nỗi '+bb.name.toLowerCase()+' cũng xuất hiện nhiều trong các câu trả lời. Đây là hai dấu hiệu đáng tìm hiểu cùng nhau, chưa đủ để kết luận điều nào gây ra điều nào.',refs:['02','03']});
   }
   if(owns('03')&&owns('04')&&!o.some(function(x){return x.refs.includes('03')&&x.refs.includes('04');})){
     var fears=safeLikert(QZ['03'],S.results['03'].a||[]).filter(function(x){return x.mean!==null&&x.mean>=3.5;})[0];
@@ -1854,7 +1889,7 @@ function noePV9Single(id){
   var body=noePV9Brief(v.verdict,315);
   // Do not claim a context is "higher than" others when the answers are tied.
   if(q.format==='likert'){
-    var dims=safeLikert(q,rec.a||[]).filter(function(x){return x.mean!==null;});
+    var dims=q02ctx(id,safeLikert(q,rec.a||[]).filter(function(x){return x.mean!==null;}));
     var means=dims.map(function(x){return x.mean;});
     if(means.length>=2&&Math.max.apply(null,means)-Math.min.apply(null,means)<.36){
       title=id==='02'?(Math.max.apply(null,means)>=3.6?'Bạn dễ cảm thấy e ngại trong nhiều bối cảnh giao tiếp':Math.max.apply(null,means)<=2.4?'Bạn ít e ngại trong các bối cảnh được hỏi':'Mức e ngại của bạn khá giống nhau ở cả bốn bối cảnh'):
@@ -1886,9 +1921,9 @@ function noePV9Focus(ids,goal){
   }
   var r=S.results['02'];
   if(ids.includes('02')&&r){
-    var q=QZ['02'], dims=safeLikert(q,r.a||[]).filter(function(x){return x.mean!==null;}).sort(function(a,b){return b.mean-a.mean;});
+    var q=QZ['02'], dims=q02ctx('02',safeLikert(q,r.a||[]).filter(function(x){return x.mean!==null;})).sort(function(a,b){return b.mean-a.mean;});
     if(dims.length&&dims[0].mean>=3.55){
-      return {type:'priority',title:'Thử bắt đầu từ một tình huống giao tiếp dễ gây áp lực',body:'Trong Quiz #2, bạn cho biết mình thường e ngại hơn khi '+dims[0].name.toLowerCase()+'. Hãy chọn một lần trao đổi gần đây trong bối cảnh ấy và ghi lại điều khiến bạn chần chừ trước khi nói.',refs:['02']};
+      return {type:'priority',title:'Thử bắt đầu từ một tình huống giao tiếp dễ gây áp lực',body:'Trong Quiz #2, bạn cho biết mình thường e ngại hơn '+V20_CX[dims[0].key]+'. Hãy chọn một lần trao đổi gần đây trong bối cảnh ấy và ghi lại điều khiến bạn chần chừ trước khi nói.',refs:['02']};
     }
   }
   if(ids.includes('14')){
@@ -1979,6 +2014,7 @@ function viewProfileSafe(){return noePProfile();}
 /* ---------- views ---------- */
 function bars(dims,scores,hotKey){return dims.map(function(d){var v=scores[d.key];return '<div class="bar"><span class="lab">'+esc(d.name)+'</span><span class="track"><i class="fill'+(d.key===hotKey?' hot':'')+'" data-w="'+v+'" style="width:'+v+'%"></i></span><span class="num">'+v+'</span></div>';}).join('');}
 
+var LO_KP=['Phong cách giao tiếp, sự tự tin, cảm xúc và phản ứng trước áp lực.','Cách lắng nghe, đặt câu hỏi và hiểu người khác.','Khả năng diễn đạt, trình bày, thuyết phục và bảo vệ quan điểm.','Cách tạo thiện cảm, xây dựng niềm tin và xử lý bất đồng.','Khả năng mở lời, duy trì kết nối và quản lý năng lượng trong giao tiếp.'];
 function viewHome(){
   var done=totalDone();
   var free=NOE.meta.filter(function(m){return m.gia_k===0;})[0];
@@ -1989,23 +2025,43 @@ function viewHome(){
   '<div class="hero-art" aria-hidden="false"><div class="panel"><div class="ph"><small>5 lộ trình · 19 Quiz</small><span class="chip done">'+done+' / 19 đã làm</span></div>'+
   LO.map(function(l,i){return '<button type="button" class="prow" data-go="lo-trinh-'+(i+1)+'"><span class="n">'+(i+1)+'</span><b>'+esc(l.en)+'</b><span class="p">'+doneCount(i+1)+' / '+l.ids.length+'</span></button>';}).join('')+'</div></div></header>'+
 
+  '<section class="noe-ab noe-ab-2" id="gioi-thieu" style="padding-top:20px"><div class="sec-head"><h2>NOE Quiz Lab <span>là gì?</span></h2></div><div>'+
+  '<p>Chúng ta thường gói khả năng giao tiếp của mình trong vài chữ: Hướng nội, hướng ngoại, ít nói, thiếu tự tin hay giỏi ăn nói. Nhưng những nhận định ấy chưa chắc đã phản ánh đầy đủ cách chúng ta giao tiếp trong từng hoàn cảnh.</p>'+
+  '<p>NOE Quiz Lab là hệ thống các bài Quiz giúp bạn khám phá cách mình giao tiếp thông qua câu hỏi tự đánh giá, tình huống và bài tập thực hành. Từ đó, bạn hiểu rõ hơn thế mạnh, những điều có thể đang cản trở mình và những năng lực mình muốn tiếp tục phát triển.</p></div></section>'+
+
   '<section style="padding-top:8px"><div class="card" style="border-top:3px solid var(--teal);display:grid;gap:12px">'+
   '<div class="eyebrow"><b>Bắt đầu tại đây</b> · Quiz #2 · Miễn phí</div>'+
   '<h2 style="font-family:var(--serif);font-size:clamp(30px,4.4vw,46px);line-height:1.08">Bạn nói tự nhiên nhất khi nào, và dễ ngại lên tiếng ở đâu?</h2>'+
-  '<p class="muted" style="max-width:68ch">Cùng là bạn, nhưng có lúc nói rất trôi, có lúc lại im lặng. Qua 24 câu hỏi về bốn hoàn cảnh: Trò chuyện riêng, thảo luận nhóm, cuộc họp và trước đám đông, bạn sẽ thấy mình tự nhiên nhất ở đâu, dễ ngại lên tiếng ở đâu, và khoảng cách ấy nói gì về bạn.</p>'+
-  '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn btn-dark" type="button" data-go="quiz-02">'+(S.results['02']?'Xem kết quả Quiz #2':'Làm Quiz #2')+'</button><span class="muted" style="font-size:13px">Khoảng 4 phút · Không có đáp án đúng hay sai</span></div>'+
+  '<p class="muted" style="max-width:68ch">Cùng là bạn, nhưng có lúc nói rất trôi, có lúc lại im lặng. Qua 24 câu hỏi về mức e ngại trong bốn hoàn cảnh và mức tự tin với từng nhóm người nghe, bạn sẽ thấy mình tự nhiên nhất ở đâu, dễ ngại lên tiếng ở đâu, và có thể bắt đầu từ đâu.</p>'+
+  '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn btn-dark" type="button" data-go="quiz-02">'+(S.results['02']?'Xem kết quả Quiz #2':'Làm Quiz #2')+'</button><span class="muted" style="font-size:13px">Khoảng 5 phút · Không có đáp án đúng hay sai</span></div>'+
   '<div style="border-top:1px solid var(--line);padding-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Quiz miễn phí thứ hai · Quiz 00: Bản đồ thế mạnh trò chuyện</b><br><span class="muted" style="font-size:13px">Khám phá chủ đề bạn quan tâm và thế mạnh khi trò chuyện · 6–9 phút</span></span><button class="btn btn-outline btn-sm" type="button" data-go="quiz-00">'+(S.q00?'Xem kết quả Quiz 00':'Làm Quiz 00')+'</button></div></div></section>'+
 
-  '<section style="padding-top:12px"><div class="sec-head"><h2>Bắt đầu từ <span>điều bạn đang gặp</span></h2><p>Bạn không cần làm lần lượt từ Quiz #1 đến Quiz #19. Hãy chọn tình huống gần với mình nhất và bắt đầu từ Quiz được gợi ý bên dưới.</p></div>'+
-  '<div class="grid g3">'+PAINS.map(function(p){var ch=p.chain.map(function(i){return '<b>'+i+'</b>';}).join(' → ');return '<div class="pain"><q>'+esc(p.q)+'</q><div class="chain">Bắt đầu với Quiz <b>'+p.entry+'</b> · tiếp theo là '+ch+'</div><div><button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+p.entry+'">Làm Quiz '+QN(p.entry)+'</button></div></div>';}).join('')+'</div></section>'+
+  '<section><div class="sec-head"><h2>Bạn sẽ khám phá <span>điều gì?</span></h2><p>Năm lộ trình giúp bạn tìm hiểu những khía cạnh khác nhau trong cách mình giao tiếp và tương tác với người khác.</p></div>'+
+  '<div class="grid g5">'+LO.map(function(l,i){var d=doneCount(i+1),t=l.ids.length;return '<button type="button" class="card card-link" data-go="lo-trinh-'+(i+1)+'"><div class="lo-no">0'+(i+1)+'</div><div class="lo-en">'+esc(l.en)+'</div><h3>'+esc(l.ten)+'</h3><p>'+esc(LO_KP[i])+'</p><div class="mini-prog"><span class="track"><i class="fill" style="width:'+(d/t*100)+'%"></i></span><span>'+d+'/'+t+'</span></div></button>';}).join('')+'</div></section>'+
 
-  '<section><div class="sec-head"><h2>Năm lộ trình <span>một hồ sơ</span></h2><p>Mỗi lộ trình gồm những Quiz cùng thuộc một nhóm kỹ năng trong giao tiếp. Hoàn thành một nhóm, bạn sẽ có bản đồ tổng hợp về năng lực giao tiếp trong nhóm kỹ năng ấy. Hoàn thành cả 19 Quiz, bạn sẽ sở hữu Hồ sơ Communication Skills.</p></div>'+
-  '<div class="grid g5">'+LO.map(function(l,i){var d=doneCount(i+1),t=l.ids.length;return '<button type="button" class="card card-link" data-go="lo-trinh-'+(i+1)+'"><div class="lo-no">0'+(i+1)+'</div><div class="lo-en">'+esc(l.en)+'</div><h3>'+esc(l.ten)+'</h3><p>'+t+' Quiz · '+esc(l.out)+'</p><div class="mini-prog"><span class="track"><i class="fill" style="width:'+(d/t*100)+'%"></i></span><span>'+d+'/'+t+'</span></div></button>';}).join('')+'</div></section>'+
+  '<section class="noe-ab"><div class="sec-head"><h2>Bạn sẽ <span>nhận được gì?</span></h2></div><div class="noe-get">'+
+  '<div><h3>Hiểu cách mình giao tiếp</h3><p>Nhận diện những thế mạnh, xu hướng và điều kiện giúp bạn giao tiếp hiệu quả hơn.</p></div>'+
+  '<div><h3>Biết mình nên ưu tiên điều gì</h3><p>Xác định những năng lực đáng phát huy hoặc cải thiện dựa trên nhu cầu và mục tiêu của bản thân.</p></div>'+
+  '<div><h3>Có một việc cụ thể để thực hành</h3><p>Nhận gợi ý để thử nghiệm và từng bước điều chỉnh cách giao tiếp trong những tình huống thực tế.</p></div></div></section>'+
+
+  '<section class="noe-ab noe-ab-2"><div><div class="sec-head"><h2>Hồ sơ giao tiếp <span>của riêng bạn</span></h2></div><p class="en">Communication Skills Profile</p></div><div>'+
+  '<p>Ngay từ Quiz đầu tiên, hồ sơ đã ghi lại một điều nổi bật về cách bạn giao tiếp. Khi làm thêm những Quiz liên quan, các kết quả được đặt cạnh nhau để bạn có cái nhìn rõ hơn về bản thân.</p>'+
+  '<p>Từ đó, bạn có thể lựa chọn phát huy điều mình đang làm tốt, cải thiện điều còn vướng mắc hoặc kết hợp cả hai.</p></div></section>'+
+
+  '<section style="padding-top:12px"><div class="sec-head"><h2>Bắt đầu từ <span>điều bạn đang gặp</span></h2><p>Bạn không cần làm lần lượt từ Quiz #1 đến Quiz #19. Hãy chọn tình huống gần với mình nhất và bắt đầu từ Quiz được gợi ý bên dưới.</p></div>'+
+  '<div class="grid g3">'+PAINS.map(function(p){var ch=p.chain.map(function(i){return '<b>'+QN(i)+'</b>';}).join(' → ');return '<div class="pain"><q>'+esc(p.q)+'</q><div class="chain">Bắt đầu với Quiz <b>'+QN(p.entry)+'</b> · tiếp theo là '+ch+'</div><div><button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+p.entry+'">Làm Quiz '+QN(p.entry)+'</button></div></div>';}).join('')+'</div></section>'+
 
   '<section><div class="sec-head"><h2>Cam kết và <span>đồng hành cùng bạn</span></h2><p>Chi phí rõ ràng, kết quả được giữ lại để bạn theo dõi sự thay đổi, và có người cùng đọc kết quả với bạn khi bạn cần.</p></div><div class="grid g3">'+
   '<div class="card"><div class="eyebrow">Chỉ trả phí khi có kết quả</div><h3>Biết rõ chi phí trước khi bắt đầu</h3><p>Bạn biết trước số credit cần dùng cho mỗi Quiz. Credit chỉ được trừ khi bạn hoàn thành bài và mở kết quả.</p></div>'+
   '<div class="card"><div class="eyebrow">Lưu dữ liệu và đối chiếu lại</div><h3>Làm lại sau ba tháng để so sánh</h3><p>NOE Quiz Lab lưu kết quả gần nhất và tối đa ba lần thực hiện trước của mỗi Quiz trên trình duyệt của bạn, để bạn đối chiếu khi làm lại.</p></div>'+
-  '<div class="card"><div class="eyebrow">Mua một lần, dùng lâu dài</div><h3>Quyền truy cập gắn với email</h3><p>Credit không có thời hạn sử dụng. Khi đổi thiết bị, bạn đăng nhập bằng email để tiếp tục dùng những Quiz đã mở.</p><div style="margin-top:auto"><button class="btn btn-outline btn-sm" type="button" data-go="gia">Xem bảng giá</button></div></div></div></section>';
+  '<div class="card"><div class="eyebrow">Mua một lần, dùng lâu dài</div><h3>Quyền truy cập gắn với email</h3><p>Credit không có thời hạn sử dụng. Khi đổi thiết bị, bạn đăng nhập bằng email để tiếp tục dùng những Quiz đã mở.</p><div style="margin-top:auto"><button class="btn btn-outline btn-sm" type="button" data-go="gia">Xem bảng giá</button></div></div></div></section>'+
+
+  '<section class="noe-ab noe-ab-2 noe-end"><h2>Bạn không cần trở thành một người khác để giao tiếp tốt hơn</h2><div>'+
+  '<p>Giao tiếp tốt không nhất thiết đồng nghĩa với việc trở nên hoạt ngôn, nói nhiều hơn hay thay đổi tính cách của mình.</p>'+
+  '<p>Điều quan trọng là hiểu mình, hiểu người đối diện và biết cách giao tiếp phù hợp với từng hoàn cảnh và mục đích.</p>'+
+  '<p>Hãy bắt đầu bằng việc hiểu mình đang giao tiếp như thế nào và có thể phát triển từ đâu.</p>'+
+  '<div class="cta"><button class="btn btn-dark" type="button" data-go="quiz-02">Khám phá khả năng giao tiếp của bạn</button><span class="muted">Bắt đầu với Quiz #2 miễn phí.</span></div>'+
+  '<p class="note">Lưu ý: Các Quiz do NOE biên soạn có tham khảo các nghiên cứu về tâm lý học, khoa học hành vi và giao tiếp. Đây là công cụ tự khám phá và phát triển kỹ năng, không phải thang đo tâm lý đã được chuẩn hóa hay công cụ chẩn đoán.</p></div></section>';
 }
 
 function viewLoList(){
