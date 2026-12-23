@@ -68,7 +68,7 @@ function validate(list, p) {
     if (BAN.test(text)) err.push(at + 'dùng từ không được phép: ' + text.match(BAN)[0] + '.');
     if (/anh\/chị|quý khách/i.test(text.replace(/“[^”]*”|«[^»]*»/g, ''))) err.push(at + 'phải gọi người đọc là "bạn".');
     const src = ev.map(e => e.t + ' ' + e.v).join(' ');
-    (text.match(/\d+(?:[.,]\d+)?\/\d+/g) || []).forEach(n => { if (!src.includes(n.replace('.', ','))) err.push(at + 'số ' + n + ' không có trong bằng chứng đã dẫn.'); });
+    (text.match(/\d+(?:[.,]\d+)?\/\d+/g) || []).forEach(n => { const m = n.replace('.', ','), m2 = m.replace(/^(\d)\/5$/, '$1,0/5'); if (!src.includes(m) && !src.includes(m2)) err.push(at + 'số ' + n + ' không có trong bằng chứng đã dẫn.'); });
     (x.observation.match(/“([^”]+)”/g) || []).forEach(q => { if (!norm(src).includes(norm(q).replace(/[.…]+$/, ''))) err.push(at + 'câu trích không có trong bằng chứng.'); });
     (text.match(/Quiz \d\d/g) || []).forEach(q => { if (!ev.some(e => e.quiz === q) && !(p.missing.includes(q) && /chưa/.test(x.limitation))) err.push(at + q + ' không nằm trong bằng chứng đã dẫn.'); });
   });
