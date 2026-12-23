@@ -29,6 +29,10 @@ GIỌNG VĂN
 - Câu tự nhiên, dài ngắn xen nhau. Mỗi đoạn một luận điểm có dữ kiện đỡ phía sau.
 - Tránh: "không phải... mà là...", "điều đáng chú ý là", câu hỏi tu từ liên tiếp, lời khen chung chung, câu kết kiểu khẩu hiệu, lời khuyên chung như "hãy tự tin hơn".
 - Không dùng: chẩn đoán, tổn thương, tiềm thức, nỗi sợ sâu thẳm, sang chấn, hướng nội, hướng ngoại, gốc rễ.
+- Mã E1, E2... chỉ đặt trong evidence_ids, không bao giờ viết trong câu chữ. Không chép phần chú thích trong ngoặc như "điểm cao: ...", "xuất hiện hoặc tự tin".
+- Kể dữ kiện như đang nói chuyện, chỉ nêu hai đến ba con số cần thiết. Không liệt kê hết các mức điểm. Không dùng "trên giấy", "tự chấm", "đối phương", "nguồn lực", "sản phẩm" khi nói về công việc của người đọc.
+- Nói rằng đây là khả năng cần kiểm tra ở limitation, không lặp lại ở interpretation.
+- Nhắc tới bao nhiêu tình huống thì dẫn đủ bấy nhiêu mã.
 - Sau dấu hai chấm viết hoa chữ cái đầu. Gọi các bài là "Quiz".
 
 VÍ DỤ VỀ ĐỘ SÂU (không chép lại)
@@ -58,6 +62,8 @@ function validate(list, p) {
     if (FIELDS.some(f => f !== 'limitation' && !x[f])) err.push(at + 'thiếu trường.');
     if (ids.length < 2) err.push(at + 'cần ít nhất hai bằng chứng.');
     if (i === 0 && multi && new Set(ev.map(e => e.quiz)).size < 2) err.push(at + 'nên nối ít nhất hai Quiz.');
+    if (/\bE\d+\b/.test(text)) err.push(at + 'không viết mã bằng chứng trong câu chữ.');
+    if (/điểm cao:|xuất hiện hoặc tự tin|trên giấy/i.test(text)) err.push(at + 'không chép chú thích nội bộ hoặc dùng "trên giấy".');
     const key = ids.slice().sort().join(); if (sets.has(key)) err.push(at + 'trùng bằng chứng với phát hiện khác.'); sets.add(key);
     if (BAN.test(text)) err.push(at + 'dùng từ không được phép: ' + text.match(BAN)[0] + '.');
     if (/anh\/chị|quý khách/i.test(text.replace(/“[^”]*”|«[^»]*»/g, ''))) err.push(at + 'phải gọi người đọc là "bạn".');
