@@ -75,9 +75,10 @@ function prompt(p, errs) {
 }
 async function ask(p, errs) {
   const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 4096, system: SYSTEM, messages: [{ role: 'user', content: prompt(p, errs) }] }) });
+    body: JSON.stringify({ model: MODEL, max_tokens: 8000, system: SYSTEM, messages: [{ role: 'user', content: prompt(p, errs) }] }) });
   if (!res.ok) throw new Error('anthropic ' + res.status);
-  const t = ((await res.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join(''), a = t.indexOf('{'), z = t.lastIndexOf('}');
+  const data = await res.json(); if (data.stop_reason === 'max_tokens') throw new Error('bản viết bị cắt vì quá dài');
+  const t = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''), a = t.indexOf('{'), z = t.lastIndexOf('}');
   const r = JSON.parse(t.slice(a, z + 1));
   return (Array.isArray(r.insights) ? r.insights : []).map(x => Object.assign({ evidence_ids: (Array.isArray(x.evidence_ids) ? x.evidence_ids : []).map(String).slice(0, 10) }, Object.fromEntries(FIELDS.map(f => [f, s(x[f], 1200)]))));
 }
@@ -92,13 +93,13 @@ module.exports = async function handler(req, res) {
     // Quyền: dùng Quiz 09 (mã 11), chỉ mở khi có Profile, Deep Dive hoặc đã mua Quiz này
     const c = await (await fetch(process.env.NOE_GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'aiCheck', data: { secret: process.env.NOE_AI_SECRET, token, quizId: '11' } }), redirect: 'follow' })).json();
     if (!c.success) return res.status(c.error === 'invalid_token' ? 401 : 403).json({ error: ERR[c.error] || 'Chưa kiểm tra được quyền truy cập.' });
-    let errs = null; const t0 = Date.now();
+    let errs = null; const t0 = Date.now(), log = [], preview = process.env.VERCEL_ENV === 'preview'; // chẩn đoán chỉ trả về ở bản xem trước, cho chính người gửi
     for (let i = 0; i < 2 && Date.now() - t0 < 25000; i++) {
-      try { const list = await ask(p, errs); errs = validate(list, p); if (!errs.length) return res.status(200).json({ source: 'ai', insights: list, version: 'noe-profile-v2' }); }
-      catch (e) { console.error('noe-profile', e.message); }
+      try { const list = await ask(p, errs); errs = validate(list, p); if (preview) log.push({ sec: Math.round((Date.now() - t0) / 1000), errs, list }); if (!errs.length) return res.status(200).json({ source: 'ai', insights: list, version: 'noe-profile-v2', ...(preview ? { log } : {}) }); }
+      catch (e) { console.error('noe-profile', e.message); if (preview) log.push({ error: e.message }); }
     }
     if (errs) console.error('noe-profile không đạt', errs.length); // chỉ ghi số lỗi, không ghi nội dung
-    return res.status(502).json({ error: 'Chưa viết được góc đọc thêm đạt yêu cầu.' });
+    return res.status(502).json({ error: 'Chưa viết được góc đọc thêm đạt yêu cầu.', ...(preview ? { log } : {}) });
   } catch (e) { console.error('noe-profile', e.message); return res.status(500).json({ error: 'Chưa viết được góc đọc thêm.' }); }
 };
 module.exports._test = { clean, validate, prompt };
