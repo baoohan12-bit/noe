@@ -54,7 +54,7 @@
 .v32-second,.v32-map{border-top:1px solid var(--line);padding-top:24px;margin-top:10px}.v32-map .g2{margin:12px 0}.v32-f+.v32-f,.v32-one{border-top:1px solid var(--line);padding-top:20px}.v32-f:first-of-type{border:0;padding-top:0}.v32-f h3{font-family:var(--serif);font-size:clamp(23px,3vw,30px);line-height:1.2;color:var(--teal);margin:6px 0 12px;max-width:26ch;text-wrap:balance}.v32-f h3 span{margin-right:10px;color:var(--faint)}.v32-one{font-size:13px;color:var(--muted);margin:0}.v32-one+.v32-f{border:0;padding-top:0}
 .v32-top{border-top:3px solid var(--teal);padding:16px 0 4px}.v32-top p{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);line-height:1.2;margin:6px 0 10px;max-width:28ch;text-wrap:balance}.v32-g,.v32-dir,.v32-list{margin:8px 0 0;padding-left:18px;display:grid;gap:9px;line-height:1.55}.v32-g small{display:block;color:var(--muted)}.v32-ai{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px}.v32-ai p{margin:0}.v32-list{font-size:14px;color:var(--muted);max-height:300px;overflow:auto}
 .v32 p.v33-turn{font-family:var(--serif);font-size:clamp(19px,2.3vw,23px);line-height:1.45;color:var(--ink,#3a2a1f);max-width:46ch;margin:20px 0 22px;text-wrap:pretty}.v33-lens{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:10px}.v33-lens p{margin:0;max-width:66ch;line-height:1.65}.v33-dl{margin:0;display:grid}.v33-dl>div{display:grid;grid-template-columns:210px 1fr;gap:4px 18px;padding:10px 0;border-top:1px solid var(--line)}.v33-dl dt{font-weight:600}.v33-dl dd{margin:0;line-height:1.55}.v33-more{margin-top:6px}.v36-dl>div{grid-template-columns:1fr 1fr}.v36-dl dt{font-weight:400}.v36-dl small{color:var(--muted)}.v36-q{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.v36-out{border-top:1px solid var(--line);padding-top:16px}
-.v42-pr{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:18px 0;max-width:72ch}.v42-pr p{margin:6px 0 0;line-height:1.7}
+.v42-pr{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:18px 0;max-width:72ch}.v46-lens .g2>div+div{margin-top:4px}.v46-lens .v33-dl{margin-top:12px}.v32-second>.eyebrow{margin-bottom:10px}#v44Next .note,#v44None .note{margin-top:14px}.v42-pr p{margin:6px 0 0;line-height:1.7}
 .v32-h.v38-q{max-width:30ch;font-size:clamp(25px,3.6vw,38px);line-height:1.25}
 @media(max-width:560px){.v33-dl>div,.v36-dl>div{grid-template-columns:1fr}.v32-src li{grid-template-columns:1fr}.v32-src li b{text-align:left;max-width:none}.v32-act{padding:14px 16px}}</style>
 </head><body>
@@ -844,14 +844,14 @@ async function noeV6Request(id,mode){
   var body={quizId:id,mode:mode,scenarioIndex:noeV6IsChoice(id)?w.scenarioIndex:0,selectedOptionIndex:noeV6IsChoice(id)?w.selectedOptionIndex:null};
   if(mode==='compare'){body.originalText=w.text;body.revisedText=w.revisedText;}else body.text=w.text;
   body.context=noeAIContext(id,body);
-  var res=await fetch('/api/noe-writing',{method:'POST',headers:{'content-type':'application/json','x-noe-preview-code':code},body:JSON.stringify(body)});
+  var res=await fetch('/api/noe-writing',{method:'POST',signal:ngSig(70000),headers:{'content-type':'application/json','x-noe-preview-code':code},body:JSON.stringify(body)});
   var json=await res.json().catch(function(){return {};});if(res.status===403)try{void 0;}catch(e){}
   if(!res.ok||!['ai','rule'].includes(json.source)||!json.feedback)throw Error(json.error||'Chưa thể nhận phản hồi.');
   if(S.results[id]&&S.results[id].writtenV6===w&&w.text===(mode==='compare'?body.originalText:body.text)&& (mode!=='compare'||w.revisedText===body.revisedText)){
     if(mode==='compare'){w.comparison=json.feedback;w.comparisonVersion=json.version;}else{w.feedback=json.feedback;w.feedbackVersion=json.version;}
     save();
   }
- }catch(e){if(mode==='compare')w.compareError=e.message||'Không thể so sánh bài viết.';else w.error=e.message||'Không thể nhận phản hồi.';save();}
+ }catch(e){if(mode==='compare')w.compareError=ngErr(e,'Không thể so sánh bài viết.');else w.error=ngErr(e,'Không thể nhận phản hồi.');save();}
  finally{noeV6Busy[id]=false;if(route==='quiz-'+id&&QS&&QS.stage==='result')render('quiz-'+id);}
 }
 function noeV6Revise(m,q){
@@ -951,7 +951,7 @@ async function noe14RequestAI(mode){
   var body=mode==='compare'?{mode:'compare',scenarioIndex:w.scenarioIndex,originalText:w.text,revisedText:w.revisedText}:{mode:'analyze',scenarioIndex:w.scenarioIndex,text:w.text};
   var code='';try{code=noeTok()||'';}catch(_){}if(!code)throw Error('Bạn cần đăng nhập bằng email đã mua Quiz để nhận phản hồi.');
   body.quizId='14';body.context=noeAIContext('14',body);
-  var res=await fetch('/api/noe-feedback',{method:'POST',headers:{'content-type':'application/json','x-noe-preview-code':code},body:JSON.stringify(body)});
+  var res=await fetch('/api/noe-feedback',{method:'POST',signal:ngSig(70000),headers:{'content-type':'application/json','x-noe-preview-code':code},body:JSON.stringify(body)});
   var json=await res.json().catch(function(){return {};});
   if(res.status===403){try{void 0;}catch(_){}}
   if(!res.ok || !['ai','rule'].includes(json.source) || !json.feedback)throw Error(json.error||'Không thể kết nối dịch vụ phân tích.');
@@ -960,7 +960,7 @@ async function noe14RequestAI(mode){
    if(mode==='compare'){w.aiComparison=json.feedback;w.aiCompareVersion=json.version;}else{w.aiFeedback=json.feedback;w.aiFeedbackVersion=json.version;}
    save();
   }
- }catch(err){if(mode==='compare')w.aiCompareError=err.message||'Không thể so sánh hai bản viết.';else w.aiError=err.message||'Không thể nhận phản hồi.';save();}
+ }catch(err){if(mode==='compare')w.aiCompareError=ngErr(err,'Không thể so sánh hai bản viết.');else w.aiError=ngErr(err,'Không thể nhận phản hồi.');save();}
  finally{noe14Busy=false;if(route==='quiz-14'&&QS&&QS.stage==='result')render('quiz-14');}
 }
 function noe14ConnectThenRun(mode){if(!noeTok()){openLogin(function(){noe14RequestAI(mode);});return;}
@@ -1584,7 +1584,7 @@ function v32q02(rec){
   var bs=v32max(B),bh=bs[0],bl=bs[bs.length-1],br=v21rank(B);
   if(br.differ&&v21lv(bh.mean)!==v21lv(bl.mean)){
     var H=V32_B[bh.key],L=V32_B[bl.key],strong=hi(bh)&&lo(bl),tieH=B.filter(function(s){return s.mean===bh.mean;}).length>1,tieL=B.filter(function(s){return s.mean===bl.mean;}).length>1;
-    if(!tieH&&!tieL||strong)add('tu_tin_khac',strong?95:60,'Sự tự tin của bạn thay đổi theo '+(bl.key==='tt_cap'?'người đang ngồi trước mặt':bl.key==='tt_moi'?'mức quen biết với người đối diện':'cách cuộc trao đổi diễn ra'),
+    if(!tieH&&!tieL||strong)add('tu_tin_khac',strong?95:60,'Sự tự tin của bạn thay đổi theo hoàn cảnh giao tiếp',
       'Bạn không đánh giá mọi hoàn cảnh giống nhau. '+(hi(bh)?'Trong khi khá tự tin khi ':'Bạn tự tin hơn khi ')+H.w+' ('+v32s(bh.mean)+')'+(hi(bh)?', bạn lại ít tự tin hơn khi ':', và ít tự tin hơn khi ')+L.w+' ('+v32s(bl.mean)+').'+(bh.key==='tt_dong'&&hi(bh)&&!itNguoi?' Bản thân việc có nhiều người lắng nghe vì thế chưa đủ để giải thích sự dè dặt.':bh.key==='tt_cap'&&hi(bh)?' Vị trí của người nghe vì thế chưa phải là điều khiến bạn chùn lại.':''),
       'Hai việc này có thể đòi hỏi những điều khác nhau. Khi '+H.w+', '+H.need+'. Khi '+L.w+', '+L.need+'. Nếu khác biệt này đúng với thực tế, luyện thêm phần bạn đã quen chưa chắc là ưu tiên.',
       'Bài chưa cho biết yêu cầu nào trong số đó đang khó nhất với bạn.',L.act,L.check,
@@ -1643,32 +1643,39 @@ function v32q02(rec){
 function v32src(ev){
   return '<details class="v32-src"><summary>Nhận định này dựa trên '+ev.length+' dữ kiện</summary><ul>'+ev.map(function(e){return '<li><span>'+esc(e.t)+'</span><b>'+esc(e.v)+'</b><small>Quiz '+QN(e.q)+' · '+esc(e.type)+'</small></li>';}).join('')+'</ul></details>';
 }
-function v32card(f){return '<div class="v32-act"><div class="eyebrow">Một việc để thử</div><p>'+esc(f.act)+'</p>'+(f.why?'<p class="v32-chk"><b>Vì sao bắt đầu từ đây:</b> '+esc(f.why)+'</p>':'')+(f.check?'<p class="v32-chk"><b>Cách nhận biết:</b> '+esc(f.check)+'</p>':'')+'</div>';}
+function v32card(f){return '<div class="v32-act"><div class="eyebrow">Một việc để thử'+(f.h?' · '+V46_H[f.h]:'')+'</div><p>'+esc(f.act)+'</p>'+(f.why?'<p class="v32-chk"><b>Vì sao bắt đầu từ đây:</b> '+esc(f.why)+'</p>':'')+(f.check?'<p class="v32-chk"><b>Cách nhận biết:</b> '+esc(f.check)+'</p>':'')+'</div>';}
 function v32find(f,n){return '<article class="v32-f" data-insight="'+esc(f.id)+'"><h3>'+(n?'<span>'+n+'</span>':'')+esc(f.title)+'</h3><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p>'+(f.turn?'<p class="v33-turn">'+esc(f.turn)+'</p>':'')+(f.lim?'<p class="v32-lim">'+esc(f.lim)+'</p>':'')+v32card(f)+v32src(f.ev)+'</article>';}
 
 
 
-function v32use(R){
-  var b=v32max(R.B)[0],a=v32max(R.A).slice(-1)[0];
-  if(b&&v21lv(b.mean)==='high')return 'Bạn ghi nhận mình tự tin nhất khi '+V32_B[b.key].w+' ('+v32s(b.mean)+'). Có thể xem điều gì ở đó đang giúp mình, rồi mang điều ấy sang một nơi khó hơn một chút.';
-  if(a&&v21lv(a.mean)==='low')return 'Nơi bạn ghi nhận ít e ngại nhất là '+V32_A[a.key].w+' ('+v32s(a.mean)+'). Đây có thể là nơi phù hợp để thử một cách nói mới trước.';
-  return 'Câu trả lời chưa cho thấy nơi nào nổi rõ để dựa vào. Điều này không có nghĩa bạn thiếu thế mạnh, chỉ là các hoàn cảnh trong bài khá gần nhau.';
+var V32_C={
+ tt_dong:[['Biết trước mình sẽ nói gì','gửi trước một ý chính cho người nghe, để cả hai cùng biết sẽ nói về điều gì'],['Có một quãng nói liền mạch, ít bị cắt ngang','xin trước khoảng nói của mình: “Em xin hai phút nói hết ý này rồi mình trao đổi ạ”'],['Vai trò rõ ràng, mọi người đang chờ nghe bạn','nhận trước một phần việc cụ thể trong cuộc trao đổi, như báo cáo một con số hoặc nêu một câu hỏi']],
+ tt_hop:[['Quen người, quen cách mọi người nói chuyện','hỏi trước một người quen xem buổi đó thường diễn ra thế nào'],['Có thể nối vào ý của người khác thay vì tự bắt đầu','bắt đầu bằng một câu nối: “Em xin nói tiếp ý vừa rồi”'],['Chủ đề gần với việc bạn đang làm','chọn đúng phần mình nắm rõ để nói trước']],
+ tt_moi:[['Được bắt đầu bằng câu hỏi về người kia','mở đầu bằng một câu hỏi về điều người nghe đang quan tâm'],['Chưa có ấn tượng cũ nào giữa hai người','coi lần trao đổi này như lần đầu, tập trung vào một việc cần rõ'],['Bạn nắm chắc điều mình đang giới thiệu','chuẩn bị một ví dụ quen thuộc mà bạn kể được không cần ghi chú']],
+ tt_cap:[['Cuộc trao đổi có mục đích rõ','viết trước một câu: Sau buổi này, mình muốn có quyết định gì'],['Bạn đã chuẩn bị ý chính và căn cứ','chuẩn bị một ý và một căn cứ, thay vì cả bài'],['Chỉ có ít người nghe, dễ thấy họ còn vướng ở đâu','chọn một người trong nhóm để hướng tới khi nói phần đầu']]};
+var V32_CA={rieng:['trò chuyện riêng','tt_moi'],nhom:['thảo luận nhóm nhỏ','tt_hop'],hop:['cuộc họp','tt_hop'],dong:['nói trước đông người','tt_dong']};
+function v32useBox(R){
+  var B=v32max(R.B),b=B[0],l=B[B.length-1],A=v32max(R.A),a=A[A.length-1],k,head,to;
+  if(b&&v21lv(b.mean)==='high'){k=b.key;head='Bạn ghi nhận mình tự tin nhất khi '+V32_B[k].w+' ('+v32s(b.mean)+').';}
+  else if(a&&v21lv(a.mean)==='low'){k=V32_CA[a.key][1];head='Nơi bạn ghi nhận ít e ngại nhất là '+V32_A[a.key].w+' ('+v32s(a.mean)+').';}
+  else return v42use('Câu trả lời chưa cho thấy nơi nào nổi rõ để dựa vào. Điều này không có nghĩa bạn thiếu thế mạnh, chỉ là các hoàn cảnh trong bài khá gần nhau.').replace('Điều có thể phát huy','Điểm bạn có thể dựa vào để bắt đầu');
+  to=l&&l.key!==k&&(b.mean-l.mean>=V21_GAP-V21_EPS)?V32_B[l.key].w:'';
+  return '<div class="v32-second" id="v32Use"><div class="eyebrow">Điều có thể phát huy</div><p>'+esc(head)+' Điều gì ở đó đang giúp bạn? Bài chưa hỏi lý do, nên dưới đây chỉ là ba điều để bạn tự đối chiếu. Có thể đúng một, cả ba, hoặc là một điều khác.</p><dl class="v33-dl">'+V32_C[k].map(function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>Nếu đúng, thử '+esc(x[1])+'.</dd></div>';}).join('')+'</dl><p>'+(to?'Chọn một điều đúng với bạn và mang sang lần tới khi '+esc(to)+' ('+v32s(l.mean)+'). ':'Chọn một điều đúng với bạn và mang sang một nơi bạn thấy khó hơn. ')+'Nếu lần đó dễ hơn một chút, bạn đã tìm được một điều kiện có thể tự tạo ra. Nếu không, hãy thử điều khác.</p></div>';
 }
 function v32result02(m,q,rec){
-  var R=v32q02(rec),f=R.list[0],g=R.list[1],demo=safeDatasetDemo(rec),sk=v32lead();
+  var R=v32q02(rec),f=R.list[0],g=R.list[1],demo=safeDatasetDemo(rec);
   var head='<section style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">&larr; '+esc(LO[m.lo_trinh-1].ten)+'</button></div><div class="quiz"><div class="qhead"><div class="t"><b>Kết quả · Quiz '+QN(m.id)+'</b><small>'+esc(v32ac(m.ten))+' · '+esc(noePDate(rec.ts))+'</small></div><span class="chip done">'+(demo?'Dữ liệu mẫu':'Đã lưu')+'</span></div><div class="qbody"><div class="result v32">';
   if(!f){app.innerHTML=head+'<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Còn câu chưa được trả lời nên NOE chưa thể diễn giải kết quả này.</p><div><button class="btn btn-dark" type="button" id="revRedo">Làm lại Quiz</button></div></div></div></div></section>';document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});return;}
   app.innerHTML=head+'<div id="noeChoiceFindings"><div class="eyebrow">Điều câu trả lời của bạn cho thấy</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p><p class="v32-lim">'+esc(f.lim)+'</p></div>'+v32card(f)+v32src(f.ev)+'</div>'+
    (g?'<div class="v32-second"><div class="eyebrow">Một điều nữa đáng xem</div>'+v32find(g)+'</div>':'')+
-   v42use(v32use(R))+
+   v32useBox(R)+
    '<div class="v32-map"><div class="eyebrow">Toàn bộ kết quả theo hoàn cảnh</div><div class="grid g2"><div><b>Mức e ngại</b><p class="note">Càng cao, bạn càng thấy căng khi ở hoàn cảnh đó.</p><div class="bars">'+v21bars(R.A)+'</div></div><div><b>Mức tự tin</b><p class="note">Càng cao, bạn càng tin mình nói được điều cần nói.</p><div class="bars">'+v21bars(R.B)+'</div></div></div><p class="note">Hai thang hỏi hai điều khác nhau nên không cộng hay trừ với nhau.</p>'+v32ac(guessNote(m,q,rec))+'</div>'+
-   '<div class="card v32-next"><h3>Nếu muốn hiểu rõ hơn</h3><p>'+esc(sk)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+['03','01'].filter(function(i){return !S.results[i];}).map(function(i){return '<button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+i+'">Xem Quiz '+QN(i)+'</button>';}).join('')+(v30hasProfile()?'':'<button class="btn btn-ghost btn-sm" type="button" data-go="profile">Xem Communication Profile</button>')+'</div></div>'+
+   v44next(m)+(v30hasProfile()?'':'<p class="note">Muốn đặt năm Quiz cốt lõi cạnh nhau? <button class="nq-link" type="button" data-go="profile">Xem Communication Profile</button></p>')+
    '<div class="keep"><span>'+(demo?'Đây là dữ liệu mẫu.':'Kết quả được lưu trên trình duyệt này.')+'</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" id="revCopy">Sao chép kết quả</button><button class="btn btn-ghost btn-sm" type="button" id="revRedo">Làm lại</button><button class="btn btn-outline btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button></span></div>'+
    '<div class="note" style="max-width:none;border-top:1px solid var(--line);padding-top:12px"><b>Lưu ý khi đọc kết quả:</b> 24 câu do NOE biên soạn, có tham khảo nghiên cứu về sự e ngại trong giao tiếp, chưa phải thang đo chuẩn hóa. Kết quả phản ánh cảm nhận của bạn tại thời điểm làm Quiz, không phải năng lực thực tế hay chẩn đoán tâm lý.</div>'+v32ac(noeResearchDetails(m.id))+'</div></div></div></section>';
   document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   document.getElementById('revCopy').addEventListener('click',function(){copyText(['NOE Quiz Lab | '+m.ten].concat(R.list.map(function(x){return x.title+'\n'+x.obs+' '+x.mean+'\nMột việc để thử: '+x.act;})).join('\n\n'));});
 }
-function v32lead(){return 'Bạn đã đọc đủ kết quả của bài này. Quiz 03 xem kỹ hơn nỗi lo bị đánh giá, Quiz 01 xem thói quen khi trao đổi. Communication Profile đặt năm Quiz cạnh nhau để tìm điều một bài riêng lẻ chưa cho thấy.';}
 
 function v32sjt(id,n){var r=S.results[id],it=QZ[id].items[n-1],o=it.options[r.a[n-1]];return o?{q:id,type:'Lựa chọn trong tình huống giả định',t:it.situation,v:o.t}:null;}
 var V32_09=null;
@@ -1795,10 +1802,10 @@ function v32ai(ids){
 async function v32ask(ids){
   if(v32busy)return;var p=v32packet(ids),k=v32key(p);v32busy=true;v32err='';noePProfile();
   try{
-    var res=await fetch('/api/noe-profile',{method:'POST',headers:{'content-type':'application/json','x-noe-preview-code':noeTok()},body:JSON.stringify(p)}),j=await res.json().catch(function(){return {};});
+    var res=await fetch('/api/noe-profile',{method:'POST',signal:ngSig(70000),headers:{'content-type':'application/json','x-noe-preview-code':noeTok()},body:JSON.stringify(p)}),j=await res.json().catch(function(){return {};});
     if(!res.ok||j.source!=='ai'||!Array.isArray(j.angles)||!j.angles.length)throw Error(j.error||'Chưa viết được góc đọc thêm.');
     S.profileAI={key:k,angles:j.angles,version:j.version,ts:new Date().toISOString().slice(0,10)};save();
-  }catch(e){v32err=(e.message||'Chưa viết được góc đọc thêm.')+' Hồ sơ phía trên không bị ảnh hưởng.';}
+  }catch(e){v32err=ngErr(e,'Chưa viết được góc đọc thêm.')+' Hồ sơ phía trên không bị ảnh hưởng.';}
   v32busy=false;if(route==='ho-so')noePProfile();
 }
 
@@ -1833,8 +1840,8 @@ function v42q(id,rec){
   var C=v42cfg(id),q=QZ[id],t=q.items.map(function(it,i){var o=it.options[(rec.a||[])[i]];return o?o.tag:null;}),done=t.filter(Boolean).length,at=function(k){return C.lead.filter(function(n){return t[n-1]===k;});},cnt=function(k){return at(k).length;},F=[],ch=function(n){return q.items[n-1].options[rec.a[n-1]].t;};
   var R={t:t,done:done,total:q.items.length,list:F,cnt:cnt};if(!done)return R;
   
-  var tag=cnt(C.go)?C.go:C.order.slice().sort(function(a,b){return cnt(b)-cnt(a)||C.order.indexOf(a)-C.order.indexOf(b);})[0],n=at(tag)[0],X=C.I[n],K=X.k[tag],A=C.A[tag];
-  F.push({id:'v42_'+id+'_'+tag+'_'+n,refs:[id],title:X.title,obs:'Trong tình huống cho sẵn này, '+X.saw+'. Bạn chọn: '+ch(n),mean:'Cách này '+K[0]+'. Điều cần để ý: '+K[1].charAt(0).toUpperCase()+K[1].slice(1)+'. Từ những gì đã được nói, vẫn chưa biết '+X.unk+'.',pr:C.P[tag][0],fit:C.P[tag][1],turn:C.R[tag],
+  var tag=cnt(C.go)?C.go:C.order.slice().sort(function(a,b){return cnt(b)-cnt(a)||C.order.indexOf(a)-C.order.indexOf(b);})[0],n=at(tag)[0],X=C.I[n],K=X.k[tag],A=C.A[tag];R.tag=tag;
+  F.push({id:'v42_'+id+'_'+tag+'_'+n,refs:[id],title:X.title,obs:'Trong tình huống cho sẵn này, '+X.saw+'. Bạn chọn: '+ch(n),mean:'Cách này '+K[0]+'. '+(cnt(C.go)?'Điều cần để ý: ':'Chỗ có thể linh hoạt thêm: ')+K[1].charAt(0).toUpperCase()+K[1].slice(1)+'. Từ những gì đã được nói, vẫn chưa biết '+X.unk+'.',pr:C.P[tag][0],fit:C.P[tag][1],turn:C.R[tag],
     lim:'Đây là một lựa chọn trong tình huống cho sẵn. Nó chưa cho biết ngoài đời bạn làm thế nào, hay người đối diện sẽ phản hồi ra sao.',act:A[0]+(tag===C.go?X.ask:''),why:A[1],check:A[2],dir:A[3],ev:[v42ev(id,rec,n)]});
   var oth=C.order.filter(function(k){return k!==tag;}).sort(function(a,b){return cnt(b)-cnt(a);}).find(cnt),m=oth&&at(oth)[0];
   if(m){var Y=C.I[m];F.push({id:'v42_'+id+'_doi_chieu',refs:[id],title:'Hai chỗ chưa rõ, hai cách bạn chọn',obs:'Ở tình huống “'+X.n.replace(/[“”]/g,'')+'”, bạn chọn '+v30lc(C.T[tag])+'. Ở tình huống “'+Y.n.replace(/[“”]/g,'')+'”, bạn chọn '+v30lc(C.T[oth])+'. '+C.cmp,
@@ -1843,13 +1850,15 @@ function v42q(id,rec){
   return R;
 }
 
+function v42asm(C,R){var n=C.lead.filter(function(k){return R.t[k-1]===R.tag;})[0]||C.lead[0],X=C.I[n];return X.asm?'<div class="v32-second" id="v42Asm"><div class="eyebrow">Khi không kịp hỏi lại</div><p>Có lúc người giao việc đang bận hoặc việc cần làm ngay. Khi ấy, bạn vẫn có thể bắt đầu, và nói rõ mình đang hiểu theo hướng nào.</p><p class="v33-turn">'+esc(X.asm)+'</p><p class="v32-lim">Câu này có ba phần: Điều mình đang giả định, việc mình sẽ làm, và lúc nào vẫn còn sửa được. Với việc khó làm lại, nên chờ được xác nhận trước khi làm phần tốn công nhất.</p></div>':'';}
+
 function v42pr(f){return f.pr?'<div class="v42-pr"><div class="eyebrow">Nguyên lý phía sau</div><p>'+esc(f.pr)+'</p>'+(f.fit?'<p class="v32-lim">'+esc(f.fit)+'</p>':'')+'</div>':'';}
 function v42use(t){return t?'<div class="v32-second"><div class="eyebrow">Điều có thể phát huy</div><p>'+esc(t)+'</p></div>':'';}
 function v42body(id,rec){
   var C=v42cfg(id),R=v42q(id,rec),f=R.list[0],g=R.list[1],part=R.done<R.total;
   if(!f)return '<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Chưa có lựa chọn nào để diễn giải.</p>';
   var go='<button class="btn btn-dark ngGoOn" type="button">Tiếp tục làm Quiz <span class="arrow"></span></button>';
-  return '<div class="v32">'+(part?ngPart(R,go):'')+'<div id="noeChoiceFindings"><div class="eyebrow">'+(part?'Quan sát tạm thời từ một lựa chọn':'Một lựa chọn đáng xem kỹ')+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(part?'':v42pr(f))+'<p class="v33-turn">'+esc(f.turn)+'</p><p class="v32-lim">'+esc(f.lim)+'</p>'+(part?'':v32card(f))+v32src(f.ev)+'</div>'+
+  return '<div class="v32">'+(part?ngPart(R,go):'')+'<div id="noeChoiceFindings"><div class="eyebrow">'+(part?'Quan sát tạm thời từ một lựa chọn':'Một lựa chọn đáng xem kỹ')+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(part?'':v42pr(f))+'<p class="v33-turn">'+esc(f.turn)+'</p><p class="v32-lim">'+esc(f.lim)+'</p>'+(part?'':v32card(f))+v32src(f.ev)+'</div>'+(part?'':v42asm(C,R))+
    (part?'':v42use(C.use(R)))+(g&&!part?'<div class="v32-second"><div class="eyebrow">Đặt hai lựa chọn cạnh nhau</div>'+v32find(g)+'</div>':'')+
    '<div class="v32-map"><div class="eyebrow">Các tình huống và cách bạn chọn</div><dl class="v33-dl">'+QZ[id].items.map(function(it,i){var k=R.t[i];return '<div><dt>'+esc(C.I[i+1].n)+'</dt><dd>'+(k?esc(C.T[k]):'Chưa trả lời')+'</dd></div>';}).join('')+'</dl><p class="note">'+C.foot+'</p>'+(part?'<div>'+go+'</div>':'')+'</div></div>';
 }
@@ -1868,6 +1877,9 @@ var V43_P={
  '03_b':null,
  '03_gan':null,
  '03_thap':null};
+
+var V43_V={'03_a':null,'03_b':null,'03_gan':null};
+function v43val(id){return V43_V[id]?'<div class="v32-second" id="v43Val"><div class="eyebrow">Nỗi lo có thể đang giữ điều gì</div><p>'+esc(V43_V[id])+' Đây là gợi ý để bạn tự đối chiếu, chưa phải kết luận về lý do của bạn.</p><p>Mục tiêu không nhất thiết là hết lo. Khi nhận ra nỗi lo đang có mặt và điều mình muốn giữ, bạn có thêm lựa chọn: Nói ngay, nói kèm phần chưa chắc, nêu điều kiện, hoặc chờ một lúc phù hợp hơn.</p></div>':'';}
 var V43_U={'01':null,'03':null};
 
 function v43item(id,rec,key,hi){
@@ -1879,13 +1891,13 @@ function v43find(id,rec){
   if(!f)return null;var P=V43_P[f.id]||[],s=v21by(v21stats(QZ[id],rec)),k=f.id.slice(3),ev=f.ev.slice();
   if(id==='01'&&k.length===2)ev.push(v43item(id,rec,k[0],true),v43item(id,rec,k[1],false));else if(id==='03'&&s[k])ev.push(v43item(id,rec,k,true));
   var u=Object.keys(V43_U[id]).filter(function(x){return s[x]&&v21lv(s[x].mean)===(id==='01'?'high':'low');}).slice(0,2).map(function(x){return V43_U[id][x].replace('{v}',v32s(s[x].mean));}).join(' ');
-  if(!u)u=id==='01'?'Trong ba thói quen được hỏi, chưa có thói quen nào ở mức cao rõ. Điều này không có nghĩa bạn thiếu thế mạnh. Quiz 02 và phần tình huống có thể cho thấy rõ hơn.':'Bài này hỏi về nỗi lo nên ít nói được về thế mạnh. Nhận ra nỗi lo nào đang có mặt cũng là một điều để dựa vào khi chọn cách nói.';
+  if(!u)u=id==='01'?'Trong ba thói quen được hỏi, chưa có thói quen nào ở mức cao rõ. Điều này không có nghĩa bạn thiếu thế mạnh. Quiz 02 và phần tình huống có thể cho thấy rõ hơn.':'Bài này hỏi về nỗi lo nên chưa có dữ liệu để nói về thế mạnh của bạn. Điều có thể dựa vào lúc này là bạn đã gọi được tên nỗi lo và mức của nó. Lần tới khi nó xuất hiện, bạn có thể nhận ra sớm hơn.';
   return Object.assign({},f,P[2]||{},{pr:P[0],fit:P[1],ev:ev.filter(Boolean),use:u});
 }
 function v43body(id,rec){
   var q=QZ[id],all=v21stats(q,rec),f=all.length===q.dims.length?v43find(id,rec):null;
   if(!f)return '<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Còn câu chưa được trả lời nên NOE chưa thể diễn giải kết quả này.</p>';
-  return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">Điều câu trả lời của bạn cho thấy</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+v42pr(f)+(f.turn?'<p class="v33-turn">'+esc(f.turn)+'</p>':'')+'<p class="v32-lim">'+esc(f.lim)+'</p>'+v32card(f)+v32src(f.ev)+'</div>'+v42use(f.use)+
+  return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">Điều câu trả lời của bạn cho thấy</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+v42pr(f)+(f.turn?'<p class="v33-turn">'+esc(f.turn)+'</p>':'')+'<p class="v32-lim">'+esc(f.lim)+'</p>'+v32card(f)+v32src(f.ev)+'</div>'+(id==='03'?v43val(f.id):'')+(id==='03'?v46useBox(['Điểm bạn có thể dựa vào để bắt đầu',[f.use]]):v42use(f.use))+
    '<div class="v32-map"><div class="eyebrow">Toàn bộ kết quả</div><div class="bars">'+v21bars(all)+'</div><p class="note">'+(id==='01'?'Ba mức đầu: Càng cao, bạn tự ghi nhận mình càng hay làm như vậy. Mức cuối: Càng cao, áp lực càng ảnh hưởng đến cách bạn nói.':'Càng cao, nỗi lo ấy càng xuất hiện nhiều trong câu trả lời của bạn.')+' Đây là cảm nhận của bạn tại thời điểm làm bài, không phải điểm năng lực.</p><details class="v32-src"><summary>Đọc từng phần</summary><dl class="v33-dl">'+all.map(function(s){return '<div><dt>'+esc(s.name)+' · '+v32s(s.mean)+'</dt><dd>'+esc(((q.levels||{})[s.key]||{})[v21lv(s.mean)]||'')+'</dd></div>';}).join('')+'</dl></details></div></div>';
 }
 
@@ -1895,6 +1907,7 @@ function v43main(id,rec){
   if(id==='01'||id==='03')return v21stats(QZ[id],rec).length===QZ[id].dims.length?v43find(id,rec):null;
   if(id==='07')return v35q05(rec).list[0]||null;
   if(id==='09')return v42q('09',rec).list[0]||null;
+  if(V46[id])return v46q(id,rec);
   return null;
 }
 
@@ -1919,23 +1932,158 @@ var V44={
  '21':[['02','Xem nơi nào khiến bạn e ngại hoặc tự tin hơn.'],['18','Sau khi đã mở lời, xem cách bạn giữ cuộc trò chuyện.'],['22','Giữ liên hệ sau cuộc trò chuyện đầu tiên.']],
  '22':[['18','Quay lại với chính cuộc trò chuyện.'],['21','Xem bạn sẵn lòng mở lời với những ai.'],['17','Xem điều gì giúp lời nói của bạn có căn cứ hơn trong công việc.']],
  '24':[['05','Xem bạn điều chỉnh cảm xúc ra sao trong ngày.'],['01','Nhìn lại cách bạn thường tham gia cuộc trao đổi.'],['21','Xem bạn sẵn lòng mở lời với những ai.']]};
+
 function v44pick(id){
-  var why={},seen={},rel=[],out,g=v21goalIds(),ok=function(i){return i!==id&&!S.results[i]&&vis(i)&&QZ[i]&&!seen[i];},add=function(i,w){if(ok(i)){seen[i]=1;rel.push(i);if(w)why[i]=w;}};
-  (V44[id]||[]).forEach(function(x){why[x[0]]=x[1];});
-  if(v30hasProfile()&&!S.full)V30_PROFILE.forEach(function(i){add(i,why[i]);}); 
-  (V44[id]||[]).slice().sort(function(a,b){return (g.indexOf(b[0])>=0)-(g.indexOf(a[0])>=0);}).forEach(function(x){add(x[0],x[1]);});
-  g.forEach(function(i){add(i);});
-  var own=rel.filter(unlocked);
-  if(!own.length)own=Object.keys(META).filter(function(i){return META[i].gia_k&&unlocked(i)&&ok(i);});
-  out=(own.length?own:rel).slice(0,2);
-  return {ids:out,own:own.length>0,why:out.map(function(i){return why[i]||(g.indexOf(i)>=0?'Gần với mục tiêu bạn đã chọn.':META[i].kham_pha);})};
+  var ok=function(x){return x[0]!==id&&!S.results[x[0]]&&vis(x[0])&&QZ[x[0]];},rel=v45rel(id,S.results[id]),none=rel&&!rel.length,by=!!rel,g=v21goalIds(),L=(rel||V44[id]||[]).filter(ok),own;
+  if(!none&&!L.length&&rel){L=(V44[id]||[]).filter(ok);by=false;}
+  L=L.slice().sort(function(a,b){return (g.indexOf(b[0])>=0)-(g.indexOf(a[0])>=0);});own=L.filter(function(x){return unlocked(x[0]);});
+  L=(own.length?own:L).slice(0,2);
+  return {ids:L.map(function(x){return x[0];}),why:L.map(function(x){return x[1];}),own:own.length>0,none:!!none,by:by,core:v30hasProfile()?V30_PROFILE.filter(function(i){return !S.results[i]&&i!==id;}):[]};
 }
 function v44next(m){
-  var P=v44pick(m.id);
-  if(!P.ids.length)return '<div class="card"><b>Bạn đã làm hết những Quiz liên quan</b><p>Hãy mở Hồ sơ giao tiếp để xem các kết quả cạnh nhau.</p><button class="btn btn-dark btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button></div>';
-  return '<div id="v44Next"><div class="eyebrow" style="margin-bottom:12px">'+(P.own?'Có thể làm tiếp trong những Quiz bạn đã mở':'Nếu muốn tìm hiểu tiếp')+'</div><div class="grid g2">'+P.ids.map(function(i,k){var n=META[i];return '<button class="nq" type="button" data-go="quiz-'+i+'"><div class="no">'+QN(i)+'</div><div><b>'+esc(n.ten.split(':')[0])+'</b><small>'+esc(P.why[k])+'</small></div><div class="price">'+(unlocked(i)?n.gia_k?'Đã mở khóa':'Miễn phí':v44price(n))+'</div></button>';}).join('')+'</div>'+(P.own?'':'<p class="note">Không bắt buộc. Kết quả của Quiz này đã đầy đủ khi bạn chưa làm thêm.</p>')+'</div>';
+  var P=v44pick(m.id),core=P.core.filter(function(i){return P.ids.indexOf(i)<0;}),c=core.length?'<p class="note" id="v44Core">Communication Profile của bạn còn '+core.map(function(i){return '<button class="nq-link" type="button" data-go="quiz-'+i+'">Quiz '+QN(i)+'</button>';}).join(', ')+'. Phần này để hoàn thành hồ sơ, không phải gợi ý từ kết quả vừa rồi.</p>':'';
+  if(P.none)return '<div class="card" id="v44None"><b>Chưa có căn cứ để gợi ý Quiz tiếp theo</b><p>Câu trả lời lần này chưa cho thấy một hướng rõ, nên NOE không chọn thay bạn. Bạn có thể quay lại sau khi đã ghi được một lần cụ thể.</p><button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">Xem các Quiz cùng lộ trình</button>'+c+'</div>';
+  if(!P.ids.length)return '<div class="card"><b>Bạn đã làm những Quiz liên quan đến kết quả này</b><p>Hãy mở Hồ sơ giao tiếp để xem các kết quả cạnh nhau.</p><button class="btn btn-dark btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button>'+c+'</div>';
+  return '<div id="v44Next"><div class="eyebrow" style="margin-bottom:12px">'+(P.own?P.by?'Liên quan đến kết quả này, trong những Quiz bạn đã mở':'Có thể làm tiếp trong những Quiz bạn đã mở':'Nếu muốn tìm hiểu tiếp')+'</div><div class="grid g2">'+P.ids.map(function(i,k){var n=META[i];return '<button class="nq" type="button" data-go="quiz-'+i+'"><div class="no">'+QN(i)+'</div><div><b>'+esc(n.ten.split(':')[0])+'</b><small>'+esc(P.why[k])+'</small></div><div class="price">'+(unlocked(i)?n.gia_k?'Đã mở khóa':'Miễn phí':v44price(n))+'</div></button>';}).join('')+'</div>'+c+(P.own?'':'<p class="note">Không bắt buộc. Kết quả của Quiz này đã đầy đủ khi bạn chưa làm thêm.</p>')+'</div>';
 }
 function v44price(n){return ACC&&S.credits>=cr(n)?cr(n)+' credit':k(n.gia_k);}
+
+var V45={
+ '01_ba':null,
+ '01_ca':null,
+ '01_ab':null,
+ '01_ac':null,
+ '01_bc':null,
+ '01_cb':null,
+ '01_deu':null,
+ '02_bat_ngo':[['14','Câu hỏi ngoài dự kiến khiến bạn căng hơn. Quiz 11 tập giữ ý khi cuộc nói bị cắt ngang.'],['03','Quiz 03 xem nỗi lo nào có thể đi cùng lúc bị hỏi bất ngờ.']],
+ '02_tu_tin_khac_tt_cap':[['21','Bạn ít tự tin hơn khi nói với người có quyền quyết định. Quiz 17 xem bạn có sẵn lòng mở lời với họ không.'],['12','Quiz 10 tập một đề xuất gọn cho đúng người nghe này.'],['03','Quiz 03 xem nỗi lo nào có thể đi cùng lúc nói với người có quyền quyết định.']],
+ '02_tu_tin_khac_tt_moi':[['18','Bạn ít tự tin hơn với người mới gặp. Quiz 15 cho bạn chọn cách nối tiếp câu chuyện.'],['21','Quiz 17 xem bạn sẵn lòng mở lời với người mới tới đâu.'],['01','Bạn ít tự tin hơn với người mới gặp. Quiz 01 xem bạn thường mở đầu một cuộc trao đổi ra sao.']],
+ '02_tu_tin_khac_tt_hop':[['14','Bạn ít tự tin hơn trong họp nhóm. Quiz 11 tập giữ lượt nói khi có người chen vào.'],['01','Quiz 01 xem bạn thường tham gia cuộc họp bằng cách nào.']],
+ '02_tu_tin_khac_tt_dong':[['10','Bạn ít tự tin hơn khi trình bày trước đông người. Quiz 08 xem giọng nói và ánh nhìn đang hỗ trợ bạn ra sao.'],['11','Quiz 09 tập làm gọn một ý khó trước khi nói.']],
+ '02_hoi_hop_van_noi':[['10','Bạn hồi hộp mà vẫn tin mình nói được. Quiz 08 xem điều gì trong cách thể hiện đang giúp bạn.'],['03','Quiz 03 xem nỗi lo nào có thể đi cùng sự hồi hộp ấy.']],
+ '02_binh_tinh_chua_tin':[['11','Bạn khá bình tĩnh nhưng chưa tin vào cách diễn đạt. Quiz 09 cho bạn thử với một bài viết có phản hồi.'],['12','Quiz 10 tập sắp ý trong một đề xuất.']],
+ '02_truoc_khi_noi':[['03','Phần căng nằm trước khi nói. Quiz 03 xem lúc ấy bạn đang lo điều gì.'],['01','Quiz 01 xem bạn thường vào cuộc sớm hay muộn.']],
+ '02_noi_khac':[['20','Bạn góp lời được, nói khác ý chung thì khó hơn. Quiz 16 xem đúng những lúc bất đồng.'],['03','Quiz 03 xem nỗi lo mất thiện cảm có đang có mặt không.']],
+ '02_bi_nhin_ra':[['03','Bạn lo mình trông ra sao khi nói. Quiz 03 tách nỗi lo về năng lực khỏi nỗi lo mất thiện cảm.'],['10','Quiz 08 xem những tín hiệu nào của bạn đang hỗ trợ lời nói.']],
+ '02_e_ngai_khac_rieng':[['18','Bạn e ngại nhất ở trò chuyện riêng. Quiz 15 cho bạn chọn cách đáp trong năm cuộc trò chuyện.'],['03','Quiz 03 xem nỗi lo nào có thể đi cùng.']],
+ '02_e_ngai_khac_nhom':[['01','Bạn e ngại nhất trong nhóm nhỏ. Quiz 01 xem bạn thường tham gia bằng cách nào.'],['14','Quiz 11 tập giữ lượt nói khi có người chen vào.']],
+ '02_e_ngai_khac_hop':[['14','Bạn e ngại nhất trong cuộc họp. Quiz 11 tập giữ ý khi bị ngắt lời.'],['01','Quiz 01 xem bạn thường tham gia cuộc họp bằng cách nào.']],
+ '02_e_ngai_khac_dong':[['10','Bạn e ngại nhất khi nói trước đông người. Quiz 08 xem điều gì đang hỗ trợ bạn lúc trình bày.'],['03','Quiz 03 xem nỗi lo nào có thể đi cùng.']],
+ '02_thoai_mai':[['08','Bạn khá thoải mái khi nói. Quiz 06 xem phần còn lại của cuộc trao đổi: Cách bạn nghe và nói lại.'],['09','Quiz 07 xem bạn kiểm tra cách hiểu chung ra sao.']],
+ '02_cao_deu':[['03','Mức e ngại cao ở nhiều nơi. Quiz 03 tìm xem có cùng một nỗi lo phía sau hay không.'],['21','Quiz 17 xem nhóm người nào khiến bạn dễ mở lời hơn.']],
+ '02_dong_deu':[['01','Hoàn cảnh chưa tạo khác biệt rõ. Quiz 01 xem thói quen tham gia của bạn.'],['03','Quiz 03 xem nỗi lo nào xuất hiện nhiều hơn.']],
+ '02_nhieu_noi':[['03','Có hơn một nơi khiến bạn dè dặt. Quiz 03 xem chúng có chung một nỗi lo không.'],['01','Quiz 01 xem thói quen tham gia của bạn.']],
+ '03_a':null,
+ '03_b':null,
+ '03_gan':null,
+ '03_thap':null,
+ '07_suy_dien_nhanh':null,
+ '07_hoi_dan_dat':null,
+ '07_bam_du_kien':null,
+ '07_kiem_chung_mo':null,
+ '09_tu_doan_lam_ngay':null,
+ '09_xac_nhan_lai':null,
+ '09_hoi_thay_vi_doan':null,
+ '09_chat_luong_cau_hoi':null,
+ '11_chua':null,
+ '11_de_hieu':null,
+ '11_trinh_tu':null,
+ '11_vi_du':null,
+ '11_can_nho':null,
+ '11_tot':null
+};
+function v45key(id,rec){
+  if(!rec||!rec.a&&!rec.writtenV6)return '';
+  if(V46[id]){var h=v46q(id,rec);var nx=V46[id].next;return h?h.none?'none':nx[h.key]?h.key:h.used?h.used[1]:h.key:'';}
+  if(id==='11'){var w=rec.writtenV6,fb=w&&w.feedback;if(!fb||fb.assessment_status==='insufficient'||!Array.isArray(fb.criteria))return '11_chua';
+    var K={'Giải thích dễ hiểu':'de_hieu','Trình tự diễn đạt':'trinh_tu','Ví dụ minh họa':'vi_du','Điều người đọc cần nhớ':'can_nho'},o={'Chưa thể hiện':0,'Đã thể hiện một phần':1},c=fb.criteria.filter(function(x){return x&&K[x.name]&&o[x.status]!=null;}).sort(function(a,b){return o[a.status]-o[b.status]||(b.name==='Điều người đọc cần nhớ')-(a.name==='Điều người đọc cần nhớ');})[0];return '11_'+(c?K[c.name]:'tot');}
+  var f=v43main(id,rec);if(!f)return '';
+  if(id==='02')return '02_'+f.id.replace(/_(nhom|dong)$/,'')+(f.id==='tu_tin_khac'?'_'+f.lo.key:f.id==='e_ngai_khac'?'_'+f.hi.key:'');
+  if(id==='07'||id==='09'){var t=f.id.replace(/^(q05|v42_09)_/,'').replace(/_\d$/,'');return id+'_'+t;}
+  return f.id;
+}
+
+function v45rel(id,rec){var k=v45key(id,rec);if(k==='none')return [];if(!k)return null;return (V46[id]?(V46[id].next||{})[k]:V45[k])||null;}
+
+
+var V46_H={ph:'Phát huy điều đang có',tg:'Tháo gỡ điều đang cản trở',mr:'Mở rộng khả năng thích ứng'};
+var V46={
+'05':null,
+
+'08':null,
+
+'10':null,
+
+'16':null,
+
+'20':null,
+
+'21':null,
+
+'24':null
+};
+function v46dl(t,rows,note){return '<div class="v32-second v46-lens"><div class="eyebrow">'+esc(t)+'</div><dl class="v33-dl">'+rows.map(function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join('')+'</dl><p class="note">'+esc(note)+'</p></div>';}
+function v46two(t,A,B,R,note){
+  var col=function(c){var y=c[1].filter(function(n){return R.p(n)>=4;}),k=c[1].filter(function(n){return R.p(n)<=2;}),li=function(h,l){return l.length?'<p class="v32-chk"><b>'+h+'</b></p><ul class="v32-g">'+l.slice(0,3).map(function(n){return '<li>'+esc(R.q.items[n-1].t)+' <small>Bạn chọn: '+V32_SC[+R.rec.a[n-1]]+'</small></li>';}).join('')+'</ul>':'';};return '<div><b>'+esc(c[0])+'</b>'+(li('Đang thuận',y)+li('Đang khó hoặc ít có',k)||'<p class="note">Chưa có câu nào bạn nghiêng hẳn về một phía.</p>')+'</div>';};
+  return '<div class="v32-second v46-lens"><div class="eyebrow">'+esc(t)+'</div><div class="grid g2">'+col(A)+col(B)+'</div><p class="note">'+esc(note)+'</p></div>';
+}
+
+function v46read(id,rec){
+  var q=QZ[id],d=v21stats(q,rec),p=function(n){return v32pt(rec,id,n);},R={q:q,rec:rec,d:d,b:v21by(d),p:p,split:{}},raw=q.items.map(function(it,i){return +(rec.a||[])[i]||0;});
+  R.full=d.length===q.dims.length&&raw.every(Boolean);R.mid=raw.filter(function(v){return v===3;}).length;R.same=raw.every(function(v){return v===raw[0];});
+  q.dims.forEach(function(m){var h=0,l=0;q.items.forEach(function(it,i){if(it.dim!==m.key)return;var v=p(i+1);if(v>=4&&(!h||v>p(h)))h=i+1;if(v&&v<=2&&(!l||v<p(l)))l=i+1;});if(h&&l)R.split[m.key]=[h,l];});
+  R.ok=function(s){return !R.split[s.key];};R.hi=function(s){return v21lv(s.mean)==='high';};R.lo=function(s){return v21lv(s.mean)==='low';};
+  return R;
+}
+function v46lv(s){return 'ở mức '+{high:'cao',mid:'giữa',low:'thấp'}[v21lv(s.mean)]+' ('+v32s(s.mean)+')';}
+function v46quote(R,n){return 'bạn chọn “'+V32_SC[+R.rec.a[n-1]]+'” với câu “'+R.q.items[n-1].t.replace(/[.]$/,'').replace(/«/g,'‘').replace(/»/g,'’')+'”';}
+
+function v46top(R,k,hi){var b=0,w=0;R.q.items.forEach(function(it,i){if(it.dim!==k)return;var v=hi?R.p(i+1):6-R.p(i+1);v-=it.rev?0.1:0;if(v>w){w=v;b=i+1;}});return w>=3.8?b:0;}
+function v46q(id,rec){
+  var C=V46[id],R=v46read(id,rec),x,f;if(!C||!R.full)return null;
+  var base={refs:[id],lim:C.lim,R:R};
+  if(R.same||R.mid>=R.q.items.length*0.6){
+    var lean=R.q.items.map(function(it,i){return i+1;}).filter(function(n){return +rec.a[n-1]!==3;}),opp=R.same&&+rec.a[0]!==3;
+    return Object.assign(base,{id:id+'_chua_du',none:true,title:'Chưa đủ căn cứ để đưa ra nhận định',obs:opp?'Bạn chọn “'+V32_SC[+rec.a[0]]+'” cho tất cả các câu. Trong bài có những câu hỏi về hai hướng ngược nhau, nên cùng một câu trả lời khiến kết quả tự triệt tiêu.':'Bạn chọn “Phân vân” ở '+R.mid+'/'+R.q.items.length+' câu. Điều này có thể nghĩa là “còn tùy”, là chưa từng để ý, hoặc câu hỏi chưa đúng với công việc của bạn.',
+      mean:'NOE chưa chọn một nét nào để diễn giải, vì làm vậy sẽ là đoán. Một lần cụ thể sẽ cho bạn biết nhiều hơn mười hai câu hỏi chung.'.replace('mười hai',R.q.items.length===10?'mười':'mười hai'),turn:C.ask,act:'Ghi câu trả lời cho câu hỏi trên trong ba dòng. Khi có thêm một hai lần như vậy, bạn có thể làm lại Quiz với những lần ấy trong đầu.',check:'Xem lần làm lại có câu nào bạn chọn khác đi không.',ev:lean.slice(0,4).map(function(n){return v32item(rec,id,n);}),lean:opp?[]:lean});}
+  x=C.pick?C.pick(R):v46pair(R);
+  if(x){var k=x[0],T=C.T[k],one=['hh','ll','gan'].indexOf(k)>=0,hi=x[1],lo=x[2],P=C.P[k]||C.P[lo.key]||['',''],n1=v46top(R,hi.key,k!=='ll'),both=id==='20'&&/_/.test(k),n2=both?v46top(R,lo.key,true):one?0:v46top(R,lo.key,false),m=(!one&&!R.hi(hi)?'Phần nổi hơn này mới ở mức '+(R.lo(hi)?'thấp':'giữa')+', nên hãy đọc như một điểm bắt đầu. ':'')+T[2]+(C.lever&&C.lever[hi.key]&&!one&&R.hi(hi)?C.lever[hi.key]:'');
+    if(id==='20'&&!C.P[k])P=C.P[hi.key];
+    f={id:id+'_'+k,key:k,h:T[0],title:T[1],obs:one?(id==='20'||R.d.length>2?'Các phần nằm trong khoảng '+v32s(v32max(R.d)[R.d.length-1].mean)+' đến '+v32s(v32max(R.d)[0].mean)+'.':'Hai phần được hỏi ở mức '+v32s(R.d[0].mean)+' và '+v32s(R.d[1].mean)+'.').replace(/khoảng (\S+) đến \1/,'cùng mức $1')+(n1&&k!=='gan'?' Chẳng hạn, '+v46quote(R,n1)+'.':''):
+      'Phần “'+hi.name+'” '+v46lv(hi)+', phần “'+lo.name+'” '+v46lv(lo)+'.'+(n1?' Chẳng hạn, '+v46quote(R,n1)+(n2?'. '+v46quote(R,n2).replace(/^b/,'B'):'')+'.':n2?' Chẳng hạn, '+v46quote(R,n2)+'.':''),
+      mean:m,pr:P[0],fit:P[1],turn:T[3],act:T[4],check:T[5],ev:(one?R.d:[hi,lo]).map(function(s){return v32dim(id,s);}).concat([n1,n2].filter(Boolean).map(function(n){return v32item(rec,id,n);})),used:[hi.key,lo.key]};
+    return Object.assign(base,f);}
+  
+  return v46split(id,rec,R,Object.keys(R.split)[0]);
+}
+function v46pair(R){
+  if(R.d.every(R.ok)){if(R.d.every(R.hi))return ['hh',v32max(R.d)[0],v32max(R.d).slice(-1)[0]];if(R.d.every(R.lo))return ['ll',v32max(R.d)[0],v32max(R.d).slice(-1)[0]];}
+  var O=v32max(R.d.filter(R.ok)),l=O[O.length-1];if(O.length>1&&O[0].mean-l.mean>=V21_GAP-V21_EPS)return [O[0].key.length===1?O[0].key+l.key:O[0].key+'_'+l.key,O[0],l];
+  return O.length===R.d.length?['gan',O[0],l]:null;
+}
+function v46split(id,rec,R,k){
+  var C=V46[id],s=R.split[k],T=C.S[k],nm=R.b[k].name;
+  return {id:id+'_lech_'+k,key:'lech',refs:[id],R:R,lech:true,h:'mr',title:T[0],obs:'Cùng hỏi về phần “'+nm+'”, câu trả lời của bạn đi về hai phía: '+v46quote(R,s[0]).replace(/^b/,'B')+', và '+v46quote(R,s[1])+'.',mean:'Lấy trung bình hai câu này sẽ ra một mức giữa, và mức ấy có thể không đúng với lần nào cả. Hai câu trả lời đều có thể đúng, ở hai hoàn cảnh khác nhau. Vì vậy NOE đặt chúng cạnh nhau và chưa rút ra một nét chung.',pr:'',fit:'',turn:T[1],lim:C.lim,
+    act:'Nhớ lại một lần giống câu thứ nhất và một lần giống câu thứ hai. Ghi mỗi lần một dòng: '+C.hint,check:'Xem điều gì khác nhau rõ nhất giữa hai dòng. Đó có thể là điều kiện khiến bạn làm khác đi.',ev:s.map(function(n){return v32item(rec,id,n);})};
+}
+
+function v46use(id,f){
+  var C=V46[id],R=f.R,L=v32max(R.d).filter(function(s){return R.ok(s)&&C.U[s.key]&&(C.good[s.key]===-1?R.lo(s):R.hi(s));});if(id==='20')L=L.sort(function(a,b){return (b.key==='ps')-(a.key==='ps')||a.mean-b.mean;});
+  if(L.length)return ['Điều có thể phát huy',L.slice(0,id==='20'&&L[0].key!=='ps'?1:2).map(function(s){return C.U[s.key].replace('{v}',v32s(s.mean));})];
+  var n=0,w=0;R.q.items.forEach(function(it,i){var g=C.good[it.dim],v=g===1?R.p(i+1):g===-1?6-R.p(i+1):0;v-=it.rev?0.1:0;if(v>=3.8&&v>w){w=v;n=i+1;}});
+  if(n)return ['Điểm bạn có thể dựa vào để bắt đầu',[v46quote(R,n).replace(/^b/,'B')+'. Đây mới là một câu trả lời, chưa đủ để gọi là thế mạnh. Nó cho biết có những lúc bạn đã làm được, nên có thể bắt đầu bằng việc nhớ lại điều gì đã giúp mình lúc ấy.']];
+  return ['Điểm bạn có thể dựa vào để bắt đầu',['Câu trả lời trong bài này chưa đủ để gọi tên một thế mạnh. NOE để trống phần ấy thay vì đoán. Câu hỏi để ngỏ ở trên có thể giúp bạn tự tìm ra.']];
+}
+function v46body(id,rec){
+  var f=v46q(id,rec),q=QZ[id],C=V46[id];if(!f)return '<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Còn câu chưa được trả lời nên NOE chưa thể diễn giải kết quả này.</p>';
+  var R=f.R,all=R.d,map='<div class="v32-map"><div class="eyebrow">Toàn bộ kết quả</div><div class="bars">'+v21bars(all)+'</div><p class="note">'+(id==='20'?'Càng cao, cách ấy càng xuất hiện nhiều trong câu trả lời của bạn.':id==='21'?'Càng cao, bạn càng sẵn lòng mở lời trước.':'Càng cao, điều ấy càng xuất hiện nhiều trong câu trả lời của bạn.')+(Object.keys(R.split).length?' Phần có câu trả lời đi hai phía: '+Object.keys(R.split).map(function(k){return R.b[k].name;}).join(', ')+'. Hãy đọc mức trung bình của phần này một cách thận trọng.':'')+' Đây là cảm nhận của bạn tại thời điểm làm bài, không phải điểm năng lực.</p></div>';
+  if(f.none)return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">'+esc(C.ey)+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(f.lean.length?'<div class="v42-pr"><div class="eyebrow">Những câu bạn đã nghiêng về một phía</div><ul class="v32-g">'+f.lean.map(function(n){return '<li>'+esc(q.items[n-1].t)+' <small>Bạn chọn: '+V32_SC[+rec.a[n-1]]+'</small></li>';}).join('')+'</ul></div>':'')+'<p class="v33-turn">'+esc(f.turn)+'</p>'+v32card(f)+'<p class="v32-lim">'+esc(f.lim)+'</p></div>'+map+'</div>';
+  var U=v46use(id,f),sk=f.lech?Object.keys(R.split)[1]:Object.keys(R.split)[0],g=sk?v46split(id,rec,R,sk):null;
+  return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">'+esc(C.ey)+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+v42pr(f)+'<p class="v33-turn">'+esc(f.turn)+'</p><p class="v32-lim">'+esc(f.lim)+'</p>'+v32card(f)+v32src(f.ev)+'</div>'+v46useBox(U)+C.lens(R)+
+   (g?'<div class="v32-second"><div class="eyebrow">Một chỗ câu trả lời đi hai phía</div><p><b>'+esc(g.title)+'</b></p><p>'+esc(g.obs)+'</p><p class="v33-turn">'+esc(g.turn)+'</p></div>':'')+map+'</div>';
+}
+function v46useBox(U){return '<div class="v32-second v46-use"><div class="eyebrow">'+esc(U[0])+'</div>'+U[1].map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+'</div>';}
 
 var V36_Q=[
  ['noi','Gần đây, cuộc trao đổi nào khiến bạn nghĩ lại sau đó?',[['nhom','Họp nhóm'],['cap','Nói với cấp trên'],['moi','Khách hàng hoặc người mới'],['dong','Trình bày trước nhiều người'],['rieng','Trò chuyện riêng'],['viet','Tin nhắn hoặc email']]],
@@ -2169,6 +2317,10 @@ function ngTamView(m){
 }
 
 
+function ngSig(ms){try{return AbortSignal.timeout(ms);}catch(e){return undefined;}}
+function ngErr(e,other){return e&&(e.name==='TypeError'||e.name==='AbortError'||e.name==='TimeoutError')?'Kết nối đang chậm hoặc bị gián đoạn. Bạn thử lại sau ít phút nhé.':e&&e.message||other;}
+
+
 var V21_CHANGED={'01':21,'02':21,'07':21,'08':21,'09':21,'10':21,'21':21,'24':21,'05':30,'14':30,'16':30,'17':30,'18':30};
 (function(){try{var R=S.results||{},moved=false;Object.keys(V21_CHANGED).forEach(function(id){var r=R[id];if(r&&!((r.v||0)>=V21_CHANGED[id])&&!r.demo){S.resultsV1=S.resultsV1||{};S.resultsV1[id]=r;delete R[id];moved=true;}});if(moved)save();}catch(e){}})();
 function v21oldNote(){
@@ -2210,7 +2362,7 @@ function quizResultRefined(m,q){
  view.h1=[v16nb(view.h1[0]),v16nb(view.h1[1]||'')];
  var demo=safeDatasetDemo(rec);
  var big=view.h1[0],sm=view.h1[1]||'';
- var main='<section style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">&larr; '+esc(LO[m.lo_trinh-1].ten)+'</button></div><div class="quiz"><div class="qhead"><div class="t"><b>Kết quả · Quiz '+QN(m.id)+'</b><small>'+esc(m.ten)+' · '+esc(rec.ts||'')+'</small></div><span class="chip done">'+(demo?'Dữ liệu mẫu':'Đã lưu')+'</span></div><div class="qbody"><div class="result">';
+ var main='<section style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">&larr; '+esc(LO[m.lo_trinh-1].ten)+'</button></div><div class="quiz"><div class="qhead"><div class="t"><b>Kết quả · Quiz '+QN(m.id)+'</b><small>'+esc(m.ten)+' · '+esc(noePDate(rec.ts))+'</small></div><span class="chip done">'+(demo?'Dữ liệu mẫu':'Đã lưu')+'</span></div><div class="qbody"><div class="result">';
  var summary='<div id="noeChoiceFindings" class="rhero"><div><div class="eyebrow" style="margin-bottom:8px">'+'Kết quả của bạn'+'</div><h1 style="font-family:var(--serif);font-weight:700;line-height:1.02"><div class="big" style="font-size:clamp(38px,5vw,70px)">'+esc(big)+'</div>'+(sm?'<div class="script" style="font-size:clamp(32px,4vw,56px);margin:2px 0 0 12px">'+esc(sm)+'</div>':'')+'</h1><p class="verdict">'+view.verdict+'</p><p class="muted" style="margin-top:10px;max-width:48ch">'+esc(view.sub||'')+'</p></div>'+
  '<div class="rmap"><div class="eyebrow" style="margin-bottom:12px">'+(view.kind==='practice'?'Tổng quan bài viết':view.kind==='scenario'?'Điều bạn đã chọn':'Kết quả theo từng nội dung')+'</div>'+(view.bars?'<div class="bars" style="display:grid;gap:12px">'+view.bars+'</div><div class="legend"><span>'+(view.kind==='scenario'?'Số tình huống bạn chọn mỗi cách. Đây là lựa chọn trong tình huống giả định, không phải điểm năng lực.':m.id==='02'?'Mức trả lời trung bình · thang 1–5. Điểm càng cao, mức e ngại bạn ghi nhận càng cao.':'Mức trả lời trung bình · thang 1–5. Điểm cao nghĩa là điều này xuất hiện thường xuyên hơn trong câu trả lời, không có nghĩa là tốt hơn.')+'</span></div>':'<p>'+esc(view.kind==='scenario'?'Mỗi lựa chọn được giải thích dựa trên hoàn cảnh cụ thể của tình huống.':view.kind==='accuracy'?'Một dấu hiệu chỉ là một phần thông tin. Hãy cân nhắc thêm hoàn cảnh trước khi kết luận.':'Các tiêu chí bên dưới sẽ giúp bạn tự nhìn lại bài viết của mình.')+'</p><div style="margin-top:12px"><span class="chip">'+(view.kind==='practice'?(q.rubric||[]).length:(q.items||[]).length)+' '+(view.kind==='practice'?'tiêu chí':'tình huống')+'</span></div>')+'</div></div>';
  var reads='<div id="noeReads"><div class="eyebrow" style="margin-bottom:12px">Đọc kết quả của bạn</div><div class="read">'+view.reads+'</div></div>';
@@ -2244,6 +2396,7 @@ function quizResultRefined(m,q){
   if(m.id==='11'&&rec.writtenV6&&rec.writtenV6.text){resultSections=writtenBlock;ctx='';action='';details='';}
   if(m.id==='07'||m.id==='09'){resultSections=(m.id==='07'?v35body(rec):v42body(m.id,rec))+writtenBlock;ctx='';if(!fixedAct)action='';}
   if(m.id==='01'||m.id==='03'){resultSections=v43body(m.id,rec);ctx='';action='';}
+  if(V46[m.id]){resultSections=v46body(m.id,rec);ctx='';action='';}
   app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+nxt+keep+writeLater+scope+'</div></div></div></section>';
  v21bindPick(m,q,rec,view,fixedAct);
  document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});

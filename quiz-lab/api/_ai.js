@@ -86,13 +86,13 @@ function shape(quizId, mode, r, b) {
 }
 
 async function gas(action, data) {
-  const res = await fetch(process.env.NOE_GAS_URL, { method: 'POST', body: JSON.stringify({ action, data }), redirect: 'follow' });
+  const res = await fetch(process.env.NOE_GAS_URL, { signal: AbortSignal.timeout(20000), method: 'POST', body: JSON.stringify({ action, data }), redirect: 'follow' });
   return res.json();
 }
 
-async function askClaude(prompt) {
+async function askClaude(prompt, ms) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
+    method: 'POST', signal: AbortSignal.timeout(ms || 45000),
     headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: MODEL, max_tokens: 12000, output_config: { effort: 'low' }, system: MASTER, messages: [{ role: 'user', content: prompt }] })
   });
@@ -115,7 +115,7 @@ module.exports = function makeHandler(defaultQuiz) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
     try {
       const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-      const token = String(req.headers['x-noe-preview-code'] || '');
+      const token = String(req.headers['x-noe-preview-code'] || ''), start = Date.now(), left = () => 55000 - (Date.now() - start); // Vercel ngắt ở giây 60: tự dừng trước để khách nhận được lời báo rõ ràng
       const quizId = String(b.quizId || defaultQuiz || '');
       const mode = b.mode === 'compare' ? 'compare' : 'analyze';
       if (!/^\d\d$/.test(quizId)) return res.status(400).json({ error: 'Quiz không hợp lệ.' });
@@ -125,14 +125,14 @@ module.exports = function makeHandler(defaultQuiz) {
       const chk = await gas('aiCheck', { secret: process.env.NOE_AI_SECRET, token, quizId });
       if (!chk.success) return res.status(chk.error === 'invalid_token' ? 401 : 403).json({ error: ERR[chk.error] || 'Chưa kiểm tra được quyền truy cập.' });
       let fb = null;
-      const t0 = Date.now();
-      for (let i = 0; i < 2 && !fb && Date.now() - t0 < 25000; i++) {
-        try { fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b)), b); } catch (e) { console.error(e); }
+      let slow = false;
+      for (let i = 0; i < 2 && !fb && left() > (i ? 22000 : 3000); i++) {
+        try { fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b), left()), b); } catch (e) { slow = e.name === 'TimeoutError'; console.error(e.name, e.message); }
       }
-      if (!fb) return res.status(502).json({ error: 'Chưa nhận được phản hồi. Bạn thử lại sau ít phút nhé.' });
+      if (!fb) return res.status(slow ? 504 : 502).json({ error: slow ? 'Phản hồi hôm nay đang chậm hơn thường lệ. Bạn thử lại sau ít phút nhé.' : 'Chưa nhận được phản hồi. Bạn thử lại sau ít phút nhé.' });
       return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v4' });
     } catch (e) {
-      console.error(e);
+      console.error(e.name, e.message);
       return res.status(500).json({ error: 'Chưa thể nhận phản hồi. Bạn thử lại sau ít phút nhé.' });
     }
   };

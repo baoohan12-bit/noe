@@ -129,8 +129,9 @@ function firstJson(t) {
   }
   throw new Error('không có JSON đầy đủ');
 }
+let until = 0; // hạn chót của lượt gọi hiện tại, trước mốc 60 giây của Vercel
 async function call(system, content) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+  const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(Math.max(1000, (until || Date.now() + 50000) - Date.now())), headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: MODEL, max_tokens: 12000, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content }] }) });
   if (!res.ok) throw new Error('anthropic ' + res.status);
   const data = await res.json(); if (usage && data.usage) { usage.in += data.usage.input_tokens || 0; usage.out += data.usage.output_tokens || 0; usage.calls++; } if (data.stop_reason === 'max_tokens') throw new Error('bản viết bị cắt vì quá dài');
@@ -155,10 +156,11 @@ const hasProfile = a => !!a && !!(a.profile || a.full || Object.keys(PATH).every
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   try {
+    until = Date.now() + 55000;
     const p = clean(typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}), token = String(req.headers['x-noe-preview-code'] || '');
     if (p.evidence.length < 4) return res.status(400).json({ error: 'Hồ sơ chưa đủ dữ kiện để viết góc đọc thêm.' });
     if (!token) return res.status(401).json({ error: ERR.invalid_token });
-    const gas = async (action, data) => (await fetch(process.env.NOE_GAS_URL, { method: 'POST', body: JSON.stringify({ action, data }), redirect: 'follow' })).json();
+    const gas = async (action, data) => (await fetch(process.env.NOE_GAS_URL, { method: 'POST', body: JSON.stringify({ action, data }), redirect: 'follow', signal: AbortSignal.timeout(20000) })).json();
     // Quyền: phải có Profile, Deep Dive hoặc đủ cả năm Quiz cốt lõi. Mua lẻ một Quiz thì chưa đủ.
     const ac = await gas('account', { token });
     if (!ac.success) return res.status(401).json({ error: ERR.invalid_token });
