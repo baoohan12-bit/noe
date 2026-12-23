@@ -808,14 +808,14 @@ function noeV6Form(m,q){
 function noeV6Report(rec,id){
  if(!rec.writtenV6||!rec.writtenV6.text)return '';
  var w=rec.writtenV6,fb=w.feedback,compare=w.comparison;
- var s='<div id="noeWrittenFeedback" class="noe-v6-report"><div class="eyebrow">'+(id==='11'&&!fb?'Bài viết của bạn':'Phản hồi dựa trên bài viết của bạn')+' · Quiz '+esc(QN(id))+'</div>';
+ var s='<div id="noeWrittenFeedback" class="noe-v6-report"><div class="eyebrow">'+((id==='11'||id==='12')&&!fb?'Bài viết của bạn':'Phản hồi dựa trên bài viết của bạn')+' · Quiz '+esc(QN(id))+'</div>';
  if(fb && ['11','12','13'].includes(id) && fb.assessment_status && fb.assessment_status!=='sufficient'){
   s+='<div class="noe-ai-report"><h2>'+esc(fb.headline||'Cần thêm thông tin để nhận xét')+'</h2><p>'+esc(fb.overall||'Bài viết chưa đủ thông tin để đưa ra nhận xét cụ thể.')+'</p>'+
    '<div><b>Bài viết bạn đã gửi</b><div class="noe-ai-answer">'+esc(w.text)+'</div></div>'+
    (fb.clarifying_question?'<div class="noe-ai-item"><b>Bạn có thể bổ sung điều gì?</b><p>'+esc(fb.clarifying_question)+'</p></div>':'')+
    '<p class="note">NOE chưa đưa ra điểm mạnh, điểm cần điều chỉnh hay bài viết mẫu khi chưa có đủ thông tin.</p>'+
    '<button type="button" class="btn btn-dark" id="noeV15Improve">Bổ sung bài viết</button></div>';
- }else if(id==='11'){s+=v38top(rec,id);
+ }else if(id==='11'||id==='12'){s+=v38top(rec,id);
  }else if(fb){s+='<div class="noe-ai-report"><h2>'+esc(fb.headline)+'</h2><p>'+esc(fb.overall)+'</p><div><b>Bài viết của bạn</b><div class="noe-ai-answer">'+esc(w.text)+'</div></div><div class="grid g2"><div><h3>Điều đã làm tốt</h3><div style="display:grid;gap:10px;margin-top:10px">'+noe14Cards(fb.strengths)+'</div></div><div><h3>Điều có thể làm rõ hơn</h3><div style="display:grid;gap:10px;margin-top:10px">'+(noe14Cards(fb.improvements)||'<p class="muted">Chưa thấy vấn đề đáng kể cần điều chỉnh trong bài viết này.</p>')+'</div></div></div>'+v30critHtml(fb)+'<div><h3>'+(id==='12'?'Một cách diễn đạt khác':'Thử viết lại')+'</h3><div class="noe-ai-item"><p>'+esc(fb.revised_example)+'</p></div><p class="muted">'+esc(fb.why_it_helps)+'</p></div></div>';
  }else{s+='<div class="noe-v6-state"><b>'+(!w.consent?'Bài viết đã được lưu trên trình duyệt này. Chưa có phản hồi AI.':noeV6Busy[id]?'Đang phân tích bài viết…':'Chưa có phản hồi AI.')+'</b><p class="muted">'+esc(w.error||(!w.consent?'Bạn chưa chọn gửi bài viết để phân tích.':'Bấm “Nhận phản hồi về bài viết” để nhận góp ý về câu chữ của bạn.'))+'</p><div class="noe-ai-answer">'+esc(w.text)+'</div></div>'+v21check(id);}
  if(w.revisedText){s+='<div class="noe-ai-report"><div class="eyebrow">So sánh hai lần viết</div><div class="noe-compare"><div><b>Bản đầu tiên</b><div class="noe-ai-answer">'+esc(w.text)+'</div></div><div><b>Bản viết lại</b><div class="noe-ai-answer">'+esc(w.revisedText)+'</div></div></div>';
@@ -1834,19 +1834,21 @@ function v35q05(){return '';}
 function v35body(){return '';}
 
 var V42_09=null;
-function v42cfg(id){return id==='09'?V42_09:null;}
+
+function v42say(t,R){return String(t).replace(/^Bạn hay /,R.cnt(R.tag)>=2&&R.cnt(R.tag)*2>=R.done?'Trong bài, bạn hay ':'Trong bài, có lúc bạn ');}
+function v42cfg(id){return {'09':V42_09,'14':V42_14,'15':V42_15,'17':V42_17,'18':V42_18,'22':V42_22}[id]||null;}
 function v42ev(id,rec,n){var it=QZ[id].items[n-1],o=it.options[rec.a[n-1]];return {q:id,type:'Lựa chọn trong tình huống giả định',t:it.situation,v:o.t};}
 function v42q(id,rec){
   var C=v42cfg(id),q=QZ[id],t=q.items.map(function(it,i){var o=it.options[(rec.a||[])[i]];return o?o.tag:null;}),done=t.filter(Boolean).length,at=function(k){return C.lead.filter(function(n){return t[n-1]===k;});},cnt=function(k){return at(k).length;},F=[],ch=function(n){return q.items[n-1].options[rec.a[n-1]].t;};
   var R={t:t,done:done,total:q.items.length,list:F,cnt:cnt};if(!done)return R;
   
-  var tag=cnt(C.go)?C.go:C.order.slice().sort(function(a,b){return cnt(b)-cnt(a)||C.order.indexOf(a)-C.order.indexOf(b);})[0],n=at(tag)[0],X=C.I[n],K=X.k[tag],A=C.A[tag];R.tag=tag;
-  F.push({id:'v42_'+id+'_'+tag+'_'+n,refs:[id],title:X.title,obs:'Trong tình huống cho sẵn này, '+X.saw+'. Bạn chọn: '+ch(n),mean:'Cách này '+K[0]+'. '+(cnt(C.go)?'Điều cần để ý: ':'Chỗ có thể linh hoạt thêm: ')+K[1].charAt(0).toUpperCase()+K[1].slice(1)+'. Từ những gì đã được nói, vẫn chưa biết '+X.unk+'.',pr:C.P[tag][0],fit:C.P[tag][1],turn:C.R[tag],
-    lim:'Đây là một lựa chọn trong tình huống cho sẵn. Nó chưa cho biết ngoài đời bạn làm thế nào, hay người đối diện sẽ phản hồi ra sao.',act:A[0]+(tag===C.go?X.ask:''),why:A[1],check:A[2],dir:A[3],ev:[v42ev(id,rec,n)]});
+  var tag=cnt(C.go)?C.go:C.order.slice().sort(function(a,b){return cnt(b)-cnt(a)||C.order.indexOf(a)-C.order.indexOf(b);})[0],n=at(tag)[0],X=C.I[n],K=X.k[tag],A=C.A[tag];R.tag=tag;R.C=C;R.X=X;
+  F.push({id:'v42_'+id+'_'+tag+'_'+n,refs:[id],h:C.H&&C.H[tag],title:X.title,obs:'Trong tình huống cho sẵn này, '+X.saw+'. Bạn chọn: '+ch(n),mean:'Cách này '+K[0]+'. '+((C.H?C.H[tag]!=='ph':cnt(C.go))?'Điều cần để ý: ':'Chỗ có thể linh hoạt thêm: ')+K[1].charAt(0).toUpperCase()+K[1].slice(1)+'. Từ những gì đã được nói, vẫn chưa biết '+X.unk+'.',pr:C.P[tag][0],fit:C.P[tag][1],turn:C.R[tag],
+    lim:'Đây là một lựa chọn trong tình huống cho sẵn. Nó chưa cho biết ngoài đời bạn làm thế nào, hay người đối diện sẽ phản hồi ra sao.',act:A[0]+(tag===C.go?X.ask:''),why:v42say(A[1],R),check:A[2],dir:A[3],ev:[v42ev(id,rec,n)]});
   var oth=C.order.filter(function(k){return k!==tag;}).sort(function(a,b){return cnt(b)-cnt(a);}).find(cnt),m=oth&&at(oth)[0];
-  if(m){var Y=C.I[m];F.push({id:'v42_'+id+'_doi_chieu',refs:[id],title:'Hai chỗ chưa rõ, hai cách bạn chọn',obs:'Ở tình huống “'+X.n.replace(/[“”]/g,'')+'”, bạn chọn '+v30lc(C.T[tag])+'. Ở tình huống “'+Y.n.replace(/[“”]/g,'')+'”, bạn chọn '+v30lc(C.T[oth])+'. '+C.cmp,
-    mean:'Hai lựa chọn khác nhau không mâu thuẫn. Hai tình huống khác nhau ở người đối diện, thời gian còn lại và cái giá khi phải làm lại. Bài này không cho biết điều nào đã dẫn đến lựa chọn của bạn.',turn:'Điều gì ở hai tình huống khiến bạn chọn khác nhau?',lim:'NOE không suy ra lý do từ hai lựa chọn. Chỉ bạn mới trả lời được câu này.',
-    act:'Nhớ lại một việc gần đây giống một trong hai tình huống. Ghi ra điều bạn đã biết và điều bạn phải đoán lúc bắt đầu.',why:'',check:'Xem lý do bạn chọn khác nhau trong bài có xuất hiện ở lần ấy không.',dir:[],ev:[v42ev(id,rec,n),v42ev(id,rec,m)]});}
+  if(m){var Y=C.I[m];F.push({id:'v42_'+id+'_doi_chieu',refs:[id],title:C.g2||'Hai chỗ chưa rõ, hai cách bạn chọn',obs:'Ở tình huống “'+X.n.replace(/[“”]/g,'')+'”, bạn chọn '+v30lc(C.T[tag])+'. Ở tình huống “'+Y.n.replace(/[“”]/g,'')+'”, bạn chọn '+v30lc(C.T[oth])+'. '+C.cmp,
+    mean:'Hai lựa chọn khác nhau không mâu thuẫn. '+(C.gm||'Hai tình huống khác nhau ở người đối diện, thời gian còn lại và cái giá khi phải làm lại.')+' Bài này không cho biết điều nào đã dẫn đến lựa chọn của bạn.',turn:'Điều gì ở hai tình huống khiến bạn chọn khác nhau?',lim:'NOE không suy ra lý do từ hai lựa chọn. Chỉ bạn mới trả lời được câu này.',
+    act:C.ga||'Nhớ lại một việc gần đây giống một trong hai tình huống. Ghi ra điều bạn đã biết và điều bạn phải đoán lúc bắt đầu.',why:'',check:'Xem lý do bạn chọn khác nhau trong bài có xuất hiện ở lần ấy không.',dir:[],ev:[v42ev(id,rec,n),v42ev(id,rec,m)]});}
   return R;
 }
 
@@ -1858,11 +1860,11 @@ function v42body(id,rec){
   var C=v42cfg(id),R=v42q(id,rec),f=R.list[0],g=R.list[1],part=R.done<R.total;
   if(!f)return '<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Chưa có lựa chọn nào để diễn giải.</p>';
   var go='<button class="btn btn-dark ngGoOn" type="button">Tiếp tục làm Quiz <span class="arrow"></span></button>';
-  return '<div class="v32">'+(part?ngPart(R,go):'')+'<div id="noeChoiceFindings"><div class="eyebrow">'+(part?'Quan sát tạm thời từ một lựa chọn':'Một lựa chọn đáng xem kỹ')+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(part?'':v42pr(f))+'<p class="v33-turn">'+esc(f.turn)+'</p><p class="v32-lim">'+esc(f.lim)+'</p>'+(part?'':v32card(f))+v32src(f.ev)+'</div>'+(part?'':v42asm(C,R))+
-   (part?'':v42use(C.use(R)))+(g&&!part?'<div class="v32-second"><div class="eyebrow">Đặt hai lựa chọn cạnh nhau</div>'+v32find(g)+'</div>':'')+
+  return '<div class="v32">'+(part?ngPart(R,go):'')+'<div id="noeChoiceFindings"><div class="eyebrow">'+(part?'Quan sát tạm thời từ một lựa chọn':C.ey||'Một lựa chọn đáng xem kỹ')+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(part?'':v42pr(f))+'<p class="v33-turn">'+esc(f.turn)+'</p><p class="v32-lim">'+esc(f.lim)+'</p>'+(part?'':v32card(f))+v32src(f.ev)+'</div>'+(part?'':v42asm(C,R))+
+   (part?'':v42use(C.use(R))+(C.lens?C.lens(R,R.X):''))+(g&&!part?'<div class="v32-second"><div class="eyebrow">Đặt hai lựa chọn cạnh nhau</div>'+v32find(g)+'</div>':'')+
    '<div class="v32-map"><div class="eyebrow">Các tình huống và cách bạn chọn</div><dl class="v33-dl">'+QZ[id].items.map(function(it,i){var k=R.t[i];return '<div><dt>'+esc(C.I[i+1].n)+'</dt><dd>'+(k?esc(C.T[k]):'Chưa trả lời')+'</dd></div>';}).join('')+'</dl><p class="note">'+C.foot+'</p>'+(part?'<div>'+go+'</div>':'')+'</div></div>';
 }
-function ngPart(R,go){return '<div class="ctx" id="v35Tam"><div><div class="eyebrow" style="margin-bottom:6px">Nhận định tạm thời</div><h3>Bạn mới trả lời '+R.done+'/'+R.total+' tình huống</h3></div><p class="cause">Phần dưới chỉ dựa trên những gì đã có và có thể thay đổi khi bạn trả lời tiếp. Quiz chưa được tính là hoàn thành và bạn không bị trừ credit.</p><div>'+go+'</div></div>';}
+function ngPart(R,go){return '<div class="ctx" id="v35Tam"><div><div class="eyebrow" style="margin-bottom:6px">Nhận định tạm thời</div><h3>Bạn mới trả lời '+R.done+'/'+R.total+' tình huống</h3></div><p class="cause">Phần dưới chỉ dựa trên những gì đã có và có thể thay đổi khi bạn trả lời tiếp. Quiz chưa được tính là hoàn thành và bạn không bị trừ credit.</p><p><b>Trong lúc chưa làm tiếp:</b> '+esc(R.C&&R.C.ga||'Nhớ lại một lần gần đây bạn nhận một yêu cầu còn chung chung. Ghi ra điều đã được nói và điều bạn phải đoán.')+' Những dòng này giúp bạn trả lời các tình huống còn lại gần với thực tế hơn.</p><div>'+go+'</div></div>';}
 
 
 var V43_P={
@@ -1906,7 +1908,7 @@ function v43main(id,rec){
   if(id==='02')return v32q02(rec).list[0]||null;
   if(id==='01'||id==='03')return v21stats(QZ[id],rec).length===QZ[id].dims.length?v43find(id,rec):null;
   if(id==='07')return v35q05(rec).list[0]||null;
-  if(id==='09')return v42q('09',rec).list[0]||null;
+  if(v42cfg(id))return v42q(id,rec).list[0]||null;
   if(V46[id])return v46q(id,rec);
   return null;
 }
@@ -1938,11 +1940,11 @@ function v44pick(id){
   if(!none&&!L.length&&rel){L=(V44[id]||[]).filter(ok);by=false;}
   L=L.slice().sort(function(a,b){return (g.indexOf(b[0])>=0)-(g.indexOf(a[0])>=0);});own=L.filter(function(x){return unlocked(x[0]);});
   L=(own.length?own:L).slice(0,2);
-  return {ids:L.map(function(x){return x[0];}),why:L.map(function(x){return x[1];}),own:own.length>0,none:!!none,by:by,core:v30hasProfile()?V30_PROFILE.filter(function(i){return !S.results[i]&&i!==id;}):[]};
+  return {ids:L.map(function(x){return x[0];}),why:L.map(function(x){return x[1];}),own:own.length>0,none:!!none,by:by,alt:none&&V48_O[id]&&ok([V48_O[id].alt])&&unlocked(V48_O[id].alt)?V48_O[id].alt:'',core:v30hasProfile()?V30_PROFILE.filter(function(i){return !S.results[i]&&i!==id;}):[]};
 }
 function v44next(m){
   var P=v44pick(m.id),core=P.core.filter(function(i){return P.ids.indexOf(i)<0;}),c=core.length?'<p class="note" id="v44Core">Communication Profile của bạn còn '+core.map(function(i){return '<button class="nq-link" type="button" data-go="quiz-'+i+'">Quiz '+QN(i)+'</button>';}).join(', ')+'. Phần này để hoàn thành hồ sơ, không phải gợi ý từ kết quả vừa rồi.</p>':'';
-  if(P.none)return '<div class="card" id="v44None"><b>Chưa có căn cứ để gợi ý Quiz tiếp theo</b><p>Câu trả lời lần này chưa cho thấy một hướng rõ, nên NOE không chọn thay bạn. Bạn có thể quay lại sau khi đã ghi được một lần cụ thể.</p><button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">Xem các Quiz cùng lộ trình</button>'+c+'</div>';
+  if(P.none)return '<div class="card" id="v44None"><b>Chưa có căn cứ để gợi ý Quiz tiếp theo</b><p>Câu trả lời lần này chưa cho thấy một hướng rõ, nên NOE không chọn thay bạn. Hãy bắt đầu từ phần quan sát ở trên.'+(P.alt?' Nếu câu hỏi chung còn khó trả lời, Quiz '+QN(P.alt)+' đưa ra tình huống cụ thể để bạn chọn, và Quiz này đang mở trong tài khoản của bạn.':'')+'</p>'+(P.alt?'<button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+P.alt+'">Xem Quiz '+QN(P.alt)+'</button> ':'')+'<button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">Xem các Quiz cùng lộ trình</button>'+c+'</div>';
   if(!P.ids.length)return '<div class="card"><b>Bạn đã làm những Quiz liên quan đến kết quả này</b><p>Hãy mở Hồ sơ giao tiếp để xem các kết quả cạnh nhau.</p><button class="btn btn-dark btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button>'+c+'</div>';
   return '<div id="v44Next"><div class="eyebrow" style="margin-bottom:12px">'+(P.own?P.by?'Liên quan đến kết quả này, trong những Quiz bạn đã mở':'Có thể làm tiếp trong những Quiz bạn đã mở':'Nếu muốn tìm hiểu tiếp')+'</div><div class="grid g2">'+P.ids.map(function(i,k){var n=META[i];return '<button class="nq" type="button" data-go="quiz-'+i+'"><div class="no">'+QN(i)+'</div><div><b>'+esc(n.ten.split(':')[0])+'</b><small>'+esc(P.why[k])+'</small></div><div class="price">'+(unlocked(i)?n.gia_k?'Đã mở khóa':'Miễn phí':v44price(n))+'</div></button>';}).join('')+'</div>'+c+(P.own?'':'<p class="note">Không bắt buộc. Kết quả của Quiz này đã đầy đủ khi bạn chưa làm thêm.</p>')+'</div>';
 }
@@ -1991,20 +1993,47 @@ var V45={
  '11_trinh_tu':null,
  '11_vi_du':null,
  '11_can_nho':null,
- '11_tot':null
+ '11_tot':null,
+ '14_giu_va_dap_ung':null,
+ '14_xu_ly_sau_hop':null,
+ '14_giu_luot_cung':null,
+ '14_nhuong_luot':null,
+ '15_tham_do_doi_dieu_kien':null,
+ '15_chia_doi_chua_hoi':null,
+ '15_giu_cung_lap_truong':null,
+ '15_nhuong_bo_som':null,
+ '17_nang_luc':null,
+ '17_giu_loi_nhat_quan':null,
+ '17_thien_chi':null,
+ '17_trung_lap_an_toan':null,
+ '18_hoi_tiep_giu_nhip':null,
+ '18_chia_se_hai_chieu':null,
+ '18_xa_giao_dung_lai':null,
+ '18_keo_ve_minh_hoac_di_nhanh':null,
+ '22_xay_dung_moi':null,
+ '22_ke_hoach_neu_thi':null,
+ '22_duy_tri_nhip':null,
+ '22_huy_dong_dung_cach':null,
+ '12_chua':null,
+ '12_de_xuat':null,
+ '12_bang_chung':null,
+ '12_rui_ro':null,
+ '12_loi_de_nghi':null,
+ '12_tu_ngu':null,
+ '12_tot':null
 };
 function v45key(id,rec){
   if(!rec||!rec.a&&!rec.writtenV6)return '';
   if(V46[id]){var h=v46q(id,rec);var nx=V46[id].next;return h?h.none?'none':nx[h.key]?h.key:h.used?h.used[1]:h.key:'';}
-  if(id==='11'){var w=rec.writtenV6,fb=w&&w.feedback;if(!fb||fb.assessment_status==='insufficient'||!Array.isArray(fb.criteria))return '11_chua';
-    var K={'Giải thích dễ hiểu':'de_hieu','Trình tự diễn đạt':'trinh_tu','Ví dụ minh họa':'vi_du','Điều người đọc cần nhớ':'can_nho'},o={'Chưa thể hiện':0,'Đã thể hiện một phần':1},c=fb.criteria.filter(function(x){return x&&K[x.name]&&o[x.status]!=null;}).sort(function(a,b){return o[a.status]-o[b.status]||(b.name==='Điều người đọc cần nhớ')-(a.name==='Điều người đọc cần nhớ');})[0];return '11_'+(c?K[c.name]:'tot');}
+  if(id==='11'||id==='12'){var w=rec.writtenV6,fb=w&&w.feedback;if(!fb||fb.assessment_status==='insufficient'||!Array.isArray(fb.criteria))return id+'_chua';
+    var K={'Giải thích dễ hiểu':'de_hieu','Trình tự diễn đạt':'trinh_tu','Ví dụ minh họa':'vi_du','Điều người đọc cần nhớ':'can_nho','Đề xuất và giá trị cho người nghe':'de_xuat','Bằng chứng và lý do có thứ tự':'bang_chung','Rủi ro chính và cách giảm thiểu':'rui_ro','Lời đề nghị cụ thể':'loi_de_nghi','Từ ngữ rõ ràng, cô đọng':'tu_ngu'},o={'Chưa thể hiện':0,'Đã thể hiện một phần':1},c=fb.criteria.filter(function(x){return x&&K[x.name]&&o[x.status]!=null;}).sort(function(a,b){return o[a.status]-o[b.status]||(b.name==='Điều người đọc cần nhớ')-(a.name==='Điều người đọc cần nhớ');})[0];return id+'_'+(c?K[c.name]:'tot');}
   var f=v43main(id,rec);if(!f)return '';
   if(id==='02')return '02_'+f.id.replace(/_(nhom|dong)$/,'')+(f.id==='tu_tin_khac'?'_'+f.lo.key:f.id==='e_ngai_khac'?'_'+f.hi.key:'');
-  if(id==='07'||id==='09'){var t=f.id.replace(/^(q05|v42_09)_/,'').replace(/_\d$/,'');return id+'_'+t;}
+  if(id==='07'||v42cfg(id)){var t=f.id.replace(/^(q05|v42_\d\d)_/,'').replace(/_\d$/,'');return id+'_'+t;}
   return f.id;
 }
 
-function v45rel(id,rec){var k=v45key(id,rec);if(k==='none')return [];if(!k)return null;return (V46[id]?(V46[id].next||{})[k]:V45[k])||null;}
+function v45rel(id,rec){var k=v45key(id,rec);if(k==='none')return [];if(!k)return null;var L=(V46[id]?(V46[id].next||{})[k]:V45[k])||null,R=L&&v42cfg(id)?v42q(id,rec):null;return R&&R.tag?L.map(function(x){return [x[0],v42say(x[1],R)];}):L;}
 
 
 var V46_H={ph:'Phát huy điều đang có',tg:'Tháo gỡ điều đang cản trở',mr:'Mở rộng khả năng thích ứng'};
@@ -2046,7 +2075,7 @@ function v46q(id,rec){
   if(R.same||R.mid>=R.q.items.length*0.6){
     var lean=R.q.items.map(function(it,i){return i+1;}).filter(function(n){return +rec.a[n-1]!==3;}),opp=R.same&&+rec.a[0]!==3;
     return Object.assign(base,{id:id+'_chua_du',none:true,title:'Chưa đủ căn cứ để đưa ra nhận định',obs:opp?'Bạn chọn “'+V32_SC[+rec.a[0]]+'” cho tất cả các câu. Trong bài có những câu hỏi về hai hướng ngược nhau, nên cùng một câu trả lời khiến kết quả tự triệt tiêu.':'Bạn chọn “Phân vân” ở '+R.mid+'/'+R.q.items.length+' câu. Điều này có thể nghĩa là “còn tùy”, là chưa từng để ý, hoặc câu hỏi chưa đúng với công việc của bạn.',
-      mean:'NOE chưa chọn một nét nào để diễn giải, vì làm vậy sẽ là đoán. Một lần cụ thể sẽ cho bạn biết nhiều hơn mười hai câu hỏi chung.'.replace('mười hai',R.q.items.length===10?'mười':'mười hai'),turn:C.ask,act:'Ghi câu trả lời cho câu hỏi trên trong ba dòng. Khi có thêm một hai lần như vậy, bạn có thể làm lại Quiz với những lần ấy trong đầu.',check:'Xem lần làm lại có câu nào bạn chọn khác đi không.',ev:lean.slice(0,4).map(function(n){return v32item(rec,id,n);}),lean:opp?[]:lean});}
+      mean:'NOE chưa chọn một nét nào để diễn giải, vì làm vậy sẽ là đoán. Một lần cụ thể sẽ cho bạn biết nhiều hơn mười hai câu hỏi chung.'.replace('mười hai',R.q.items.length===10?'mười':'mười hai'),turn:C.ask,act:'Ghi câu trả lời cho câu hỏi trên trong ba dòng. Một lần cụ thể là đủ để bắt đầu.',check:'Đọc lại ba dòng ấy và xem câu nào trong Quiz bạn đã có thể trả lời chắc hơn.',ev:lean.slice(0,4).map(function(n){return v32item(rec,id,n);}),lean:opp?[]:lean});}
   x=C.pick?C.pick(R):v46pair(R);
   if(x){var k=x[0],T=C.T[k],one=['hh','ll','gan'].indexOf(k)>=0,hi=x[1],lo=x[2],P=C.P[k]||C.P[lo.key]||['',''],n1=v46top(R,hi.key,k!=='ll'),both=id==='20'&&/_/.test(k),n2=both?v46top(R,lo.key,true):one?0:v46top(R,lo.key,false),m=(!one&&!R.hi(hi)?'Phần nổi hơn này mới ở mức '+(R.lo(hi)?'thấp':'giữa')+', nên hãy đọc như một điểm bắt đầu. ':'')+T[2]+(C.lever&&C.lever[hi.key]&&!one&&R.hi(hi)?C.lever[hi.key]:'');
     if(id==='20'&&!C.P[k])P=C.P[hi.key];
@@ -2078,12 +2107,39 @@ function v46use(id,f){
 function v46body(id,rec){
   var f=v46q(id,rec),q=QZ[id],C=V46[id];if(!f)return '<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Còn câu chưa được trả lời nên NOE chưa thể diễn giải kết quả này.</p>';
   var R=f.R,all=R.d,map='<div class="v32-map"><div class="eyebrow">Toàn bộ kết quả</div><div class="bars">'+v21bars(all)+'</div><p class="note">'+(id==='20'?'Càng cao, cách ấy càng xuất hiện nhiều trong câu trả lời của bạn.':id==='21'?'Càng cao, bạn càng sẵn lòng mở lời trước.':'Càng cao, điều ấy càng xuất hiện nhiều trong câu trả lời của bạn.')+(Object.keys(R.split).length?' Phần có câu trả lời đi hai phía: '+Object.keys(R.split).map(function(k){return R.b[k].name;}).join(', ')+'. Hãy đọc mức trung bình của phần này một cách thận trọng.':'')+' Đây là cảm nhận của bạn tại thời điểm làm bài, không phải điểm năng lực.</p></div>';
-  if(f.none)return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">'+esc(C.ey)+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(f.lean.length?'<div class="v42-pr"><div class="eyebrow">Những câu bạn đã nghiêng về một phía</div><ul class="v32-g">'+f.lean.map(function(n){return '<li>'+esc(q.items[n-1].t)+' <small>Bạn chọn: '+V32_SC[+rec.a[n-1]]+'</small></li>';}).join('')+'</ul></div>':'')+'<p class="v33-turn">'+esc(f.turn)+'</p>'+v32card(f)+'<p class="v32-lim">'+esc(f.lim)+'</p></div>'+map+'</div>';
+  if(f.none)return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">'+esc(C.ey)+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+(f.lean.length?'<div class="v42-pr"><div class="eyebrow">Những câu bạn đã nghiêng về một phía</div><ul class="v32-g">'+f.lean.map(function(n){return '<li>'+esc(q.items[n-1].t)+' <small>Bạn chọn: '+V32_SC[+rec.a[n-1]]+'</small></li>';}).join('')+'</ul></div>':'')+'<p class="v33-turn">'+esc(f.turn)+'</p>'+v32card(f)+'<p class="v32-lim">'+esc(f.lim)+'</p></div>'+v48guide(id,f)+map+'</div>';
   var U=v46use(id,f),sk=f.lech?Object.keys(R.split)[1]:Object.keys(R.split)[0],g=sk?v46split(id,rec,R,sk):null;
   return '<div class="v32"><div id="noeChoiceFindings"><div class="eyebrow">'+esc(C.ey)+'</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p></div>'+v42pr(f)+'<p class="v33-turn">'+esc(f.turn)+'</p><p class="v32-lim">'+esc(f.lim)+'</p>'+v32card(f)+v32src(f.ev)+'</div>'+v46useBox(U)+C.lens(R)+
    (g?'<div class="v32-second"><div class="eyebrow">Một chỗ câu trả lời đi hai phía</div><p><b>'+esc(g.title)+'</b></p><p>'+esc(g.obs)+'</p><p class="v33-turn">'+esc(g.turn)+'</p></div>':'')+map+'</div>';
 }
 function v46useBox(U){return '<div class="v32-second v46-use"><div class="eyebrow">'+esc(U[0])+'</div>'+U[1].map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+'</div>';}
+
+var V42_14=null;
+
+var V42_15=null;
+
+var V42_17=null;
+
+var V42_18=null;
+
+var V42_22=null;
+
+
+var V48_O={
+ '05':null,
+ '08':null,
+ '10':null,
+ '16':null,
+ '20':null,
+ '21':null,
+ '24':null
+};
+function v48up(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+function v48guide(id,f){
+  var O=V48_O[id],q=QZ[id];if(!O)return '';
+  return '<div class="v32-second" id="v48Guide"><div class="eyebrow">Bạn có thể quan sát thêm điều gì</div><p>Trong một tuần, chọn một hoặc hai lúc dưới đây. Mỗi lần chỉ cần ghi một dòng, ngay sau khi chuyện xảy ra.</p><dl class="v33-dl">'+q.dims.map(function(d){var o=O[d.key];return '<div><dt>'+esc(o[0])+'</dt><dd>Ghi lại: '+esc(o[1])+'. <small>Giúp trả lời phần “'+esc(d.name)+'”.</small></dd></div>';}).join('')+'</dl>'+
+   '<p><b>Khi nào làm lại Quiz:</b> Khi có ít nhất hai lần cho cùng một phần. Trả lời theo những lần ấy, thay vì theo cảm giác chung.</p><p><b>Nếu câu trả lời vẫn là “còn tùy”:</b> Ghi thêm tùy vào ai, vào việc gì hay vào lúc nào. Điều kiện ấy cũng là một phát hiện, và có thể có ích hơn một mức điểm.</p></div>';
+}
 
 var V36_Q=[
  ['noi','Gần đây, cuộc trao đổi nào khiến bạn nghĩ lại sau đó?',[['nhom','Họp nhóm'],['cap','Nói với cấp trên'],['moi','Khách hàng hoặc người mới'],['dong','Trình bày trước nhiều người'],['rieng','Trò chuyện riêng'],['viet','Tin nhắn hoặc email']]],
@@ -2226,6 +2282,8 @@ function noePProfile(sample){
 
 function v32fix(id,t){return QZ[id].items.map(function(it){var l=t[it.dim],v=Array.isArray(l)?l[(t['_'+it.dim]=(t['_'+it.dim]||0)+1)-1]:l;return it.rev?6-v:v;});}
 var V32_CASE=null;
+var V48_BAI=null;
+var V48_FB=null;
 var V35_ORD=['suy_dien_nhanh','hoi_dan_dat','bam_du_kien','kiem_chung_mo'];
 
 var V34_BAI=null;
@@ -2233,13 +2291,39 @@ var V34_FB=null;
 function v30sample(){go('ho-so');}
 
 var V38_T=null;
+
+var V38_T12=null;
+var V38_C={
+ '11':null,
+ '12':null};
+var V38_OK12=null;
+
+function v38see12(){return '';}
 var V38_OK=null;
 function v38cut(t,n){t=String(t||'').trim();return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;}
 function v38sent(t){return (String(t||'').replace(/\s+/g,' ').match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|$)|[^.!?…]+[.!?…]+/g)||[]).map(function(x){return x.trim();}).filter(function(x){return /[a-zà-ỹ]/i.test(x);});}
 
 function v38see(){return '';}
 function v38act(a,c){return '<div class="v32-act"><div class="eyebrow">Một việc để thử</div><p>'+esc(a)+'</p><p class="v32-chk"><b>Cách nhận biết:</b> '+esc(c)+'</p></div>';}
-function v38top(){return '';}
+function v38top(rec,id){
+  var C=V38_C[id];
+  var w=rec.writtenV6,fb=w.feedback,t=String(w.text||''),inn=function(q){return !!q&&t.indexOf(q)>=0;},paper='<details class="v32-src"><summary>Đọc lại toàn bộ bài viết của bạn</summary><div class="noe-ai-answer">'+esc(t)+'</div></details>';
+  if(!fb){
+    var st=!w.consent?['Bài viết đã được lưu trên trình duyệt này','Bạn chưa chọn gửi bài để nhận phản hồi, nên phần dưới chỉ nêu điều nhìn thấy được trong bài, chưa phải nhận xét.']:noeV6Busy[id]?['Đang đọc bài viết của bạn','Thường mất từ 10 đến 30 giây. Trong lúc chờ, bạn có thể tự xem lại vài điểm bên dưới.']:['Chưa có phản hồi cho bài viết',(w.error?w.error+' ':'')+'Bài viết vẫn được giữ nguyên. Phần dưới chỉ nêu điều nhìn thấy được trong bài, chưa phải nhận xét.'];
+    return '<div class="v32"><div class="noe-v6-state" role="status"><b>'+st[0]+'</b><p class="muted">'+esc(st[1])+'</p></div><h1 class="v32-h">'+esc(C.h)+'</h1><div class="v32-body"><p>'+esc(C.p[0])+'</p><p>'+esc(C.p[1])+'</p></div>'+
+      '<dl class="v33-dl">'+(id==='12'?v38see12(t):v38see(t)).map(function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'<br><small>'+esc(x[2])+'</small></dd></div>';}).join('')+'</dl>'+
+      v38act(C.a[0],C.a[1])+paper+
+      (!w.consent?'<div><button type="button" class="btn btn-dark btn-sm" id="noeV15Improve">Xem lại bài và chọn gửi để nhận phản hồi</button></div>':'')+'</div>';
+  }
+  var g=(fb.strengths||[]).filter(function(x){return x&&inn(x.quote)&&x.analysis;})[0],b=(fb.improvements||[]).filter(function(x){return x&&x.analysis;})[0],
+    cr=(fb.criteria||[]).filter(function(c){return c&&V30_ST.indexOf(c.status)>=0;}),bq=b&&norm38(b.quote),
+    weak=(b&&cr.find(function(c){return c.status!==V30_ST[0]&&c.quote&&bq&&(norm38(c.quote).indexOf(bq)>=0||bq.indexOf(norm38(c.quote))>=0);}))||cr.find(function(c){return c.status===V30_ST[2];})||cr.find(function(c){return c.status===V30_ST[1];}),T=id==='12'?weak&&V38_T12[weak.name]||V38_OK12:weak&&V38_T[weak.name]||V38_OK;
+  return '<div class="v32"><div class="eyebrow">'+(g?C.g:id==='12'?'Phản hồi cho đề xuất':'Phản hồi cho bài viết')+'</div><h1 class="v32-h v38-q">'+(g?'“'+esc(g.quote)+'”':esc(fb.headline))+'</h1><div class="v32-body"><p>'+esc(g?g.analysis:fb.overall)+'</p></div>'+(g?v42pr({pr:g.principle}):'')+
+    (b?'<div class="v32-second"><div class="eyebrow">'+C.b+'</div>'+(inn(b.quote)?'<p class="noe-ai-quote">“'+esc(b.quote)+'”</p>':'')+'<div class="v32-body"><p>'+esc(b.analysis)+'</p></div>'+v42pr({pr:b.principle||T[2],fit:T[3]})+'</div>':'<div class="v32-second"><p>Phản hồi lần này chưa thấy chỗ nào cần chỉnh rõ rệt, nên NOE không nêu thêm cho đủ mục.</p>'+v42pr({pr:T[2],fit:T[3]})+'</div>')+
+    '<p class="v33-turn">'+esc(T[0])+'</p><p class="v32-lim">'+C.lim+'</p>'+
+    v38act(fb.next_step||C.n,T[1])+
+    '<div class="v32-map">'+v30critHtml(fb)+(g&&fb.overall?'<p>'+esc(fb.overall)+'</p>':'')+(fb.revised_example?'<details class="v32-src"><summary>Xem một cách viết khác</summary><p class="noe-ai-answer">'+esc(fb.revised_example)+'</p><p class="note">Đây là một phương án minh họa, không phải câu trả lời duy nhất.'+(fb.why_it_helps?' '+esc(fb.why_it_helps):'')+'</p></details>':'')+paper+'</div></div>';
+}
 function norm38(x){return String(x||'').toLowerCase().replace(/[“”"«».,…:;!?]/g,'').replace(/\s+/g,' ').trim();}
 
 var NG={have:{'02':1},deny:{},busy:{},err:''};
@@ -2265,7 +2349,7 @@ function ngNeed(r){
   var l=[],m=/^quiz-(\d\d)$/.exec(r);
   if(m){if(S.results[m[1]]&&(!QS||QS.id!==m[1]||['result','revise','reviseV6'].indexOf(QS.stage)>=0||QS.tam))l=[m[1]];else if(QS&&QS.id===m[1]&&QS.tam)l=[m[1]];}
   else if(r==='ho-so'||/^lo-trinh-\d$/.test(r))l=Object.keys(S.results).filter(function(i){return QZ[i]&&vis(i);});
-  else if(/^ho-so-mau-\d+$/.test(r)&&ngPreview())l=V30_PROFILE.concat(['07','mau']);
+  else if(/^ho-so-mau-\d+$/.test(r)&&ngPreview())l=Object.keys(QZ).filter(vis).concat('mau');
   return l.filter(function(i){return !ngHas(i)&&!NG.deny[i];});
 }
 function ngPreview(){return /-git-[a-z0-9-]+\.vercel\.app$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);}
@@ -2300,7 +2384,7 @@ function ngResume(id){
   render('quiz-'+id);topScroll();
 }
 
-function ngTam(id){return (id==='07'||id==='09')&&unlocked(id)&&ngDraft(id)&&ngDraft(id).n<ngDraft(id).total;}
+function ngTam(id){return ['07','09','14','15','17','18','22'].indexOf(id)>=0&&unlocked(id)&&ngDraft(id)&&ngDraft(id).n<ngDraft(id).total;}
 function ngDraftBox(m){
   var x=ngDraft(m.id);if(!x)return '';
   return '<div class="ctx" id="ngDraft"><div><div class="eyebrow" style="margin-bottom:6px">Đang làm dở</div><h3>Bạn đã trả lời '+x.n+'/'+x.total+' '+(QZ[m.id].format==='likert'?'câu':'tình huống')+'</h3></div><p class="cause">Quiz chưa được tính là hoàn thành'+(m.gia_k&&!unlocked(m.id)?' và chưa trừ credit':'')+'. Câu trả lời đang được giữ trên trình duyệt này.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-dark" id="ngResume" type="button">Tiếp tục làm Quiz <span class="arrow"></span></button>'+(ngTam(m.id)?'<button class="btn btn-ghost btn-sm" id="ngTam" type="button">Xem nhận định tạm thời</button>':'')+'</div></div>';
@@ -2393,8 +2477,8 @@ function quizResultRefined(m,q){
   
   var hasChoicePart=q.format==='scenario'||q.format==='accuracy';
   var resultSections=hasChoicePart?summary+reads+writtenBlock:((m.id==='14'||noeV6Supports(m.id))?writtenBlock+summary+reads:summary+reads+writtenBlock);
-  if(m.id==='11'&&rec.writtenV6&&rec.writtenV6.text){resultSections=writtenBlock;ctx='';action='';details='';}
-  if(m.id==='07'||m.id==='09'){resultSections=(m.id==='07'?v35body(rec):v42body(m.id,rec))+writtenBlock;ctx='';if(!fixedAct)action='';}
+  if((m.id==='11'||m.id==='12')&&rec.writtenV6&&rec.writtenV6.text){resultSections=writtenBlock;ctx='';action='';details='';}
+  if(m.id==='07'||v42cfg(m.id)){resultSections=(m.id==='07'?v35body(rec):v42body(m.id,rec))+writtenBlock;ctx='';if(!fixedAct)action='';}
   if(m.id==='01'||m.id==='03'){resultSections=v43body(m.id,rec);ctx='';action='';}
   if(V46[m.id]){resultSections=v46body(m.id,rec);ctx='';action='';}
   app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+nxt+keep+writeLater+scope+'</div></div></div></section>';
