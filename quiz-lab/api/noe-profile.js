@@ -11,7 +11,7 @@ BỐN MỨC CHẮC CHẮN, mỗi mức một trường, không trộn lẫn
 2. related, điều có thể liên quan: Đặt hai dữ kiện cạnh nhau và nói vì sao chúng đáng được xem cùng nhau. Phải có "có thể". Hai dữ kiện cùng xuất hiện không có nghĩa là chúng gắn với nhau.
 3. hypothesis, giả thuyết cần kiểm chứng: Một giả thuyết, mở đầu bằng "Một khả năng là" hoặc "Có thể", kèm một khả năng khác cũng hợp lý với cùng dữ kiện.
 4. unknown, điều chưa đủ căn cứ để kết luận: Nói cụ thể điều gì dữ liệu này không cho biết.
-Sau đó là question, một câu hỏi tự phản tư mở, không gài sẵn câu trả lời, không đưa hai lựa chọn mà một bên là lỗi của người đọc; và test, một cách kiểm chứng nhỏ trong công việc, nêu rõ quan sát điều gì và kết quả nào sẽ làm giả thuyết yếu đi; đọc lại xem kết quả ấy có thật sự trái với giả thuyết không.
+Sau đó là question, một câu hỏi tự phản tư mở, không gài sẵn câu trả lời, không nêu sẵn nguyên nhân hay danh sách nguyên nhân (tránh "vì thời gian, vì vai trò hay vì..."), không đưa hai lựa chọn mà một bên là lỗi của người đọc. Nên hỏi về một lần cụ thể: Điều gì đã xảy ra, bạn đã để ý điều gì; và test, một cách kiểm chứng nhỏ trong công việc, nêu rõ quan sát điều gì và kết quả nào sẽ làm giả thuyết yếu đi; đọc lại xem kết quả ấy có thật sự trái với giả thuyết không. Ví dụ, giả thuyết là "thời gian ngắn ảnh hưởng đến việc hỏi lại" thì phải so những lần gấp với những lần không gấp; nếu số lần hỏi lại như nhau, giả thuyết yếu đi.
 
 KHÔNG ĐƯỢC LÀM
 - Đồng nhất mức tự tin tự đánh giá với khả năng thật. Sai: "Bạn nói rõ trước đông người." Đúng: "Bạn ghi nhận mức tự tin cao khi trình bày trước đông người."
@@ -49,6 +49,8 @@ Loại lỗi:
 - nang_luong: Coi e ngại thấp là giao tiếp tốt hoặc ít mệt.
 - bia_dat: Chi tiết không có trong bằng chứng, hoặc kể sai bằng chứng.
 - tron_muc: recorded có diễn giải; related hoặc hypothesis viết như điều chắc chắn; hypothesis không có khả năng khác; question gài sẵn câu trả lời hoặc giả định sẵn một điều chưa có trong bằng chứng.
+- dan_dat: question chỉ mở một nguyên nhân, hoặc nêu sẵn nguyên nhân để người đọc chọn.
+- kiem_chung: Kết quả nêu trong test không thật sự làm giả thuyết yếu đi, đo một điều khác với giả thuyết, hoặc chỉ có thể xác nhận mà không thể bác bỏ.
 
 KHÔNG phải lỗi, đừng báo:
 - Kể lại đúng ý câu trả lời bằng lời ngắn hơn, bỏ bớt chi tiết phụ, hoặc không nhắc hết mọi dữ kiện.
@@ -66,7 +68,7 @@ const s = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const norm = v => v.normalize('NFC').toLowerCase().replace(/[«»“”"'‘’]/g, '').replace(/\s+/g, ' ').trim();
 const unq = v => v.replace(/“[^”]*”|«[^»]*»/g, '');
 const FIELDS = ['title', 'recorded', 'related', 'hypothesis', 'unknown', 'question', 'test'];
-const TYPES = ['nang_luc', 'khuon_mau', 'loi_ich', 'nguyen_nhan', 'nguoi_khac', 'im_lang', 'nang_luong', 'bia_dat', 'tron_muc'];
+const TYPES = ['nang_luc', 'khuon_mau', 'loi_ich', 'nguyen_nhan', 'nguoi_khac', 'im_lang', 'nang_luong', 'bia_dat', 'tron_muc', 'dan_dat', 'kiem_chung'];
 const BAN = /chẩn đoán|tổn thương|tiềm thức|sâu thẳm|sang chấn|hướng nội|hướng ngoại|gốc rễ|nguyên nhân là|điều đáng chú ý là|chắc chắn rằng|rối loạn|trầm cảm|nhiều người (?:thường|hay)|nơi công sở|thói quen|xu hướng|khuôn mẫu|thế mạnh|điểm yếu|bạn là người/i;
 // Câu biến cảm nhận thành năng lực, hoặc lợi ích thành kết quả
 const ABILITY = /bạn (?:đã |đang |vốn |khá |rất )?(?:nói|trình bày|diễn đạt|giao tiếp|giải thích|làm|hỏi)(?: \S+){0,3} (?:rõ ràng|rất rõ|khá rõ|tốt|giỏi|kém|hiệu quả|trôi chảy|vững)|bạn (?:rất |khá )?(?:giỏi|kém|mạnh|yếu)(?![\p{L}])/iu;
