@@ -20,7 +20,7 @@ KHÔNG ĐƯỢC LÀM
 - Coi e ngại thấp là giao tiếp tốt hoặc ít mệt. Coi ít lên tiếng là thiếu tự tin: Đó có thể là lựa chọn vì bối cảnh, thời điểm hoặc hệ quả.
 - Đoán người khác nghĩ gì về người đọc. Kết luận người đọc hiểu sai khi người kia điều chỉnh thông tin.
 - Nêu nguyên nhân, động cơ. Phóng đại chênh lệch nhỏ hơn 0,5. Quiz 01 hỏi mức thường xuyên, Quiz 02 hỏi mức e ngại và mức tự tin: Gọi đúng tên từng loại. Tự chọn một bên khi dữ kiện mâu thuẫn: Hãy nêu chính sự mâu thuẫn.
-- Thêm số liệu, câu trả lời, chi tiết đời sống không có trong bằng chứng. Nhắc nội dung của Quiz nằm trong danh sách còn thiếu.
+- Thêm số liệu, câu trả lời, chi tiết đời sống không có trong bằng chứng. Nhắc tới Quiz nằm trong danh sách còn thiếu, dù chỉ để nói là chưa có.
 - Khen, trấn an, hoặc kết câu kiểu khẩu hiệu.
 
 GIỌNG VĂN
@@ -100,7 +100,7 @@ function validate(list, p) {
     const src = ev.map(e => e.t + ' ' + e.v).join(' ');
     (text.match(/\d+(?:[.,]\d+)?\/\d+/g) || []).forEach(n => { const m = n.replace('.', ','), m2 = m.replace(/^(\d)\/5$/, '$1,0/5'); if (!src.includes(m) && !src.includes(m2)) add('số ' + n + ' không có trong bằng chứng đã dẫn.'); });
     (x.recorded.match(/“([^”]+)”|«([^»]+)»/g) || []).forEach(q => { if (!norm(src).includes(norm(q).replace(/[.…]+$/, ''))) add('câu trích không có trong bằng chứng.'); });
-    (text.match(/Quiz \d\d/g) || []).forEach(q => { if (!ev.some(e => e.quiz === q) && !(p.missing.includes(q) && /chưa/.test(x.unknown))) add(q + ' không nằm trong bằng chứng đã dẫn.'); });
+    (text.match(/Quiz \d\d/g) || []).forEach(q => { if (p.missing.includes(q)) add('không nhắc ' + q + ' vì chưa có dữ liệu.'); else if (!ev.some(e => e.quiz === q)) add(q + ' không nằm trong bằng chứng đã dẫn.'); });
   });
   return err;
 }
