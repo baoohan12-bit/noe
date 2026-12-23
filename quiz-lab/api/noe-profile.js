@@ -11,7 +11,7 @@ BỐN MỨC CHẮC CHẮN, mỗi mức một trường, không trộn lẫn
 2. related, điều có thể liên quan: Đặt hai dữ kiện cạnh nhau và nói vì sao chúng đáng được xem cùng nhau. Phải có "có thể". Hai dữ kiện cùng xuất hiện không có nghĩa là chúng gắn với nhau.
 3. hypothesis, giả thuyết cần kiểm chứng: Một giả thuyết, mở đầu bằng "Một khả năng là" hoặc "Có thể", kèm một khả năng khác cũng hợp lý với cùng dữ kiện.
 4. unknown, điều chưa đủ căn cứ để kết luận: Nói cụ thể điều gì dữ liệu này không cho biết.
-Sau đó là question, một câu hỏi tự phản tư mở, không gài sẵn câu trả lời; và test, một cách kiểm chứng nhỏ trong công việc, nêu rõ quan sát điều gì và kết quả nào sẽ làm giả thuyết yếu đi.
+Sau đó là question, một câu hỏi tự phản tư mở, không gài sẵn câu trả lời, không đưa hai lựa chọn mà một bên là lỗi của người đọc; và test, một cách kiểm chứng nhỏ trong công việc, nêu rõ quan sát điều gì và kết quả nào sẽ làm giả thuyết yếu đi; đọc lại xem kết quả ấy có thật sự trái với giả thuyết không.
 
 KHÔNG ĐƯỢC LÀM
 - Đồng nhất mức tự tin tự đánh giá với khả năng thật. Sai: "Bạn nói rõ trước đông người." Đúng: "Bạn ghi nhận mức tự tin cao khi trình bày trước đông người."
@@ -48,7 +48,7 @@ Loại lỗi:
 - im_lang: Mặc định ít lên tiếng là thiếu tự tin.
 - nang_luong: Coi e ngại thấp là giao tiếp tốt hoặc ít mệt.
 - bia_dat: Chi tiết không có trong bằng chứng, hoặc kể sai bằng chứng.
-- tron_muc: recorded có diễn giải; related hoặc hypothesis viết như điều chắc chắn; hypothesis không có khả năng khác; question gài sẵn câu trả lời.
+- tron_muc: recorded có diễn giải; related hoặc hypothesis viết như điều chắc chắn; hypothesis không có khả năng khác; question gài sẵn câu trả lời hoặc giả định sẵn một điều chưa có trong bằng chứng.
 
 KHÔNG phải lỗi, đừng báo:
 - Kể lại đúng ý câu trả lời bằng lời ngắn hơn, bỏ bớt chi tiết phụ, hoặc không nhắc hết mọi dữ kiện.
@@ -70,7 +70,7 @@ const TYPES = ['nang_luc', 'khuon_mau', 'loi_ich', 'nguyen_nhan', 'nguoi_khac', 
 const BAN = /chẩn đoán|tổn thương|tiềm thức|sâu thẳm|sang chấn|hướng nội|hướng ngoại|gốc rễ|nguyên nhân là|điều đáng chú ý là|chắc chắn rằng|rối loạn|trầm cảm|nhiều người (?:thường|hay)|nơi công sở|thói quen|xu hướng|khuôn mẫu|thế mạnh|điểm yếu|bạn là người/i;
 // Câu biến cảm nhận thành năng lực, hoặc lợi ích thành kết quả
 const ABILITY = /bạn (?:đã |đang |vốn |khá |rất )?(?:nói|trình bày|diễn đạt|giao tiếp|giải thích|làm|hỏi)(?: \S+){0,3} (?:rõ ràng|rất rõ|khá rõ|tốt|giỏi|kém|hiệu quả|trôi chảy|vững)|bạn (?:rất |khá )?(?:giỏi|kém|mạnh|yếu)(?![\p{L}])/iu;
-const PROMISE = /(?:sẽ|đã|đang) giúp|giúp bạn (?:tự tin|nói|giao tiếp)|nhờ (?:đó|vậy) (?:mà )?bạn/i;
+const PROMISE = /(?:sẽ|đã|đang) giúp|(?:điều|việc|cách) (?:này|đó|ấy) (?:cũng )?giúp|và giúp |giúp bạn (?:tự tin|nói|giao tiếp)|nhờ (?:đó|vậy) (?:mà )?bạn/i;
 const HEDGE = /có thể|có lẽ|một khả năng|nếu |liệu |chưa (?:rõ|biết)/i;
 
 function clean(b) {
@@ -128,7 +128,7 @@ async function call(system, content) {
 }
 async function write(p, list, errs) {
   const r = await call(SYSTEM, prompt(p, list, errs));
-  return (Array.isArray(r.angles) ? r.angles : []).map(x => Object.assign({ evidence_ids: (Array.isArray(x.evidence_ids) ? x.evidence_ids : []).map(String).slice(0, 10) }, Object.fromEntries(FIELDS.map(f => [f, s(x[f], 900)]))));
+  return (Array.isArray(r.angles) ? r.angles : []).map(x => Object.assign({ evidence_ids: (Array.isArray(x.evidence_ids) ? x.evidence_ids : []).map(String).slice(0, 10) }, Object.fromEntries(FIELDS.map(f => [f, s(x[f], 900).replace(/"([^"]*)"/g, '“$1”')]))));
 }
 /** Lớp 2: đọc ngữ nghĩa. Không trả được danh sách lỗi hợp lệ thì coi như chưa kiểm tra, không cho qua. */
 async function review(p, list) {
