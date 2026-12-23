@@ -68,6 +68,9 @@ const QUIZ_CREDITS = {
   '00':0,'01':1,'02':0,'03':1,'04':1,'05':1,'06':2,'07':3,'08':1,'09':2,'10':1,'11':4,'12':5,
   '13':4,'14':2,'15':2,'16':1,'17':2,'18':3,'19':2,'20':1,'21':1,'22':3,'23':2,'24':1
 };
+// Bảo lưu credit cũ: còn ít nhất 1 credit mua trước khi bật bảng giá mới thì Quiz tiếp theo tính theo giá cũ.
+// Chỉ ghi những Quiz có giá thay đổi. Credit cũ luôn trừ trước, phần thiếu lấy từ credit mới.
+const OLD_QUIZ_CREDITS = { '07': 2, '12': 4, '18': 2, '22': 2 };
 const QUIZ_PATH = {
   '01':1,'02':1,'03':1,'04':1,'05':1,'06':2,'07':2,'08':2,'09':2,'10':3,'11':3,'12':3,'13':3,'14':3,'15':3,
   '16':4,'17':4,'18':4,'19':4,'20':4,'21':5,'22':5,'23':5,'24':5
@@ -78,7 +81,7 @@ const QUIZ_PATH = {
 // ============================================================
 const TABS = {
   Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail'],
-  Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile'],
+  Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile','creditsOld'],
   Codes: ['email','code','expiresAt','used'],
   Ledger: ['time','email','type','detail','creditsDelta','creditsAfter'],
   // Đăng ký 1-1. NOE đổi cột status bằng tay: MỚI → ĐÃ HẸN → HOÀN THÀNH, hoặc HỦY (khách được đăng ký lại)
@@ -134,8 +137,10 @@ function findAccount(by, value) {
   return null;
 }
 function accountView(a) {
-  const d = a.data, A = TABS.Accounts;
+  const d = a.data, A = TABS.Accounts, credits = Number(d[A.indexOf('credits')]) || 0, old = d[A.indexOf('creditsOld')];
   return {
+    // Ô trống: tài khoản có từ trước khi thêm cột, toàn bộ số dư là credit cũ
+    creditsOld: old === '' || old === undefined || old === null ? credits : Math.max(0, Math.min(credits, Number(old) || 0)),
     email: d[A.indexOf('email')], phone: String(d[A.indexOf('phone')] || ''), name: d[A.indexOf('name')],
     token: d[A.indexOf('token')], credits: Number(d[A.indexOf('credits')]) || 0,
     owned: JSON.parse(d[A.indexOf('owned')] || '{}'), combos: JSON.parse(d[A.indexOf('combos')] || '{}'),
@@ -146,6 +151,7 @@ function accountView(a) {
 function saveAccount(row, v) {
   const sh = tab('Accounts');
   sh.getRange(row, col('Accounts', 'credits')).setValue(v.credits);
+  sh.getRange(row, col('Accounts', 'creditsOld')).setValue(v.creditsOld || 0);
   sh.getRange(row, col('Accounts', 'owned')).setValue(JSON.stringify(v.owned || {}));
   sh.getRange(row, col('Accounts', 'combos')).setValue(JSON.stringify(v.combos || {}));
   sh.getRange(row, col('Accounts', 'full')).setValue(!!v.full);
@@ -155,7 +161,7 @@ function saveAccount(row, v) {
 function getOrCreateAccount(email, phone, name) {
   let a = findAccount('email', email);
   if (a) return a;
-  tab('Accounts').appendRow([email, phone ? "'" + phone : '', name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0, false]);
+  tab('Accounts').appendRow([email, phone ? "'" + phone : '', name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0, false, 0]);
   return findAccount('email', email);
 }
 function ledger(email, type, detail, delta, after) { tab('Ledger').appendRow([new Date(), email, type, detail, delta, after]); }
@@ -166,6 +172,18 @@ function unlockedFor(v, quizId) {
   if (v.profile && PROFILE_IDS.indexOf(quizId) >= 0) return true;
   return !!(v.full || v.owned[quizId] || v.combos[QUIZ_PATH[quizId]] || (MERGED_FROM[quizId] || []).some(function (o) { return v.owned[o]; }));
 }
+
+/** Thời điểm bật bảng giá mới: ghi một lần duy nhất ở yêu cầu đầu tiên mà bản mới nhận từ website. */
+function startNewRate() {
+  const P = PropertiesService.getScriptProperties();
+  if (!P.getProperty('RATE_FROM')) P.setProperty('RATE_FROM', new Date().toISOString());
+}
+/** Đơn tạo trước thời điểm đó (kể cả thanh toán sau) được cộng credit cũ. */
+function isOldOrder(createdAt) {
+  const t = PropertiesService.getScriptProperties().getProperty('RATE_FROM');
+  return !t || new Date(createdAt) < new Date(t);
+}
+function costFor(v, id) { return v.creditsOld > 0 && id in OLD_QUIZ_CREDITS ? OLD_QUIZ_CREDITS[id] : QUIZ_CREDITS[id]; }
 
 // ============================================================
 // WEBINAR VOUCHER
@@ -266,7 +284,7 @@ function shareOut(ids, amount) {
 function paidValue(email) {
   const O = TABS.Orders, orders = {};
   rows('Orders').forEach(function (r) { orders[String(r[O.indexOf('ckContent')])] = r; });
-  const val = {}, lots = [];
+  const val = {}, lots = [], oldLots = [];
   rows('Ledger').forEach(function (r) {
     if (normEmail(r[1]) !== email) return;
     const type = String(r[2]), detail = String(r[3]);
@@ -274,7 +292,7 @@ function paidValue(email) {
       const p = detail.split(' · '), item = CATALOG[p[0]], o = orders[p[1]];
       if (!item) return;
       const paid = o && String(o[O.indexOf('status')]).toUpperCase() === 'PAID' ? Number(o[O.indexOf('amount')]) || 0 : 0;
-      if (item.credits) lots.push({ n: item.credits, unit: paid / item.credits });
+      if (item.credits) (o && !isOldOrder(o[O.indexOf('createdAt')]) ? lots : oldLots).push({ n: item.credits, unit: paid / item.credits });
       else if (item.combo) {
         const sh = shareOut(LIVE_IDS.filter(function (i) { return QUIZ_PATH[i] === item.combo; }), paid);
         Object.keys(sh).forEach(function (i) { val[i] = Math.max(val[i] || 0, sh[i]); });
@@ -285,9 +303,10 @@ function paidValue(email) {
     } else if (type === 'spend') {
       const m = detail.match(/(\d\d)/); if (!m) return;
       let need = -Number(r[4]) || 0, x = 0;
-      while (need > 0 && lots.length) {
-        const k = Math.min(need, lots[0].n); x += k * lots[0].unit; lots[0].n -= k; need -= k;
-        if (!lots[0].n) lots.shift();
+      // Credit cũ được trừ trước nên giá trị cũng lấy từ các gói cũ trước
+      while (need > 0 && (oldLots.length || lots.length)) {
+        const L = oldLots.length ? oldLots : lots, k = Math.min(need, L[0].n); x += k * L[0].unit; L[0].n -= k; need -= k;
+        if (!L[0].n) L.shift();
       }
       const id = MERGED_INTO[m[1]] || m[1];
       val[id] = Math.max(val[id] || 0, Math.round(x));
@@ -356,7 +375,7 @@ function grantRow(row) {
     const a = getOrCreateAccount(email, d[O.indexOf('phone')], d[O.indexOf('name')]);
     const v = accountView(a);
     let delta = 0;
-    if (item.credits) { v.credits += item.credits; delta = item.credits; }
+    if (item.credits) { v.credits += item.credits; delta = item.credits; if (isOldOrder(d[O.indexOf('createdAt')])) v.creditsOld += item.credits; }
     if (item.combo) v.combos[item.combo] = true;
     if (item.profile) v.profile = true;
     if (item.full) v.full = true;
@@ -456,11 +475,11 @@ function spend(d) {
     const v = accountView(a), id = String(d.quizId || '');
     if (!(id in QUIZ_CREDITS)) return { success: false, error: 'Quiz không hợp lệ.' };
     if (unlockedFor(v, id)) return { success: true, account: v };
-    const cost = QUIZ_CREDITS[id];
+    const cost = costFor(v, id), fromOld = Math.min(cost, v.creditsOld);
     if (v.credits < cost) return { success: false, error: 'not_enough_credits', account: v };
-    v.credits -= cost; v.owned[id] = true;
+    v.credits -= cost; v.creditsOld -= fromOld; v.owned[id] = true;
     saveAccount(a.row, v);
-    ledger(v.email, 'spend', 'Quiz ' + id, -cost, v.credits);
+    ledger(v.email, 'spend', 'Quiz ' + id + ' · credit cũ ' + fromOld + ', credit mới ' + (cost - fromOld), -cost, v.credits);
     return { success: true, account: v };
   });
 }
@@ -493,7 +512,7 @@ function sendPaidEmail(email, name, label, amount, v) {
   if (v.full) rights.push('Communication Deep Dive: Toàn bộ 19 Quiz', 'Một buổi trao đổi định hướng cá nhân cùng NOE, 30 phút. Bạn đăng ký ở trang Hồ sơ khi muốn sử dụng');
   else if (v.profile) rights.push('Communication Profile: Quiz 01, 02, 03, 07 và 09');
   Object.keys(v.combos).forEach(function (n) { if (v.combos[n]) rights.push('Combo lộ trình ' + n); });
-  rights.push('Số credit hiện có: ' + v.credits);
+  rights.push('Số credit hiện có: ' + v.credits + (v.creditsOld && v.creditsOld < v.credits ? ' (' + v.creditsOld + ' credit cũ, ' + (v.credits - v.creditsOld) + ' credit mới)' : ''));
   MailApp.sendEmail({
     to: email, name: CONFIG.EMAIL_SENDER_NAME, replyTo: CONFIG.EMAIL_REPLY_TO,
     subject: 'NOE Quiz Lab · Đã nhận thanh toán ' + label,
@@ -591,6 +610,7 @@ function prepSession(d) {
 // ============================================================
 function doPost(e) {
   try {
+    startNewRate();
     const b = JSON.parse((e.postData && e.postData.contents) || '{}');
     if (b.transferAmount !== undefined && b.content !== undefined) {
       if (((e.parameter && e.parameter.key) || '') !== CONFIG.SEPAY_API_KEY) return json({ success: false, error: 'Unauthorized' });

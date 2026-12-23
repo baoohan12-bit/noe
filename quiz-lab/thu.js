@@ -8,12 +8,12 @@
   try{if(q==='0')localStorage.removeItem(K);T=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
   if(!T&&q!=='1')return;
   var PROFILE=['01','02','03','09','11'],CR={0:0,1:49000,2:99000,3:149000,4:199000,5:249000},H=null;
-  function vai(k){return {vai:k,email:'thu@noe.test',name:'Khách thử',phone:'0900000000',token:'thu',credits:0,owned:{},combos:{},full:k==='full',profile:k==='profile',val:k==='profile'?share(PROFILE,299000):{},lots:[],orders:{},direction:''};}
+  function vai(k){return {vai:k,email:'thu@noe.test',name:'Khách thử',phone:'0900000000',token:'thu',credits:k==='cu'?6:0,creditsOld:k==='cu'?3:0,owned:{},combos:{},full:k==='full',profile:k==='profile',val:k==='profile'?share(PROFILE,299000):{},lots:k==='cu'?[{n:3,unit:39800},{n:3,unit:39800}]:[],orders:{},direction:''};}
   function keep(){try{localStorage.setItem(K,JSON.stringify(T));}catch(e){}}
   var COST={'01':1,'02':0,'03':1,'05':1,'07':3,'08':1,'09':2,'10':1,'11':4,'12':5,'14':2,'15':2,'16':1,'17':2,'18':3,'20':1,'21':1,'22':3,'24':1};
   function share(ids,sum){var w=ids.map(function(i){return CR[COST[i]];}),t=w.reduce(function(a,b){return a+b;},0),o={},left=sum,last=-1;w.forEach(function(x,n){if(x)last=n;});ids.forEach(function(i,n){if(!w[n])return;var x=n===last?left:Math.round(sum*w[n]/t);o[i]=x;left-=x;});return o;}
   if(!T){T=vai('full');keep();}
-  function acc(){return {email:T.email,name:T.name,phone:T.phone,token:T.token,credits:T.credits,owned:T.owned,combos:T.combos,full:T.full,profile:T.profile,direction:T.direction};}
+  function acc(){return {email:T.email,name:T.name,phone:T.phone,token:T.token,credits:T.credits,creditsOld:T.creditsOld||0,owned:T.owned,combos:T.combos,full:T.full,profile:T.profile,direction:T.direction};}
   function owns(it){return it==='full'?T.full:it==='profile'?T.full||T.profile:/^combo/.test(it)?T.full||!!T.combos[it.slice(6)]:false;}
   function quote(it){
     var ids=it==='profile'?PROFILE:it==='full'?Object.keys(COST):[],base=H.price(it),sum=0,inP=0,l=[];
@@ -41,9 +41,9 @@
       return {success:true,orderId:id,amount:Q.amount,basePrice:Q.basePrice,deduct:Q.deduct,discount:0,lines:Q.lines,ckContent:'THU NGHIEM',itemLabel:H.label(d.item)};
     }
     if(a==='spend'){
-      var c=COST[d.quizId];if(T.credits<c)return {success:false,error:'not_enough_credits',account:acc()};
+      var c=T.creditsOld>0&&{'07':2,'12':4,'18':2,'22':2}[d.quizId]||COST[d.quizId];if(T.credits<c)return {success:false,error:'not_enough_credits',account:acc()};
       var need=c,x=0;while(need>0&&T.lots.length){var k=Math.min(need,T.lots[0].n);x+=k*T.lots[0].unit;T.lots[0].n-=k;need-=k;if(!T.lots[0].n)T.lots.shift();}
-      T.credits-=c;T.owned[d.quizId]=true;T.val[d.quizId]=Math.max(T.val[d.quizId]||0,Math.round(x));keep();return {success:true,account:acc()};
+      T.creditsOld=Math.max(0,(T.creditsOld||0)-c);T.credits-=c;T.owned[d.quizId]=true;T.val[d.quizId]=Math.max(T.val[d.quizId]||0,Math.round(x));keep();return {success:true,account:acc()};
     }
     if(a==='bookSession'){
       if(d.type==='dinh-huong'){if(!T.full)return {success:false,error:'not_eligible'};if(T.direction)return {success:false,error:'already'};T.direction='MỚI';keep();return {success:true,sessionId:'DHTHU',key:''};}
@@ -81,7 +81,7 @@
       var add=function(t,on,f){var b=css(document.createElement('button'),'font:inherit;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #c9a98f;cursor:pointer;'+(on?'background:#fff7ee;color:#2b1c14;font-weight:700':'background:transparent;color:#fff7ee'));b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(!!on));b.addEventListener('click',f);bar.appendChild(b);};
       var draw=function(){
         bar.innerHTML='<b style="margin-right:4px">Chế độ thử</b>';
-        [['moi','Khách mới'],['profile','Có Profile'],['full','Có Deep Dive']].forEach(function(x){add(x[1],T.vai===x[0],function(){T=vai(x[0]);keep();H.apply(x[0]==='moi'?null:acc());draw();});});
+        [['moi','Khách mới'],['cu','Có 3 credit cũ, 3 mới'],['profile','Có Profile'],['full','Có Deep Dive']].forEach(function(x){add(x[1],T.vai===x[0],function(){T=vai(x[0]);keep();H.apply(x[0]==='moi'?null:acc());draw();});});
         add('Điền kết quả mẫu',false,function(){H.fill();});add('Xóa kết quả',false,function(){H.wipe();});
         add('Thoát',false,function(){try{localStorage.removeItem(K);}catch(e){}H.apply(null);location.href=location.pathname;});
       };
