@@ -6,7 +6,8 @@
  *  - Tạo đơn (gói credit, combo, Communication Profile, Deep Dive), tính giá ở phía máy chủ
  *  - Đối trừ khoản khách đã thực trả khi mua Profile hoặc Deep Dive (chỉ khi đã đăng nhập)
  *  - Tự áp ưu đãi cho người đã mua vé webinar (đối chiếu Sheet webinar)
- *  - Nhận webhook Sepay → đánh dấu PAID → mở quyền cho tài khoản (theo email)
+ *  - Nhận webhook Sepay → ghi tab Payments → cộng dồn theo mã đơn → đủ tiền thì PAID và mở quyền một lần
+ *  - Chuyển thừa, đơn đã trả, không rõ đơn: ghi CẦN XEM trong tab Payments và báo email cho NOE
  *  - Tài khoản theo email: khôi phục bằng mã 6 số gửi qua email
  *  - Trừ credit khi người dùng mở kết quả một Quiz
  *  - Kiểm tra quyền dùng phản hồi AI (máy chủ Vercel gọi vào, có khóa bí mật)
@@ -80,7 +81,9 @@ const QUIZ_PATH = {
 // SHEETS
 // ============================================================
 const TABS = {
-  Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail'],
+  Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail','received'],
+  // Mỗi giao dịch SePay một dòng. NOE xử lý tay những dòng có cột canXuLy = CẦN XEM, xong thì đổi thành ĐÃ XỬ LÝ
+  Payments: ['time','txId','amount','content','orderId','ckContent','result','excess','canXuLy','note','raw'],
   Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile','creditsOld'],
   Codes: ['email','code','expiresAt','used'],
   Ledger: ['time','email','type','detail','creditsDelta','creditsAfter'],
@@ -125,7 +128,8 @@ function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt
 function withLock(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { return fn(); } finally { lock.releaseLock(); }
+  // Ghi hẳn xuống Sheet trước khi nhả khóa, để lượt kế tiếp đọc được số mới
+  try { return fn(); } finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
 }
 
 // ============================================================
@@ -357,6 +361,11 @@ function getStatus(orderId) {
   if (!o) return { success: false, error: 'not_found' };
   const status = o.data[col('Orders', 'status') - 1];
   const out = { success: true, status: status };
+  if (status === 'UNDERPAID') {
+    const need = Number(o.data[col('Orders', 'amount') - 1]) || 0;
+    out.received = Number(o.data[col('Orders', 'received') - 1]) || receivedOf(o.data, rows('Payments'));
+    out.remaining = Math.max(0, need - out.received);
+  }
   if (status === 'PAID') {
     const a = findAccount('email', o.data[col('Orders', 'email') - 1]);
     if (a) out.account = accountOut(a);
@@ -373,6 +382,9 @@ function grantRow(row) {
     const item = CATALOG[d[O.indexOf('item')]];
     const email = d[O.indexOf('email')];
     const a = getOrCreateAccount(email, d[O.indexOf('phone')], d[O.indexOf('name')]);
+    // Lần trước đã cộng quyền và ghi sổ nhưng bị ngắt trước khi đánh dấu: chỉ đánh dấu, không cộng lần nữa
+    const mark = d[O.indexOf('item')] + ' · ' + d[O.indexOf('ckContent')];
+    if (rows('Ledger').some(function (r) { return String(r[2]) === 'purchase' && String(r[3]) === mark; })) { sh.getRange(row, col('Orders', 'granted')).setValue(new Date()); return; }
     const v = accountView(a);
     let delta = 0;
     if (item.credits) { v.credits += item.credits; delta = item.credits; if (isOldOrder(d[O.indexOf('createdAt')])) v.creditsOld += item.credits; }
@@ -387,27 +399,125 @@ function grantRow(row) {
       sh.getRange(row, col('Orders', 'emailSent')).setValue(new Date());
     } catch (err) { sh.getRange(row, col('Orders', 'emailSent')).setValue('ERROR: ' + err); }
 }
+// ------------------------------------------------------------
+// ĐỐI SOÁT GIAO DỊCH
+//  - Khóa toàn bộ bước ghi nhận, nên hai webhook tới cùng lúc vẫn chạy lần lượt.
+//  - Số đã nhận của một đơn luôn được tính lại từ tab Payments, không cộng tay, nên chạy lại bao nhiêu lần cũng ra một kết quả.
+//  - Đơn chưa đủ tiền giữ trạng thái UNDERPAID và nhận tiếp giao dịch cùng mã.
+// ------------------------------------------------------------
+const PAY = { ENOUGH: 'ĐỦ TIỀN', PART: 'CHƯA ĐỦ', OVER: 'CHUYỂN THỪA', AGAIN: 'ĐƠN ĐÃ TRẢ', CLOSED: 'ĐƠN ĐÃ ĐÓNG', MANY: 'NHIỀU MÃ ĐƠN', NONE: 'KHÔNG CÓ ĐƠN', GUESS: 'THIẾU MÃ ĐƠN' };
+const NEED = 'CẦN XEM';
+function txKey(p) {
+  const id = String(p.id == null ? '' : p.id).trim();
+  return id || ['x', p.referenceCode || '', p.transactionDate || '', p.transferAmount, String(p.content || '')].join('|').slice(0, 200);
+}
+/** Số tiền đã nhận của một đơn: các dòng Payments, cộng giao dịch ghi theo cách cũ (chỉ có trong tab Orders) */
+function receivedOf(order, pays) {
+  const O = TABS.Orders, P = TABS.Payments, id = String(order[O.indexOf('orderId')]), seen = {};
+  let sum = 0;
+  pays.forEach(function (r, i) { if (i && String(r[P.indexOf('orderId')]) === id) { sum += Number(r[P.indexOf('amount')]) || 0; seen[String(r[P.indexOf('txId')])] = true; } });
+  const old = oldPay(order);
+  return old && !seen[txKey(old)] ? sum + (Number(old.transferAmount) || 0) : sum;
+}
+/** Giao dịch ghi theo cách cũ nằm trong cột raw của đơn */
+function oldPay(order) { try { const r = JSON.parse(order[TABS.Orders.indexOf('raw')] || 'null'); return r && r.transferAmount ? r : null; } catch (err) { return null; } }
+/** Tính lại một đơn từ các giao dịch đã ghi. Đủ tiền thì chuyển PAID và mở quyền; cột granted bảo đảm chỉ mở một lần. */
+function settleOrder(row) {
+  const sh = tab('Orders'), O = TABS.Orders, d = sh.getRange(row, 1, 1, O.length).getValues()[0];
+  const need = Number(d[O.indexOf('amount')]) || 0, got = receivedOf(d, rows('Payments')), st = String(d[O.indexOf('status')]).toUpperCase().trim();
+  sh.getRange(row, col('Orders', 'received')).setValue(got);
+  if (st === 'PENDING' || st === 'UNDERPAID') {
+    const ok = got >= need;
+    if (!d[O.indexOf('paidAt')] || ok) sh.getRange(row, col('Orders', 'paidAt')).setValue(new Date());
+    sh.getRange(row, col('Orders', 'status')).setValue(ok ? 'PAID' : 'UNDERPAID');
+    if (ok) grantRow(row);
+  } else if (st === 'PAID' && !d[O.indexOf('granted')]) grantRow(row);
+  return { need: need, got: got };
+}
 function handleSepay(p) {
   if (p.transferType !== 'in') return { success: true, message: 'skip outgoing' };
-  const content = String(p.content || '').toUpperCase();
-  const amount = Number(p.transferAmount || 0);
-  const data = rows('Orders'), O = TABS.Orders, tx = String(p.id || '');
-  // Sepay gọi lại cùng một giao dịch: bỏ qua, không ghi nhận hai lần
-  if (tx && data.some(function (r, i) { return i > 0 && String(r[O.indexOf('sepayTxId')]) === tx; })) return { success: true, message: 'duplicate' };
-  for (let i = 1; i < data.length; i++) {
-    const ck = String(data[i][O.indexOf('ckContent')]).toUpperCase();
-    if (data[i][O.indexOf('status')] !== 'PENDING' || !ck || content.indexOf(ck) === -1) continue;
-    const sh = tab('Orders'), row = i + 1;
-    const ok = amount >= Number(data[i][O.indexOf('amount')]);
-    sh.getRange(row, col('Orders', 'status')).setValue(ok ? 'PAID' : 'UNDERPAID');
-    sh.getRange(row, col('Orders', 'paidAt')).setValue(new Date());
-    sh.getRange(row, col('Orders', 'sepayTxId')).setValue(String(p.id || ''));
+  const amount = Number(p.transferAmount || 0), content = String(p.content || '').toUpperCase(), tx = txKey(p);
+  if (!(amount > 0)) return { success: true, message: 'skip empty' };
+  return withLock(function () {
+    const O = TABS.Orders, P = TABS.Payments, orders = rows('Orders'), pays = rows('Payments');
+    // 1. SePay gửi lại cùng một giao dịch: không ghi thêm. Chỉ tính lại đơn, phòng khi lần trước bị ngắt giữa chừng.
+    for (let i = 1; i < pays.length; i++) if (String(pays[i][P.indexOf('txId')]) === tx) {
+      const o = pays[i][P.indexOf('orderId')] && findOrder('orderId', pays[i][P.indexOf('orderId')]);
+      if (o) settleOrder(o.row);
+      return { success: true, message: 'duplicate' };
+    }
+    if (orders.some(function (r, i) { return i > 0 && String(r[O.indexOf('sepayTxId')]).split(',').indexOf(tx) !== -1; })) return { success: true, message: 'duplicate' };
+    // 2. Tìm đơn theo mã trong nội dung chuyển khoản. Khớp đúng mã, không đoán.
+    const hit = [];
+    for (let i = 1; i < orders.length; i++) { const ck = String(orders[i][O.indexOf('ckContent')]).toUpperCase(); if (ck && codeIn(content, ck, amount, orders[i])) hit.push(i); }
+    const log = function (orderId, ck, result, excess, note) {
+      tab('Payments').appendRow([new Date(), "'" + tx, amount, cell(p.content, 300), orderId, ck, result, excess || '', result === PAY.ENOUGH || result === PAY.PART ? '' : NEED, note || '', JSON.stringify(p).slice(0, 2000)]);
+    };
+    if (hit.length !== 1) {
+      if (!hit.length && content.indexOf(CONFIG.CK_PREFIX) === -1) {
+        // Không có mã Quiz Lab: có thể là vé webinar hoặc khoản khác. Chỉ ghi lại khi số tiền trùng một đơn đang chờ trong 24 giờ, để NOE tự đối chiếu.
+        const near = orders.filter(function (r, i) {
+          const st = String(r[O.indexOf('status')]), left = Number(r[O.indexOf('amount')]) - (Number(r[O.indexOf('received')]) || 0);
+          return i > 0 && (st === 'PENDING' || st === 'UNDERPAID') && left === amount && Date.now() - new Date(r[O.indexOf('createdAt')]).getTime() < 24 * 3600e3;
+        }).map(function (r) { return r[O.indexOf('ckContent')]; });
+        if (!near.length) return { success: true, message: 'not a Quiz Lab order' };
+        log('', '', PAY.GUESS, '', 'Cùng số tiền với đơn đang chờ: ' + near.slice(0, 5).join(', ') + '. Chưa mở quyền.');
+        notifyNoe(PAY.GUESS, amount, p, 'Giao dịch không có mã đơn, cùng số tiền với đơn đang chờ: ' + near.slice(0, 5).join(', ') + '.');
+        return { success: true, message: 'needs review' };
+      }
+      const many = hit.map(function (i) { return orders[i][O.indexOf('ckContent')]; }).join(', '), why = hit.length ? PAY.MANY : PAY.NONE;
+      log('', '', why, '', hit.length ? 'Nội dung có các mã: ' + many + '. Chưa cộng vào đơn nào.' : 'Có chữ ' + CONFIG.CK_PREFIX + ' nhưng không khớp đơn nào.');
+      notifyNoe(why, amount, p, hit.length ? 'Nội dung chuyển khoản có nhiều mã đơn: ' + many + '.' : 'Nội dung giống mã Quiz Lab nhưng không khớp đơn nào.');
+      return { success: true, message: 'needs review' };
+    }
+    // 3. Đơn nhận tiền từ trước khi có tab Payments: chép giao dịch cũ sang trước, để không mất số đã nhận
+    const was = oldPay(orders[hit[0]]);
+    if (was && !pays.some(function (r, k) { return k > 0 && String(r[P.indexOf('txId')]) === txKey(was); }))
+      tab('Payments').appendRow([new Date(), "'" + txKey(was), Number(was.transferAmount), cell(was.content, 300), orders[hit[0]][O.indexOf('orderId')], orders[hit[0]][O.indexOf('ckContent')], 'GHI TỪ TRƯỚC', '', '', '', JSON.stringify(was).slice(0, 2000)]);
+    // 4. Ghi giao dịch trước, rồi tính lại đơn từ các giao dịch đã ghi
+    const i = hit[0], row = i + 1, before = orders[i], ck = before[O.indexOf('ckContent')], id = before[O.indexOf('orderId')];
+    const st = String(before[O.indexOf('status')]).toUpperCase().trim(), need = Number(before[O.indexOf('amount')]) || 0, had = receivedOf(before, pays), got = had + amount;
+    if (st !== 'PENDING' && st !== 'UNDERPAID' && st !== 'PAID') {
+      log('', ck, PAY.CLOSED, amount, 'Đơn đang ở trạng thái ' + st + '. Chưa cộng, chưa mở quyền.');
+      notifyNoe(PAY.CLOSED, amount, p, 'Đơn ' + ck + ' đang ở trạng thái ' + st + '.');
+      return { success: true, message: 'needs review' };
+    }
+    const over = Math.max(0, got - Math.max(need, had)), result = over ? (had >= need ? PAY.AGAIN : PAY.OVER) : got >= need ? PAY.ENOUGH : PAY.PART;
+    log(id, ck, result, over, over ? 'Thừa ' + vnd(over) + '. NOE liên hệ khách để hoàn lại.' : result === PAY.PART ? (st === 'PAID' ? 'Đơn đã được mở quyền bằng tay.' : 'Còn thiếu ' + vnd(need - got)) : '');
+    const sh = tab('Orders'), txs = String(before[O.indexOf('sepayTxId')] || '');
+    sh.getRange(row, col('Orders', 'sepayTxId')).setValue(txs ? txs + ',' + tx : tx);
     sh.getRange(row, col('Orders', 'raw')).setValue(JSON.stringify(p));
-    if (ok) grantOrder(row);
-    return { success: true, message: ok ? 'paid' : 'underpaid' };
-  }
-  // Giao dịch không thuộc NOE Quiz Lab (ví dụ vé webinar): bỏ qua, không ghi vào Sheet.
-  return { success: true, message: 'not a Quiz Lab order' };
+    settleOrder(row);
+    if (over) notifyNoe(result, amount, p, 'Đơn ' + ck + ' (' + before[O.indexOf('email')] + ') cần ' + vnd(need) + ', đã nhận ' + vnd(got) + ', thừa ' + vnd(over) + '. Quyền không mở thêm lần nào.');
+    if (result === PAY.PART && st !== 'PAID') sendPartEmail(before, got, need - got);
+    return { success: true, message: result === PAY.PART ? 'underpaid' : over ? 'paid, excess' : 'paid' };
+  });
+}
+/** Mã phải đứng trọn vẹn. Có thêm chữ số dính liền phía sau (khách gõ nhầm, hoặc ngân hàng nối số) thì chỉ nhận khi số tiền đúng bằng số còn thiếu. */
+function codeIn(content, ck, amount, order) {
+  let at = content.indexOf(ck), loose = false;
+  for (; at !== -1; at = content.indexOf(ck, at + 1)) { if (!/\d/.test(content.charAt(at + ck.length))) return true; loose = true; }
+  const O = TABS.Orders;
+  return loose && amount === Number(order[O.indexOf('amount')]) - (Number(order[O.indexOf('received')]) || 0);
+}
+/** Báo cho NOE một khoản cần xử lý tay. Lỗi gửi thư không được làm hỏng việc ghi nhận tiền. */
+function notifyNoe(what, amount, p, detail) {
+  try {
+    MailApp.sendEmail({ to: CONFIG.EMAIL_REPLY_TO, name: CONFIG.EMAIL_SENDER_NAME, subject: 'Cần xem: ' + what + ' · ' + vnd(amount),
+      body: detail + '\nNội dung chuyển khoản: ' + String(p.content || '').slice(0, 300) + '\nThời gian: ' + (p.transactionDate || '') + '\nXem tab Payments, cột canXuLy. Xử lý xong, đổi thành ĐÃ XỬ LÝ.' });
+  } catch (err) { Logger.log('notifyNoe: ' + err); }
+}
+/** Khách chuyển thiếu: cho biết đã nhận bao nhiêu, còn bao nhiêu và chuyển tiếp bằng đúng mã nào */
+function sendPartEmail(order, got, left) {
+  const O = TABS.Orders, email = order[O.indexOf('email')], ck = order[O.indexOf('ckContent')], label = order[O.indexOf('itemLabel')];
+  try {
+    MailApp.sendEmail({
+      to: email, name: CONFIG.EMAIL_SENDER_NAME, replyTo: CONFIG.EMAIL_REPLY_TO, subject: 'NOE Quiz Lab · Đơn ' + ck + ' còn thiếu ' + vnd(left),
+      htmlBody: mailWrap('<p>Chào ' + esc(order[O.indexOf('name')]) + ',</p><p>NOE đã nhận <b>' + vnd(got) + '</b> cho <b>' + esc(label) + '</b>. Đơn còn thiếu <b>' + vnd(left) + '</b> nên quyền truy cập chưa được mở.</p>' +
+        '<p>Bạn chuyển thêm <b>' + vnd(left) + '</b> vào cùng tài khoản, với đúng nội dung <b>' + esc(ck) + '</b>. Hệ thống sẽ cộng hai lần chuyển và tự mở quyền.</p><p>Nếu bạn muốn nhận lại khoản đã chuyển, bạn trả lời email này hoặc nhắn Zalo ' + CONFIG.ZALO + '.</p>'),
+      body: 'NOE đã nhận ' + vnd(got) + ' cho ' + label + '. Đơn còn thiếu ' + vnd(left) + '. Bạn chuyển thêm vào cùng tài khoản với đúng nội dung ' + ck + ', hệ thống sẽ tự mở quyền. Nếu muốn nhận lại khoản đã chuyển, bạn nhắn Zalo ' + CONFIG.ZALO + '.'
+    });
+  } catch (err) { Logger.log('sendPartEmail: ' + err); }
 }
 /** Xác nhận tay: đổi cột status thành PAID trong tab Orders → tự mở quyền và gửi email. */
 function onSheetEdit(e) {
