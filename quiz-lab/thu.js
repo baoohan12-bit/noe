@@ -64,6 +64,7 @@
   window.NOE_THU={
     fetch:function(u,o){
       u=String(u);
+      if(u==='/api/noe-profile')return new Promise(function(r){setTimeout(function(){r({ok:false,status:503,json:function(){return Promise.resolve({error:'Chế độ thử không gọi AI nên chưa có bản tổng hợp riêng.'});}});},350);});
       if(u.indexOf('/api/')===0)return reply({source:'ai',feedback:ai(JSON.parse(o.body)),version:'thu'});
       var m=/orderId=([^&]+)/.exec(u);
       if(m){var x=T.orders[decodeURIComponent(m[1])];return reply({status:x&&x.paid?'PAID':'PENDING',account:x&&x.paid?acc():undefined});}
