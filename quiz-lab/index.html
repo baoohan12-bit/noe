@@ -39,7 +39,7 @@
 .noe-v6-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .noe-v6-small{font-size:12px;color:var(--muted);line-height:1.6}
 @media(max-width:560px){.noe-v6-report .noe-ai-report{padding:17px}.noe-v6-form .btn{width:100%}}
-</style><style>.noe-v20-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}.noe-v20-mode{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line,#E3D5BF);border-radius:12px;background:transparent;cursor:pointer;font:inherit;color:inherit}.noe-v20-mode b{font-size:13px;letter-spacing:.06em;text-transform:uppercase}.noe-v20-mode span{font-size:14px;opacity:.8}.noe-v20-mode.on{border-color:var(--terra,#B84E24);box-shadow:0 0 0 1px var(--terra,#B84E24) inset}.noe-v20-b .bars .bar{margin:6px 0}@media(max-width:560px){.noe-v20-modes{grid-template-columns:1fr}}</style><style>.nq small{display:block}.v30-cnt{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 0}.v30-cnt:last-child{border:0}.v30-cnt b{white-space:nowrap;font-size:19px;color:var(--teal)}.v30-cnt small{font-size:12px;font-weight:500;color:var(--muted)}
+</style><style>.noe-v20-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}.noe-v20-mode{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line,#E3D5BF);border-radius:12px;background:transparent;cursor:pointer;font:inherit;color:inherit}.noe-v20-mode b{font-size:13px;letter-spacing:.06em;text-transform:uppercase}.noe-v20-mode span{font-size:14px;opacity:.8}.noe-v20-mode.on{border-color:var(--terra,#B84E24);box-shadow:0 0 0 1px var(--terra,#B84E24) inset}.noe-v20-b .bars .bar{margin:6px 0}@media(max-width:560px){.noe-v20-modes{grid-template-columns:1fr}}</style><style>.nq small{display:block}.v31-form{gap:20px}.v31-form textarea{font:inherit;padding:13px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:104px;resize:vertical;width:100%}.v31-form textarea:focus{border-color:var(--teal);outline:0}.v31-form .field label{text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}.v31-form .field input{width:100%;min-width:0}.v31-share{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}.v31-share pre{white-space:pre-wrap;font:inherit;font-size:14px;color:var(--muted);max-height:260px;overflow:auto}.v30-cnt{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 0}.v30-cnt:last-child{border:0}.v30-cnt b{white-space:nowrap;font-size:19px;color:var(--teal)}.v30-cnt small{font-size:12px;font-weight:500;color:var(--muted)}
 .v30-crit{display:grid;margin-top:8px}.v30-crit>div{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.v30-crit em{display:block;color:var(--muted);font-size:14px;margin-top:3px}.v30-crit b{flex:0 0 auto;max-width:44%;font-size:13px;text-align:right;color:var(--muted)}.v30-crit .s0{color:var(--teal)}
 .v30-ch{display:grid;gap:8px}.v30-ch button{font:inherit;text-align:left;padding:13px 16px;min-height:48px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);cursor:pointer}.v30-ch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .v30-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}.v30-packs .offer{align-content:start}.v30-packs .btn{white-space:normal;text-align:left}
@@ -1005,7 +1005,6 @@ function bindLead(m){
   S.leadDone=new Date().toISOString();save();render('quiz-'+m.id);window.scrollTo(0,0);toast('Đã mở kết quả của bạn');
  });
 }
-// Lời mời trao đổi 1-1 ở cuối kết quả Quiz 02; mở form rút gọn, kèm nguồn quảng cáo nếu có
 /* ---------- V16 · Logic & copy trang kết quả theo đặc tả 19/12/2026 ----------
    - Cực tính (polarity): chiều có risk 'high' là NEGATIVE (gap = điểm - 1), còn lại POSITIVE (gap = 5 - điểm).
    - Ngưỡng: Thấp < 2,5 · Trung bình 2,5–3,5 · Cao > 3,5. Đồng đều khi max - min < 0,3. Đồng hạng khi lệch < 0,05.
@@ -1032,7 +1031,7 @@ function v16split(title){
     if(NOE_V16_PAIRS[last]===next||NOE_V16_GLUE[last])k++;else break;}
   return [w.slice(0,k).join(' ').replace(/[,:]$/,''),w.slice(k).join(' ')];
 }
-/* Nguồn khách cho thẻ 1-1: lưu tham số ?source=... lần gần nhất. */
+/* Nguồn khách: lưu tham số ?source=... lần gần nhất. */
 function v16source(){
   var qs=new URLSearchParams(location.search),src=(qs.get('source')||'').toLowerCase().replace(/[^a-z_]/g,'').slice(0,30);
   try{if(src)localStorage.setItem('noe-ql-entry',src);else src=localStorage.getItem('noe-ql-entry')||'';}catch(e){}
@@ -1537,7 +1536,7 @@ function noePProfile(sample){
    high+(sample||preview?'':v21oldNote())+
    '<section class="noe-p-section"><div class="sec-head"><h2>Sáu phần <span>của hồ sơ</span></h2></div><div style="display:grid;gap:14px">'+v30parts(active,top,sample)+'</div></section>'+
    '<section class="noe-p-section"><div class="sec-head"><h2>Hồ sơ theo <span>5 lộ trình</span></h2><p>Kết quả từng Quiz được giữ theo đúng loại bài và không cộng thành một điểm chung.</p></div><div class="noe-p-tracks">'+LO.map(function(l,i){return noePTrack(i+1,preview,false);}).join('')+'</div></section>'+
-   '<section class="noe-p-section"><div class="card"><b>Cách đọc hồ sơ này</b><p>Mức 1–5 là câu trả lời tự đánh giá. Lựa chọn trong tình huống và bài viết là những nguồn riêng, không dùng để xếp hạng hay so với thang tự đánh giá. Các Quiz do NOE biên soạn, có tham khảo nghiên cứu liên quan, chưa phải công cụ đánh giá chuẩn hóa và không thay thế đánh giá chuyên môn.</p><p class="note">Kết quả được lưu trên trình duyệt bạn đang dùng, gồm lần gần nhất và tối đa ba lần trước của mỗi Quiz. Phản hồi AI chỉ được tạo khi bạn đồng ý gửi bài viết.</p>'+(sample?'':'<div><button class="btn btn-ghost btn-sm" type="button" id="v30Wipe">Xóa kết quả trên trình duyệt này</button></div>')+'</div></section>';
+   '<section class="noe-p-section"><div class="card"><b>Cách đọc hồ sơ này</b><p>Mức 1–5 là câu trả lời tự đánh giá. Lựa chọn trong tình huống và bài viết là những nguồn riêng, không dùng để xếp hạng hay so với thang tự đánh giá. Các Quiz do NOE biên soạn, có tham khảo nghiên cứu liên quan, chưa phải công cụ đánh giá chuẩn hóa và không thay thế đánh giá chuyên môn.</p><p class="note">Kết quả được lưu trên trình duyệt bạn đang dùng, gồm lần gần nhất và tối đa ba lần trước của mỗi Quiz. Phản hồi AI chỉ được tạo khi bạn đồng ý gửi bài viết.</p>'+(sample?'':'<div><button class="btn btn-ghost btn-sm" type="button" id="v30Wipe">Xóa kết quả trên trình duyệt này</button></div>')+'</div></section>'+(sample||preview?'':v31benefit())+(active.length?v31profileCta():'');
   if(sample)return;
   var again=function(sel){noePProfile();var n=document.querySelector(sel);if(n)n.focus({preventScroll:true});};
   document.querySelectorAll('#v21Goals [data-goal]').forEach(function(b){b.addEventListener('click',function(){var x=b.getAttribute('data-goal'),g=(S.goals||[]).slice(),i=g.indexOf(x);if(i>=0)g.splice(i,1);else g.push(x);S.goals=g;save();again('#v21Goals [data-goal="'+x+'"]');});});
@@ -1547,7 +1546,7 @@ function noePProfile(sample){
   document.getElementById('v30Wipe').addEventListener('click',function(){
     openDlg('<h3 id="dlgTitle">Xóa kết quả trên trình duyệt này?</h3><p>Câu trả lời, bài viết, phản hồi, mục tiêu và các lần làm trước sẽ bị xóa khỏi trình duyệt này và không lấy lại được. Quiz và credit bạn đã mua vẫn còn trong tài khoản.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-dark" type="button" id="v30WipeGo">Xóa kết quả</button><button class="btn btn-ghost" type="button" id="v30WipeNo">Giữ lại</button></div>');
     document.getElementById('v30WipeNo').addEventListener('click',function(){dlg.close();});
-    document.getElementById('v30WipeGo').addEventListener('click',function(){S.results={};S.resultHistory={};S.resultsV1={};delete S.q00;S.goals=[];S.goalOther='';S.direction='';save();try{localStorage.removeItem(V30_INTAKE);localStorage.removeItem('noe-ql-guess');}catch(e){}dlg.close();toast('Đã xóa kết quả');noePProfile();});
+    document.getElementById('v30WipeGo').addEventListener('click',function(){S.results={};S.resultHistory={};S.resultsV1={};delete S.q00;S.goals=[];S.goalOther='';S.direction='';save();try{localStorage.removeItem(V30_INTAKE);localStorage.removeItem('noe-ql-guess');localStorage.removeItem(V31_DRAFT);}catch(e){}dlg.close();toast('Đã xóa kết quả');noePProfile();});
   });
 }
 /* Ba hồ sơ mẫu để NOE duyệt: #ho-so-mau-1, -2, -3. Không đụng dữ liệu thật của người xem. */
@@ -1577,7 +1576,7 @@ function v30upgrade(){return 'Nếu đã mua Quiz lẻ, combo hoặc Profile, b�
 function v30packs(){
   return '<div class="v30-packs"><div class="offer"><div class="tagline">Discovery</div><h3>Khám phá miễn phí</h3><div class="big-p">0đ</div><ul><li>Hai câu hỏi ngắn để tìm Quiz phù hợp</li><li>Quiz 02 về hoàn cảnh giao tiếp và sự tự tin</li><li>Một phát hiện đầu tiên trong hồ sơ</li></ul><button class="btn btn-outline" type="button" data-go="quiz-02">'+(S.results['02']?'Xem kết quả Quiz 02':'Làm Quiz 02 miễn phí')+'</button><button class="nq-link" style="justify-self:start" type="button" data-go="bat-dau">Tìm Quiz phù hợp với tôi</button></div>'+
   '<div class="offer hi"><div class="tagline">Communication Profile</div><h3>Hồ sơ giao tiếp cá nhân</h3><div class="big-p">299.000đ <s>'+money(V30_LIST()*1000)+'</s></div><ul><li>5 Quiz cốt lõi: 01, 02, 03, 07 và 09</li><li>Hồ sơ sáu phần, bổ sung dần sau từng Quiz</li><li>Hướng phát triển ưu tiên và việc nhỏ để thử</li></ul>'+v30ctaProfile()+'</div>'+
-  '<div class="offer"><div class="tagline">Communication Deep Dive</div><h3>Toàn bộ 19 Quiz, 5 lộ trình</h3><div class="big-p">890.000đ <s>'+money(LO.reduce(function(s,l){return s+l.le;},0)*1000)+'</s></div><ul><li>Gồm mọi Quiz trong Communication Profile</li><li>Hồ sơ mở rộng theo 5 lộ trình</li><li>9 Quiz có bài thực hành viết và phản hồi theo tiêu chí</li></ul><button class="btn btn-outline" type="button" data-buy="full">'+(S.full||S.unlockAll?'Đã mở khóa':'Chọn Deep Dive')+'</button></div></div><p class="note" style="margin-top:14px;max-width:none">'+v30upgrade()+'</p>';
+  '<div class="offer"><div class="tagline">Communication Deep Dive</div><h3>Toàn bộ 19 Quiz, 5 lộ trình</h3><div class="big-p">890.000đ <s>'+money(LO.reduce(function(s,l){return s+l.le;},0)*1000)+'</s></div><ul><li>Gồm mọi Quiz trong Communication Profile</li><li>Hồ sơ mở rộng theo 5 lộ trình</li><li>9 Quiz có bài thực hành viết và phản hồi theo tiêu chí</li><li>Tặng kèm một buổi trao đổi định hướng 1-1 cùng NOE, 30 phút</li></ul><button class="btn btn-outline" type="button" data-buy="full">'+(S.full||S.unlockAll?'Đã mở khóa':'Chọn Deep Dive')+'</button></div></div><p class="note" style="margin-top:14px;max-width:none">'+v30upgrade()+'</p>';
 }
 function v30bindBuy(){app.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){var i=b.getAttribute('data-buy');if(i==='full'&&(S.full||S.unlockAll)){go('ho-so');return;}checkout(i);});});}
 function v30catalog(){
@@ -1592,14 +1591,14 @@ function viewHome(){
   '<section class="noe-ab" style="padding-top:20px"><p>NOE Quiz Lab là hệ thống bài khám phá và thực hành giao tiếp trong công việc. Qua các câu hỏi, tình huống và bài viết ngắn, bạn hiểu cách mình thường giao tiếp, nhận ra điều có thể phát huy và chọn hướng phát triển phù hợp. Bạn không cần làm tất cả ngay từ đầu.</p>'+
   '<div class="sec-head" style="margin-top:30px"><h2>Bạn nhận <span>được gì</span></h2></div><div class="noe-get"><div><h3>Hiểu cách mình giao tiếp trong các hoàn cảnh khác nhau.</h3></div><div><h3>Nhìn thấy điều đang làm tốt và điều đáng xem lại dựa trên câu trả lời và bài làm của chính mình.</h3></div><div><h3>Có hướng ưu tiên và một việc nhỏ để thử trong công việc.</h3></div></div></section>'+
   '<section id="goi"><div class="sec-head"><h2>Bắt đầu <span>từ đâu</span></h2><p>Chọn cách phù hợp với điều bạn đang cần. Chưa chắc thì bắt đầu miễn phí.</p></div>'+v30packs()+'</section>'+
-  '<section id="danh-muc"><div class="sec-head"><h2>5 lộ trình <span>và 19 Quiz</span></h2><p>Mở một lộ trình để xem từng Quiz và giá. Bạn không cần làm theo thứ tự.</p></div>'+v30catalog()+'<p class="note" style="margin-top:14px">Muốn mua từng Quiz, combo lộ trình hoặc dùng credit? <button class="nq-link" type="button" data-go="gia">Xem bảng giá đầy đủ</button></p></section>'+
+  '<section id="danh-muc"><div class="sec-head"><h2>5 lộ trình <span>và 19 Quiz</span></h2><p>Mở một lộ trình để xem từng Quiz và giá. Bạn không cần làm theo thứ tự.</p></div>'+v30catalog()+'<p class="note" style="margin-top:14px">Muốn mua từng Quiz, combo lộ trình hoặc dùng credit? <button class="nq-link" type="button" data-go="gia">Xem bảng giá đầy đủ</button></p></section>'+v31home()+
   '<section class="noe-ab noe-ab-2"><div><div class="sec-head"><h2>Hồ sơ giao tiếp <span>của riêng bạn</span></h2></div></div><div><p>Ngay từ Quiz đầu tiên, hồ sơ có thể ghi lại một điều nổi bật. Khi làm thêm Quiz liên quan, các kết quả được đặt cạnh nhau để bạn nhìn mình rõ hơn.</p><p>Bạn tự lựa chọn phát huy điều đang làm tốt, cải thiện điều còn vướng hoặc cả hai. Những phần còn thiếu dữ liệu được ghi rõ.</p><div><button class="btn btn-outline btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button></div></div></section>'+
   '<section class="noe-ab noe-ab-2 noe-end"><h2>Bạn không cần trở thành một người khác để giao tiếp tốt hơn</h2><div><p>Giao tiếp tốt không nhất thiết là nói nhiều, nói hay hoặc luôn phản ứng nhanh. Điều quan trọng là biết mình cần nói điều gì, vào lúc nào, trong bối cảnh nào và theo cách người nghe có thể hiểu.</p></div></section>'+
   '<section><div class="sec-head"><h2>Câu hỏi <span>thường gặp</span></h2></div><div>'+
-  homeFaq('Profile và Deep Dive khác nhau thế nào?','Communication Profile gồm 5 Quiz cốt lõi và hồ sơ sáu phần. Communication Deep Dive gồm toàn bộ 19 Quiz, trong đó có cả 5 Quiz của Profile, và mở rộng hồ sơ theo 5 lộ trình. Đã thanh toán đủ 299.000đ cho Profile và chưa có khoản mua khác, bạn chỉ trả thêm 591.000đ để lên Deep Dive.')+
+  homeFaq('Profile và Deep Dive khác nhau thế nào?','Communication Profile gồm 5 Quiz cốt lõi và hồ sơ sáu phần. Communication Deep Dive gồm toàn bộ 19 Quiz, trong đó có cả 5 Quiz của Profile, mở rộng hồ sơ theo 5 lộ trình và tặng kèm một buổi trao đổi định hướng 30 phút cùng NOE. Đã thanh toán đủ 299.000đ cho Profile và chưa có khoản mua khác, bạn chỉ trả thêm 591.000đ để lên Deep Dive.')+
   homeFaq('Câu trả lời của tôi được lưu ở đâu?','Câu trả lời và kết quả được lưu trên trình duyệt bạn dùng để làm Quiz. Bài viết chỉ được gửi đi khi bạn chọn nhận phản hồi. Bạn có thể xóa kết quả ở cuối trang Hồ sơ. <a href="/chinh-sach" target="_blank" rel="noopener" style="text-decoration:underline">Chính sách bảo mật</a>')+
   homeFaq('Tôi đổi điện thoại hoặc máy tính thì sao?','Quyền truy cập gắn với email, nên bạn đăng nhập bằng email để tiếp tục dùng những Quiz đã mở. Kết quả cũ không tự chuyển sang thiết bị mới.')+
-  homeFaq('Tôi có cần buổi 1-1 để hiểu kết quả không?','Không. Bạn có thể tự đọc kết quả và hồ sơ. Buổi Đọc kết quả 1-1 dài 60 phút, phí 990.000đ, là một lựa chọn riêng nếu bạn muốn trao đổi về tình huống của mình.')+
+  homeFaq('Buổi 30 phút và NOE Personal Review khác nhau thế nào?','Buổi 30 phút tặng kèm Communication Deep Dive giúp bạn xác định nhu cầu và hướng phát triển tiếp theo. NOE Personal Review là dịch vụ riêng, phí 990.000đ, gồm chuẩn bị trước, 60 phút tìm hiểu sâu về những tình huống và điểm nghẽn của bạn, và bản tổng hợp sau buổi gặp. Bạn vẫn đọc được đầy đủ kết quả và hồ sơ Quiz Lab mà không cần hai buổi này.')+
   homeFaq('Bản đồ thế mạnh trò chuyện là gì?','Một công cụ miễn phí bổ sung, khoảng 6–9 phút, giúp bạn xem chủ đề mình quan tâm và cách mình muốn góp lời. <button class="nq-link" type="button" data-go="quiz-00">Mở Bản đồ</button>')+
   '<p class="note" style="margin-top:18px">Các Quiz do NOE biên soạn, có tham khảo nghiên cứu về giao tiếp và hành vi, chưa phải công cụ đánh giá chuẩn hóa. Kết quả phản ánh câu trả lời hoặc bài làm trong phạm vi từng Quiz, không phải chẩn đoán tâm lý và không thay thế đánh giá chuyên môn.</p></div></section>';
   v30bindBuy();
@@ -1610,7 +1609,7 @@ function viewProduct(){
   '<div class="offer hi"><div class="big-p">299.000đ <s>'+money(V30_LIST()*1000)+'</s></div><p class="muted">Mua lẻ từng Quiz là '+money(V30_LIST()*1000)+'. Chọn Profile, bạn tiết kiệm '+money((V30_LIST()-299)*1000)+'.</p>'+(own?v30ctaProfile():'<button class="btn btn-pink" type="button" data-buy="profile">Mở Communication Profile</button>')+'<p class="note">'+v30upgrade()+'</p></div></div></section>'+
   '<section style="padding-top:0"><div class="sec-head"><h2>5 Quiz <span>trong Profile</span></h2></div><div style="display:grid;gap:10px">'+V30_PROFILE.map(v30row).join('')+'</div><p class="note" style="margin-top:12px">Quiz 07 là bài tình huống có phần viết tùy chọn. Quiz 09 là bài viết ngắn; bạn tự xem lại hoặc chọn gửi để nhận phản hồi. Chưa có bài viết, bạn vẫn đọc được những phần khác của hồ sơ.</p></section>'+
   '<section style="padding-top:0"><div class="sec-head"><h2>Hồ sơ <span>gồm sáu phần</span></h2><p>Hồ sơ có nội dung ngay từ Quiz đầu tiên và đầy hơn sau mỗi bài.</p></div><div class="grid g3">'+P.map(function(p,i){return '<div class="card"><div class="lo-no">'+(i+1)+'</div><h3>'+p[0]+'</h3><p>'+p[1]+'</p></div>';}).join('')+'</div></section>'+
-  '<section style="padding-top:0"><div class="card"><h3>Muốn khám phá cả 19 Quiz?</h3><p>Communication Deep Dive mở toàn bộ 5 lộ trình với giá 890.000đ. Bạn có thể bắt đầu bằng Profile rồi nâng cấp sau.</p><div><button class="btn btn-outline btn-sm" type="button" data-go="gia">Xem các gói</button></div></div></section>';
+  '<section style="padding-top:0"><div class="card"><h3>Muốn khám phá cả 19 Quiz?</h3><p>Communication Deep Dive mở toàn bộ 5 lộ trình với giá 890.000đ, tặng kèm một buổi trao đổi định hướng 30 phút cùng NOE. Bạn có thể bắt đầu bằng Profile rồi nâng cấp sau.</p><div><button class="btn btn-outline btn-sm" type="button" data-go="gia">Xem các gói</button></div></div></section>';
   v30bindBuy();
 }
 function viewPricing(){
@@ -1638,6 +1637,114 @@ function v30quote(item){
     box.innerHTML='<div class="nq-line"><span>Giá gói</span><span>'+money(j.basePrice)+'</span></div>'+j.lines.map(function(l){return '<div class="nq-line"><span>Đã trả: '+esc(l.label||'Quiz '+QN(l.quiz))+'</span><span>−'+money(l.amount)+'</span></div>';}).join('')+'<div class="nq-line nq-total"><span>Bạn trả thêm</span><b>'+money(j.amount)+'</b></div>';
     if(j.amount<=0)go.textContent='Mở gói, không cần thanh toán thêm';
   }).catch(fail);
+}
+
+/* ---------- V31 · Phụ lục v3.0: NOE Personal Review và buổi định hướng 30 phút ---------- */
+var V31_PRICE='990.000đ',V31_SLOTS=['Buổi trưa ngày thường','Buổi tối ngày thường','Cuối tuần'];
+var V31_Q=[
+ ['Vai trò nghề nghiệp và bối cảnh công việc hiện tại của bạn là gì?','Ví dụ: Vị trí, quy mô nhóm, những người bạn trao đổi thường xuyên.'],
+ ['Bạn thường gặp khó khăn trong những hoàn cảnh giao tiếp nào?',''],
+ ['Kể một hoặc hai tình huống gần đây mà bạn chưa hài lòng với cách mình xử lý.','Chuyện gì đã diễn ra, bạn đã nói hoặc làm gì, và bạn mong mình làm khác đi thế nào.'],
+ ['Có phản ứng hoặc khó khăn nào thường lặp lại không?',''],
+ ['Bạn tự nhìn nhận khả năng giao tiếp của mình như thế nào?',''],
+ ['Bạn đã thử những cách nào, và kết quả ra sao?',''],
+ ['Bạn mong muốn tìm hiểu hoặc giải quyết điều gì qua buổi gặp này?','']];
+function v31ta(id,label,hint,max,val){return '<div class="field"><label for="'+id+'">'+label+'</label>'+(hint?'<span class="muted" style="font-size:14px">'+hint+'</span>':'')+'<textarea id="'+id+'" maxlength="'+max+'">'+esc(val||'')+'</textarea></div>';}
+function v31form(type){
+  var a=ACC||{},R=type==='personal-review';
+  return '<form class="card v31-form" id="v31F" novalidate><h3>'+(R?'Đăng ký phiên khám phá chuyên sâu':'Đăng ký buổi trao đổi 30 phút')+'</h3>'+
+   '<div class="grid g2"><div class="field"><label for="v31Name">Họ và tên</label><input id="v31Name" autocomplete="name" maxlength="120" value="'+esc(a.name||'')+'"></div><div class="field"><label for="v31Phone">Số điện thoại (Zalo)</label><input id="v31Phone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(a.phone||'')+'"></div></div>'+
+   '<div class="field"><label for="v31Email">Email</label><input id="v31Email" type="email" autocomplete="email" value="'+esc(a.email||'')+'"'+(R?'':' readonly')+'></div>'+
+   v31ta('v31Topic','Điều bạn muốn trao đổi',R?'Một vài câu là đủ. Bảng câu hỏi chi tiết sẽ gửi sau khi bạn đăng ký.':'Không bắt buộc. Một vài câu là đủ.',1500)+
+   '<div class="field"><label>Khung giờ phù hợp</label><div class="rtabs" role="group" aria-label="Khung giờ phù hợp">'+V31_SLOTS.map(function(s){return '<button type="button" data-slot="'+s+'" aria-pressed="false">'+s+'</button>';}).join('')+'</div></div>'+
+   '<label class="noe-ai-check"><input type="checkbox" id="v31Ok"><span>'+(R?'Mình hiểu phiên này có phí '+V31_PRICE+', không phải chẩn đoán hay trị liệu tâm lý, và đồng ý để NOE liên hệ qua Zalo hoặc email.':'Mình hiểu đây là buổi trao đổi định hướng, và đồng ý để NOE liên hệ qua Zalo hoặc email.')+'</span></label>'+
+   '<p class="nq-err" id="v31Err" role="alert" hidden></p><div><button class="btn btn-pink" type="submit" id="v31Go">Gửi đăng ký</button></div>'+
+   '<p class="note">NOE sắp xếp lịch thủ công và liên hệ với bạn để chốt giờ.'+(R?' Bạn chưa cần thanh toán ở bước này; NOE hướng dẫn thanh toán khi hẹn giờ.':'')+' Thông tin bạn gửi được lưu trên Google Sheets của NOE, chỉ dùng để chuẩn bị và hẹn buổi gặp. <a href="/chinh-sach" target="_blank" rel="noopener">Chính sách bảo mật</a></p></form>';
+}
+function v31bindForm(type){
+  var f=document.getElementById('v31F');if(!f)return;var v=function(i){return document.getElementById(i).value.trim();};
+  f.querySelectorAll('[data-slot]').forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));});});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();var go=document.getElementById('v31Go'),er=function(t){go.disabled=false;go.textContent='Gửi đăng ký';nqErr('v31Err',t);};
+    var d={type:type,name:v('v31Name'),phone:v('v31Phone'),email:v('v31Email'),topic:v('v31Topic'),token:noeTok(),agree:document.getElementById('v31Ok').checked,role:(V21_ROLES.find(function(r){return r[0]===v30intake().role;})||['',''])[1],slots:[].map.call(f.querySelectorAll('[data-slot][aria-pressed=true]'),function(b){return b.getAttribute('data-slot');}).join(', ')};
+    if(!d.name)return er('Bạn điền giúp NOE họ và tên nhé.');
+    if(!/^(\+?84|0)\d{9,10}$/.test(d.phone.replace(/[\s.-]/g,'')))return er('Số điện thoại chưa đúng.');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return er('Email chưa đúng.');
+    if(!d.slots)return er('Bạn chọn ít nhất một khung giờ phù hợp nhé.');
+    if(!d.agree)return er('Bạn đánh dấu ô xác nhận giúp NOE nhé.');
+    nqErr('v31Err','');go.disabled=true;go.textContent='Đang gửi...';
+    gas('bookSession',d).then(function(j){
+      if(!document.body.contains(f))return;
+      if(!j.success)return er(j.error==='already'?'NOE đã nhận đăng ký trước đó của bạn. Cần thay đổi, bạn nhắn Zalo '+(NQ.ZALO||'')+' nhé.':j.error==='invalid_token'?'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.':j.error==='not_eligible'?'Tài khoản này chưa có Communication Deep Dive.':/^Unknown/.test(j.error||'')?'Form đang được cập nhật. Bạn nhắn Zalo '+(NQ.ZALO||'')+' để đăng ký nhé.':j.error||'Chưa gửi được đăng ký. Bạn thử lại nhé.');
+      if(type==='dinh-huong'){S.direction30='MỚI';save();}
+      f.outerHTML='<div class="card" id="v31Done" tabindex="-1"><h3>NOE đã nhận đăng ký của bạn</h3><p>NOE sẽ liên hệ qua Zalo hoặc email để hẹn giờ'+(type==='personal-review'?' và hướng dẫn thanh toán':'')+'.</p>'+(j.key?'<p>Trước buổi gặp, bạn dành khoảng 10–15 phút trả lời bảng câu hỏi chuẩn bị. Đường dẫn riêng cũng đã được gửi vào email của bạn.</p><div><button class="btn btn-dark" type="button" data-go="chuan-bi-'+esc(j.sessionId)+'-'+esc(j.key)+'">Trả lời bảng câu hỏi</button></div>':'')+'</div>';
+      var x=document.getElementById('v31Done');x.focus();x.scrollIntoView({behavior:'smooth',block:'center'});
+    }).catch(function(){er('Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé.');});
+  });
+}
+var V31_INTRO='<p>Có những khó khăn trong giao tiếp không đơn thuần xuất phát từ việc thiếu kỹ năng.</p><p>Một người có thể biết mình cần nói gì nhưng vẫn khó lên tiếng; có năng lực chuyên môn tốt nhưng chưa thể truyền đạt được giá trị của mình; hoặc đã cố gắng thay đổi nhiều lần nhưng vẫn lặp lại những phản ứng quen thuộc.</p>';
+var V31_LIST='<p>Thông qua quá trình đối thoại và tìm hiểu trải nghiệm cá nhân, NOE cùng bạn:</p><ul class="v30-ul"><li>Khám phá những điểm mù và điểm nghẽn mà bạn có thể chưa nhận ra.</li><li>Nhìn lại những khuôn mẫu giao tiếp thường xuyên lặp lại.</li><li>Tìm hiểu những niềm tin, thói quen và yếu tố hoàn cảnh đang ảnh hưởng đến cách bạn giao tiếp.</li><li>Nhận diện khoảng cách giữa năng lực hiện có và khả năng thể hiện năng lực ấy.</li><li>Xác định hướng tháo gỡ và phát triển phù hợp với chính mình.</li></ul>';
+/* Khu vực riêng trên trang chủ, phía dưới các sản phẩm Quiz Lab */
+function v31home(){
+  return '<section class="noe-ab noe-ab-2" id="personal-review"><div><div class="sec-head"><h2>NOE <span>Personal Review</span></h2></div><p><b>Hiểu điều gì đang thực sự cản trở bạn trong giao tiếp.</b></p></div><div>'+V31_INTRO+V31_LIST+
+  '<p style="margin-top:14px"><b>Hình thức:</b> Trao đổi cá nhân 1-1 trong 60 phút, kết hợp chuẩn bị trước và tổng hợp định hướng sau buổi gặp.</p><p><b>Chi phí:</b> '+V31_PRICE+'. Bạn có thể đăng ký trực tiếp mà không cần hoàn thành Quiz Lab trước đó.</p><div><button class="btn btn-outline" type="button" data-go="personal-review">Đăng ký phiên khám phá chuyên sâu</button></div></div></section>';
+}
+/* Lời mời ở cuối hồ sơ */
+function v31profileCta(){
+  return '<section class="noe-p-section"><div class="ctx"><h3>Bạn muốn hiểu sâu hơn về những điều đang cản trở mình trong giao tiếp?</h3><p class="cause">NOE có thể cùng bạn kết nối những phát hiện từ hồ sơ với trải nghiệm thực tế, tìm hiểu những điểm nghẽn còn chưa được làm rõ và xác định hướng phát triển phù hợp.</p><div><button class="btn btn-outline" type="button" data-go="personal-review">Khám phá cùng NOE</button></div></div></section>';
+}
+/* Quyền lợi 30 phút: chỉ hiện khi máy chủ xác nhận tài khoản có Deep Dive */
+function v31benefit(){
+  if(!ACC||!S.full)return '';
+  var st=S.direction30||'',done=/HOÀN THÀNH/i.test(st);
+  return '<section class="noe-p-section"><div class="card" id="v31Benefit"><div class="eyebrow">Quyền lợi Communication Deep Dive</div><h3>Buổi trao đổi định hướng cá nhân cùng NOE, 30 phút</h3>'+(st?'<p>'+(done?'Bạn đã sử dụng quyền lợi này.':'NOE đã nhận đăng ký của bạn'+(/HẸN/i.test(st)?' và đã hẹn lịch.':' và sẽ liên hệ để hẹn giờ.'))+'</p>':'<p>Bạn có thể chia sẻ những điều mình nhận ra, làm rõ những băn khoăn còn lại và xác định hướng phát triển tiếp theo. Bạn không cần làm xong 19 Quiz.</p><div><button class="btn btn-dark" type="button" data-go="trao-doi-30-phut">Đăng ký sử dụng quyền lợi</button></div>')+'</div></section>';
+}
+function viewReview(){
+  var step=[['Chuẩn bị trước buổi gặp','Bạn trả lời bảng câu hỏi trong khoảng 10–15 phút. Nếu đã làm Quiz, bạn có thể chọn chia sẻ hồ sơ để NOE nghiên cứu thêm.'],['Trao đổi trực tiếp 60 phút','NOE cùng bạn nhìn lại những tình huống thật, các phản ứng lặp lại, yếu tố hoàn cảnh và thế mạnh có thể phát huy.'],['Tổng hợp sau buổi gặp','Bạn nhận bản tổng hợp ngắn gồm vấn đề trọng tâm, phát hiện đáng chú ý, điều cần tiếp tục kiểm chứng, hướng ưu tiên và những việc có thể bắt đầu.']];
+  app.innerHTML='<section style="padding-top:20px"><button class="btn btn-ghost btn-sm" type="button" data-go="home">&larr; Trang chủ</button><div class="noe-ab noe-ab-2" style="margin-top:14px"><div><div class="sec-head"><h2>NOE <span>Personal Review</span></h2></div><p><b>Hiểu điều gì đang thực sự cản trở bạn trong giao tiếp.</b></p><p class="muted">Phiên khám phá giao tiếp cá nhân chuyên sâu</p><div class="offer" style="margin-top:14px"><div class="big-p">'+V31_PRICE+'</div><ul><li>Trao đổi cá nhân 1-1 trong 60 phút</li><li>Chuẩn bị trước buổi gặp</li><li>Bản tổng hợp cá nhân sau buổi gặp</li></ul><button class="btn btn-pink" type="button" id="v31To">Đăng ký phiên khám phá chuyên sâu</button></div></div><div>'+V31_INTRO+V31_LIST+'<p style="margin-top:14px">Bạn không chỉ hiểu rõ hơn về cách mình giao tiếp, mà còn có cơ hội tìm hiểu vì sao một số khó khăn vẫn tồn tại và mình có thể bắt đầu thay đổi từ đâu.</p></div></div></section>'+
+  '<section style="padding-top:0"><div class="sec-head"><h2>Phiên này <span>diễn ra thế nào</span></h2></div><div class="grid g3">'+step.map(function(p,i){return '<div class="card"><div class="lo-no">'+(i+1)+'</div><h3>'+p[0]+'</h3><p>'+p[1]+'</p></div>';}).join('')+'</div>'+
+  '<div class="card" style="margin-top:14px"><b>Trước khi đăng ký</b><ul class="v30-ul"><li>Bạn không cần mua hay hoàn thành Quiz nào. Phiên này không bao gồm quyền mở các Quiz trả phí.</li><li>Không phải mọi khó khăn đều xuất phát từ bạn. Môi trường làm việc và từng mối quan hệ cũng được xem xét.</li><li>Đây không phải chẩn đoán hay trị liệu tâm lý. NOE không cam kết tìm ra nguyên nhân gốc rễ của mọi vấn đề trong một buổi.</li><li>Bạn tự quyết định chia sẻ đến đâu.</li></ul></div></section>'+
+  '<section style="padding-top:0" id="v31Wrap">'+v31form('personal-review')+'</section>';
+  document.getElementById('v31To').addEventListener('click',function(){document.getElementById('v31F').scrollIntoView({behavior:'smooth',block:'start'});});
+  v31bindForm('personal-review');
+}
+function viewDirection(){
+  var ok=!!ACC&&S.full,st=S.direction30||'',main;
+  if(!ACC)main='<div class="card"><h3>Đăng nhập để sử dụng quyền lợi</h3><p>Buổi trao đổi này được tặng kèm Communication Deep Dive. Bạn đăng nhập bằng email mua gói để NOE xác nhận.</p><div><button class="btn btn-dark" type="button" id="v31Login">Đăng nhập</button></div></div>';
+  else if(!ok)main='<div class="card"><h3>Tài khoản này chưa có Communication Deep Dive</h3><p>Buổi trao đổi được tặng kèm khi bạn sở hữu gói. Nếu mua bằng email khác, bạn đăng nhập lại bằng email đó.</p><div><button class="btn btn-outline" type="button" data-go="gia">Xem các gói</button></div></div>';
+  else if(st)main=v31benefit();
+  else main=v31form('dinh-huong');
+  app.innerHTML='<section style="padding-top:20px"><button class="btn btn-ghost btn-sm" type="button" data-go="ho-so">&larr; Hồ sơ</button><div class="noe-ab noe-ab-2" style="margin-top:14px"><div><div class="sec-head"><h2>Trao đổi định hướng <span>30 phút</span></h2></div><p>Sau quá trình khám phá hồ sơ giao tiếp của mình, bạn có thể đăng ký một buổi trao đổi trực tiếp cùng NOE để chia sẻ những điều mình nhận ra, làm rõ những băn khoăn còn tồn tại và xác định hướng phát triển phù hợp với nhu cầu hiện tại.</p><p>Buổi trao đổi được tặng kèm khi bạn sở hữu gói Communication Deep Dive, không phát sinh thêm chi phí. Mỗi khách hàng có một buổi.</p><p class="muted">Buổi này không gồm phân tích toàn bộ hồ sơ, sửa bài thực hành chi tiết hay báo cáo sau buổi gặp. Bạn có thể mở hồ sơ của mình trong lúc trao đổi.</p></div><div>'+main+'</div></div></section>';
+  var l=document.getElementById('v31Login');if(l)l.addEventListener('click',function(){openLogin(function(){viewDirection();});});
+  if(ok&&!st)v31bindForm('dinh-huong');
+}
+function v31shared(res,wr){
+  var ids=noePRecords(false),out=[];
+  if(res)ids.forEach(function(id){out.push('Quiz '+QN(id)+' · '+META[id].ten+': '+noePEvidence(id,S.results[id]));});
+  if(wr)ids.forEach(function(id){var r=S.results[id],w=r.writtenV6||r.written14;if(w&&w.text)out.push('Bài viết Quiz '+QN(id)+': '+w.text);});
+  return out.join('\n\n');
+}
+var V31_DRAFT='noe_prep_draft';
+function viewPrep(id,key){
+  var D={};try{D=JSON.parse(localStorage.getItem(V31_DRAFT)||'{}')||{};}catch(e){}if(D.id!==id)D={id:id,a:[]};
+  var has=noePRecords(false).length>0;
+  app.innerHTML='<section style="padding-top:20px"><div class="sec-head"><h2>Chuẩn bị <span>trước buổi gặp</span></h2><p>Khoảng 10–15 phút. Bạn chia sẻ đến mức mình thấy thoải mái. Hai câu có dấu * giúp NOE chuẩn bị đúng điều bạn cần.</p></div><form class="card v31-form" id="v31P" novalidate>'+
+   V31_Q.map(function(q,i){return v31ta('v31q'+i,(i+1)+'. '+q[0]+(i===2||i===6?' *':''),q[1],3000,D.a[i]);}).join('')+
+   (has?'<div class="v31-share"><b>Chia sẻ hồ sơ Quiz Lab với NOE</b><p class="muted">Không bắt buộc. Hồ sơ đang nằm trên trình duyệt này; NOE chỉ nhận được phần bạn đánh dấu.</p><label class="noe-ai-check"><input type="checkbox" id="v31S1"><span>Kết quả các Quiz mình đã làm</span></label><label class="noe-ai-check"><input type="checkbox" id="v31S2"><span>Các bài viết thực hành của mình</span></label><details id="v31Pv" hidden><summary>Xem nội dung sẽ gửi</summary><pre id="v31Pt"></pre></details></div>':'')+
+   '<p class="nq-err" id="v31PErr" role="alert" hidden></p><div><button class="btn btn-pink" type="submit" id="v31PGo">Gửi cho NOE</button></div><p class="note">Vui lòng không ghi tên thật của người khác hoặc thông tin mật của công ty. Câu trả lời được lưu trên Google Sheets của NOE và chỉ dùng để chuẩn bị buổi gặp. Bạn có thể yêu cầu NOE xóa bất cứ lúc nào. Bản nháp được giữ trên trình duyệt này cho đến khi bạn gửi.</p></form></section>';
+  var f=document.getElementById('v31P'),ans=function(){return V31_Q.map(function(q,i){return document.getElementById('v31q'+i).value.trim();});},ck=function(i){var x=document.getElementById(i);return !!(x&&x.checked);};
+  f.addEventListener('input',function(){try{localStorage.setItem(V31_DRAFT,JSON.stringify({id:id,a:ans()}));}catch(e){}});
+  ['v31S1','v31S2'].forEach(function(i){var x=document.getElementById(i);if(x)x.addEventListener('change',function(){var t=v31shared(ck('v31S1'),ck('v31S2'));document.getElementById('v31Pv').hidden=!t;document.getElementById('v31Pt').textContent=t;});});
+  f.addEventListener('submit',function(e){
+    e.preventDefault();var a=ans(),go=document.getElementById('v31PGo'),er=function(t){go.disabled=false;go.textContent='Gửi cho NOE';nqErr('v31PErr',t);};
+    if(!a[2]||!a[6]){er('Bạn trả lời giúp NOE câu 3 và câu 7 nhé.');document.getElementById(a[2]?'v31q6':'v31q2').focus();return;}
+    nqErr('v31PErr','');go.disabled=true;go.textContent='Đang gửi...';var sh=v31shared(ck('v31S1'),ck('v31S2'));
+    gas('prepSession',{sessionId:id,key:key,answers:a,shareConsent:!!sh,sharedProfile:sh}).then(function(j){
+      if(!j.success)return er(j.error==='closed'?'Buổi này đã kết thúc hoặc đã hủy.':j.error==='missing'?'Bạn trả lời giúp NOE câu 3 và câu 7 nhé.':'Đường dẫn chưa đúng. Bạn mở lại từ email của NOE, hoặc nhắn Zalo '+(NQ.ZALO||'')+' nhé.');
+      try{localStorage.removeItem(V31_DRAFT);}catch(x){}
+      app.innerHTML='<section style="padding-top:40px"><div class="card"><h3>NOE đã nhận phần chuẩn bị của bạn</h3><p>NOE sẽ đọc kỹ trước buổi gặp. Muốn bổ sung, bạn mở lại đường dẫn trong email và gửi bản mới.</p><div><button class="btn btn-outline" type="button" data-go="home">Về trang chủ</button></div></div></section>';window.scrollTo(0,0);
+    }).catch(function(){er('Chưa kết nối được máy chủ. Câu trả lời vẫn được giữ trên trình duyệt này, bạn thử lại sau ít phút nhé.');});
+  });
 }
 
 /* ---------- V21 · Phiên bản câu hỏi ----------
@@ -1674,11 +1781,6 @@ function v21single(id){
   return {title:v.title,body:body,refs:[id],lim:q.format==='likert'?'Đây là điều bạn tự ghi nhận tại thời điểm làm Quiz.':q.format==='scenario'?'Đây là lựa chọn trong tình huống giả định.':'Nhận xét chỉ dựa trên bài viết.',act:rec.pick||v.pre?a.act:'Nhớ lại một cuộc trao đổi gần đây và xem điều này có đúng với trải nghiệm của bạn không.'};
 }
 function v21date(id){return id==='00'?(S.q00&&S.q00.ts):(S.results[id]&&S.results[id].ts);}
-function consultCard(m,demo){
- if(m.id!=='02'||demo)return '';
- var wb=!!(ACC&&ACC.webinar),u='';try{u=(JSON.parse(localStorage.getItem('noe-ql-src')||'{}').utm_content||'').replace(/[^\w-]/g,'').slice(0,40);}catch(e){}
- return '<div class="ctx" id="consultCard"><div><div class="eyebrow" style="margin-bottom:6px">Khi bạn muốn trao đổi thêm</div><h3>'+(wb?'Trao đổi 1-1 cùng NOE, 30 phút':'Đọc kết quả 1-1 cùng NOE, 60 phút')+'</h3></div><p class="cause">'+(wb?'Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể dành 30 phút trò chuyện cùng NOE về điều mình đang gặp và hướng thực hành phù hợp. Buổi trao đổi 30 phút này miễn phí cho người đã tham dự webinar và hoàn thành Quiz.':'Nếu kết quả khiến bạn nhớ đến một tình huống mình vẫn còn băn khoăn, bạn có thể đăng ký một buổi 60 phút để cùng NOE đọc kết quả và phân tích tình huống riêng. Phí của buổi này là 990.000đ, được khấu trừ toàn bộ vào học phí nếu bạn tham gia chương trình của NOE trong vòng 14 ngày.'+(v16source()==='webinar'?' Nếu bạn đã mua vé webinar của NOE, hãy đăng nhập bằng email mua vé để NOE xác nhận buổi trao đổi miễn phí.':''))+'</p><div><a class="btn btn-outline" href="https://webinar.noe.com.vn/tu-van?from=quiz-02'+(wb?'-webinar':'')+(u?'&utm_content='+u:'')+'" target="_blank" rel="noopener">'+(wb?'Đăng ký trao đổi 1-1':'Đăng ký đọc kết quả 1-1')+'</a></div></div>';
-}
 function quizResultRefined(m,q){
  var rec=S.results[m.id];if(!rec){startQuiz(m.id);QS.stage='intro';return viewQuiz(m.id);}
  if(q.modes)v20mode(q,(rec.writtenV6&&rec.writtenV6.mode)||rec.mode||'A');
@@ -1718,7 +1820,7 @@ function quizResultRefined(m,q){
   // Written analysis follows. The single 24-hour action closes both parts.
   var hasChoicePart=q.format==='scenario'||q.format==='accuracy';
   var resultSections=hasChoicePart?summary+reads+writtenBlock:((m.id==='14'||noeV6Supports(m.id))?writtenBlock+summary+reads:summary+reads+writtenBlock);
-  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+consultCard(m,demo)+nxt+keep+writeLater+scope+'</div></div></div></section>';
+  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+nxt+keep+writeLater+scope+'</div></div></div></section>';
  v21bindPick(m,q,rec,view,fixedAct);
  document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   var rev14=document.getElementById('noe14Revise');if(rev14)rev14.addEventListener('click',function(){QS.stage='revise';render('quiz-14');topScroll();});
@@ -2226,14 +2328,14 @@ try{ACC=JSON.parse(localStorage.getItem(ACC_KEY)||'null');if(ACC&&!ACC.token)ACC
 function noeTok(){return ACC&&ACC.token||'';}
 function accApply(a){
   if(!a||!a.token)return;
-  ACC={email:a.email,name:a.name||'',phone:a.phone||'',token:a.token,webinar:a.webinar===true};
+  ACC={email:a.email,name:a.name||'',phone:a.phone||'',token:a.token};S.direction30=a.direction||'';
   try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC));}catch(e){}
   S.credits=+a.credits||0;S.owned={};S.combos={};
   Object.keys(a.owned||{}).forEach(function(id){if(a.owned[id])S.owned[id]=true;});
   Object.keys(a.combos||{}).forEach(function(n){if(a.combos[n])S.combos[n]=true;});
   S.full=!!a.full;S.profile=!!a.profile;S.unlockAll=false;save();chrome();
 }
-function accLogout(){ACC=null;try{localStorage.removeItem(ACC_KEY);}catch(e){}S.credits=0;S.owned={};S.combos={};S.full=false;S.profile=false;save();chrome();render(route);}
+function accLogout(){ACC=null;try{localStorage.removeItem(ACC_KEY);}catch(e){}S.credits=0;S.owned={};S.combos={};S.full=false;S.profile=false;S.direction30='';save();chrome();render(route);}
 function gas(action,data){
   if(!NQ.GAS_URL)return Promise.reject(Error('missing GAS_URL'));
   return fetch(NQ.GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,data:data||{}})}).then(function(r){return r.json();});
@@ -2431,6 +2533,9 @@ function render(r){
     else if(route==='quiz-00')Q00.view();
     else if(route==='bat-dau')viewRouter();
     else if(route==='profile')viewProduct();
+    else if(route==='personal-review')viewReview();
+    else if(route==='trao-doi-30-phut')viewDirection();
+    else if(/^chuan-bi-PR[A-Z0-9]+-[a-z0-9]{32}$/.test(route)){var _p=route.split('-');viewPrep(_p[2],_p[3]);}
     else if(/^ho-so-mau-\d$/.test(route))v30sample(+route.slice(-1));
     else if(/^quiz-\d\d$/.test(route))viewQuiz(route.slice(5));
     else if(route==='ho-so')viewProfile();

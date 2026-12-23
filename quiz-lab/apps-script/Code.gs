@@ -79,7 +79,10 @@ const TABS = {
   Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail'],
   Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile'],
   Codes: ['email','code','expiresAt','used'],
-  Ledger: ['time','email','type','detail','creditsDelta','creditsAfter']
+  Ledger: ['time','email','type','detail','creditsDelta','creditsAfter'],
+  // Đăng ký 1-1. NOE đổi cột status bằng tay: MỚI → ĐÃ HẸN → HOÀN THÀNH, hoặc HỦY (khách được đăng ký lại)
+  Sessions: ['sessionId','createdAt','type','status','name','phone','email','role','topic','slots','price','paid','webinarBuyer','prepKey','prepAt',
+    'q1_vai_tro','q2_hoan_canh','q3_tinh_huong','q4_lap_lai','q5_tu_nhin_nhan','q6_da_thu','q7_mong_muon','shareConsent','sharedProfile','note']
 };
 function tab(name) {
   const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
@@ -170,7 +173,7 @@ function webinarBuyer(email, phone) {
   if (new Date() > new Date(CONFIG.WEBINAR_VOUCHER_END)) return false;
   return webinarGuest(email, phone);
 }
-/** Có vé webinar đã thanh toán không. Dùng để xác nhận quyền buổi 1-1 miễn phí. */
+/** Có vé webinar đã thanh toán không. */
 function webinarGuest(email, phone) {
   if (!CONFIG.WEBINAR_SHEET_ID || CONFIG.WEBINAR_SHEET_ID.indexOf('__') === 0) return false;
   const cache = CacheService.getScriptCache();
@@ -321,7 +324,7 @@ function quote(d) {
 }
 function accountOut(a) {
   const v = accountView(a);
-  v.webinar = webinarGuest(normEmail(v.email), normPhone(v.phone));
+  if (v.full) { const x = openSession('dinh-huong', normEmail(v.email), normPhone(v.phone)); v.direction = x ? String(x.v[3]) : ''; }
   return v;
 }
 function findOrder(by, value) {
@@ -486,7 +489,7 @@ function mailWrap(inner) {
 }
 function sendPaidEmail(email, name, label, amount, v) {
   const rights = [];
-  if (v.full) rights.push('Communication Deep Dive: Toàn bộ 19 Quiz');
+  if (v.full) rights.push('Communication Deep Dive: Toàn bộ 19 Quiz', 'Một buổi trao đổi định hướng cá nhân cùng NOE, 30 phút. Bạn đăng ký ở trang Hồ sơ khi muốn sử dụng');
   else if (v.profile) rights.push('Communication Profile: Quiz 01, 02, 03, 07 và 09');
   Object.keys(v.combos).forEach(function (n) { if (v.combos[n]) rights.push('Combo lộ trình ' + n); });
   rights.push('Số credit hiện có: ' + v.credits);
@@ -497,6 +500,88 @@ function sendPaidEmail(email, name, label, amount, v) {
       '<ul>' + rights.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '<p>Khi dùng thiết bị khác, bạn mở <a href="' + CONFIG.SITE_URL + '" style="color:#B84E24">' + CONFIG.SITE_URL.replace('https://', '') + '</a>, chọn <b>Đăng nhập</b> và nhập email này để nhận mã đăng nhập.</p>'),
     body: 'NOE đã nhận thanh toán ' + vnd(amount) + ' cho ' + label + '.\n' + rights.join('\n') + '\nĐăng nhập bằng email ' + email + ' tại ' + CONFIG.SITE_URL
+  });
+}
+
+// ============================================================
+// ĐĂNG KÝ 1-1
+//  - dinh-huong: 30 phút, tặng kèm Deep Dive. Bắt buộc đăng nhập và có quyền Deep Dive; mỗi khách một buổi.
+//  - personal-review: 60 phút, 990.000đ. Ai cũng đăng ký được, không cần Quiz. NOE hẹn lịch và hướng dẫn thanh toán bằng tay.
+// ============================================================
+const REVIEW_PRICE = 990000;
+/** Cắt độ dài và chặn công thức khi ghi vào Sheet */
+function cell(x, max) { const t = String(x == null ? '' : x).trim().slice(0, max || 300); return /^[=+\-@]/.test(t) ? "'" + t : t; }
+function openSession(type, email, phone) {
+  const data = rows('Sessions');
+  for (let i = data.length - 1; i >= 1; i--) {
+    const r = data[i];
+    if (r[2] !== type || /^HỦY/i.test(String(r[3]))) continue;
+    if (normEmail(r[6]) === email || (type === 'dinh-huong' && phone && normPhone(r[5]) === phone)) return { row: i + 1, v: r };
+  }
+  return null;
+}
+function bookSession(d) {
+  const type = d.type === 'dinh-huong' ? 'dinh-huong' : d.type === 'personal-review' ? 'personal-review' : '';
+  if (!type) return { success: false, error: 'Yêu cầu không hợp lệ.' };
+  let email = normEmail(d.email), name = cell(d.name, 120), phone = normPhone(d.phone);
+  if (type === 'dinh-huong') {
+    const a = d.token && findAccount('token', d.token);
+    if (!a) return { success: false, error: 'invalid_token' };
+    const v = accountView(a);
+    if (!v.full) return { success: false, error: 'not_eligible' };
+    email = normEmail(v.email);
+  }
+  if (!name) return { success: false, error: 'Bạn điền giúp NOE họ và tên nhé.' };
+  if (!/^0\d{9,10}$/.test(phone)) return { success: false, error: 'Số điện thoại chưa đúng.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
+  if (d.agree !== true) return { success: false, error: 'Bạn đánh dấu ô xác nhận giúp NOE nhé.' };
+  const res = withLock(function () {
+    const old = openSession(type, email, phone);
+    if (old && type === 'dinh-huong') return { success: false, error: 'already', status: String(old.v[3]) };
+    // Đã có yêu cầu Personal Review chưa xong: không tạo dòng thứ hai, cũng không lộ khóa của yêu cầu cũ
+    if (old && !/^HOÀN THÀNH/i.test(String(old.v[3]))) return { success: false, error: 'already', status: String(old.v[3]) };
+    const id = (type === 'dinh-huong' ? 'DH' : 'PR') + Date.now().toString(36).toUpperCase(), key = type === 'personal-review' ? newToken().slice(0, 32) : '';
+    const row = TABS.Sessions.map(function () { return ''; }), put = function (k, x) { row[TABS.Sessions.indexOf(k)] = x; };
+    put('sessionId', id); put('createdAt', new Date()); put('type', type); put('status', 'MỚI'); put('name', name); put('phone', "'" + phone); put('email', email);
+    put('role', cell(d.role, 80)); put('topic', cell(d.topic, 1500)); put('slots', cell(d.slots, 200));
+    put('price', type === 'personal-review' ? REVIEW_PRICE : 0); put('webinarBuyer', webinarGuest(email, phone) ? 'Có vé webinar: kiểm tra đã dùng buổi 30 phút chưa' : ''); put('prepKey', key);
+    tab('Sessions').appendRow(row);
+    return { success: true, sessionId: id, key: key };
+  });
+  if (res.success) { try { sessionEmails(type, name, email, phone, d, res); } catch (err) { Logger.log(err); } }
+  return res;
+}
+function sessionEmails(type, name, email, phone, d, res) {
+  const review = type === 'personal-review', title = review ? 'NOE Personal Review' : 'Buổi trao đổi định hướng 30 phút';
+  const link = CONFIG.SITE_URL + '/#chuan-bi-' + res.sessionId + '-' + res.key;
+  MailApp.sendEmail({
+    to: email, name: CONFIG.EMAIL_SENDER_NAME, replyTo: CONFIG.EMAIL_REPLY_TO, subject: 'NOE đã nhận đăng ký · ' + title,
+    htmlBody: mailWrap('<p>Chào ' + esc(name) + ',</p><p>NOE đã nhận đăng ký <b>' + esc(title) + '</b> của bạn. NOE sẽ liên hệ qua Zalo hoặc email để hẹn giờ' + (review ? ' và hướng dẫn thanh toán ' + vnd(REVIEW_PRICE) : '') + '.</p>' +
+      (review ? '<p>Trước buổi gặp, bạn dành khoảng 10–15 phút trả lời bảng câu hỏi để NOE chuẩn bị:</p><p><a href="' + link + '" style="color:#B84E24">Mở bảng câu hỏi chuẩn bị</a></p><p>Đường dẫn này dành riêng cho bạn, vui lòng không chuyển tiếp.</p>' : '')),
+    body: 'NOE đã nhận đăng ký ' + title + '. NOE sẽ liên hệ qua Zalo hoặc email để hẹn giờ.' + (review ? '\nBảng câu hỏi chuẩn bị: ' + link : '')
+  });
+  MailApp.sendEmail({ to: CONFIG.EMAIL_REPLY_TO, name: CONFIG.EMAIL_SENDER_NAME, subject: 'Đăng ký mới · ' + title + ' · ' + name,
+    body: [res.sessionId, name, phone, email, 'Vai trò: ' + (d.role || ''), 'Giờ phù hợp: ' + (d.slots || ''), 'Muốn trao đổi: ' + (d.topic || ''), 'Xem tab Sessions trong Sheet.'].join('\n') });
+}
+/** Bảng câu hỏi chuẩn bị: chỉ mở được bằng mã và khóa riêng trong email */
+function prepSession(d) {
+  const id = String(d.sessionId || ''), key = String(d.key || '');
+  if (!id || key.length < 32) return { success: false, error: 'invalid_link' };
+  return withLock(function () {
+    const data = rows('Sessions'), S = TABS.Sessions;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) !== id || String(data[i][S.indexOf('prepKey')]) !== key) continue;
+      if (/^(HỦY|HOÀN THÀNH)/i.test(String(data[i][3]))) return { success: false, error: 'closed' };
+      if (d.check) return { success: true, done: !!data[i][S.indexOf('prepAt')] };
+      const a = Array.isArray(d.answers) ? d.answers : [], q = S.indexOf('q1_vai_tro'), share = d.shareConsent === true;
+      const out = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return cell(a[n], 3000); });
+      if (!out[2] || !out[6]) return { success: false, error: 'missing' };
+      const sh = tab('Sessions');
+      sh.getRange(i + 1, q + 1, 1, 9).setValues([out.concat([share ? 'Đồng ý' : 'Không', share ? cell(d.sharedProfile, 20000) : ''])]);
+      sh.getRange(i + 1, S.indexOf('prepAt') + 1).setValue(new Date());
+      return { success: true };
+    }
+    return { success: false, error: 'invalid_link' };
   });
 }
 
@@ -513,6 +598,8 @@ function doPost(e) {
     switch (b.action) {
       case 'createOrder': return json(createOrder(b.data || {}));
       case 'quote': return json(quote(b.data || {}));
+      case 'bookSession': return json(bookSession(b.data || {}));
+      case 'prepSession': return json(prepSession(b.data || {}));
       case 'requestCode': return json(requestCode(b.data || {}));
       case 'verifyCode': return json(verifyCode(b.data || {}));
       case 'account': return json(getAccount(b.data || {}));

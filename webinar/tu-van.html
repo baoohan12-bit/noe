@@ -29,13 +29,13 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
 <header class="top"><a href="/"><img src="/logo.png" alt="NOE"></a></header>
 <main class="wrap"><div class="card">
 <div id="formbox">
- <p class="eyebrow" id="eb">Đọc kết quả 1-1 · 60 phút · 990.000đ</p>
- <h1 id="tt">Tìm hiểu chương trình đồng hành cùng NOE</h1>
- <p class="lead" id="ld">Nếu điều bạn muốn cải thiện phức tạp hơn một Quiz, hoặc bạn muốn có người đồng hành theo một lộ trình, bạn để lại vài thông tin dưới đây. NOE sẽ liên hệ để hẹn một buổi trao đổi ngắn.</p>
+ <p class="eyebrow" id="eb">Buổi trao đổi định hướng · 30 phút</p>
+ <h1 id="tt">Trao đổi định hướng cá nhân cùng NOE</h1>
+ <p class="lead" id="ld">Buổi trao đổi giúp bạn nhìn lại những khó khăn hiện tại trong giao tiếp, xác định điều muốn phát triển và chọn hướng đi tiếp theo.</p>
  <div class="is">
-  <p id="la"><b>Buổi này là:</b> Một buổi trao đổi 30 phút về nhu cầu, mục tiêu của bạn và cùng xem chương trình chuyên sâu có phù hợp không.</p>
-  <p id="phi"><b>Chi phí:</b> 990.000đ, được khấu trừ toàn bộ vào học phí nếu bạn tham gia chương trình của NOE trong vòng 14 ngày sau buổi này. Bạn báo trước ít nhất 24 giờ nếu muốn đổi lịch hoặc hủy và nhận lại phí. Khách đã tham dự webinar có buổi trao đổi 30 phút miễn phí.</p>
-  <p><b>Buổi này không phải:</b> Một phiên coaching hay trị liệu.</p>
+  <p id="la"><b>Buổi này là:</b> 30 phút lắng nghe nhu cầu, tìm hiểu bối cảnh công việc và gợi ý hướng phát triển phù hợp với bạn.</p>
+  <p id="phi"><b>Chi phí:</b> Miễn phí cho khách đã tham dự webinar của NOE, mỗi khách một buổi. NOE đối chiếu email hoặc số điện thoại mua vé rồi mới hẹn giờ.</p>
+  <p><b>Buổi này không phải:</b> Một phiên phân tích hồ sơ chuyên sâu, coaching hay trị liệu.</p>
  </div>
  <p class="hint" id="ht" style="margin-top:12px">Form gồm 2 trang, khoảng 5 phút. Câu trả lời càng cụ thể, buổi trao đổi càng đi thẳng vào điều bạn cần.</p>
 
@@ -201,36 +201,28 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
  <div class="check">✓</div>
  <p class="eyebrow">Đã nhận đăng ký</p>
  <h1>Cảm ơn bạn đã gửi thông tin</h1>
- <div id="book"><p class="lead">Còn một bước cuối: Bạn chọn khung giờ phù hợp để trao đổi cùng NOE.</p><a class="btn" id="bk" href="#" style="text-decoration:none;text-align:center;margin-bottom:26px">Chọn giờ trao đổi →</a></div>
  <p class="lead" id="wait">NOE sẽ đọc kỹ những gì bạn chia sẻ và liên hệ qua Zalo hoặc email trong khung giờ bạn chọn để hẹn buổi trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.</p>
  <p class="lead">Cần trao đổi sớm hơn, bạn nhắn NOE qua Zalo <a href="https://zalo.me/0342580741">0342 580 741</a>.</p>
 </div>
 </div></main>
 <script>
+// Trang này chỉ nhận đăng ký 30 phút của khách webinar. Khách khác sang NOE Personal Review trên Quiz Lab.
+if((new URLSearchParams(location.search).get('from')||'').indexOf('webinar')<0)location.replace('https://quiz.noe.com.vn/#personal-review');
 (function(){
  var C=window.NOE_PAY||{}, f=document.getElementById('f'), btn=document.getElementById('go');
  var qs=new URLSearchParams(location.search), utm=qs.get('utm_content')||qs.get('utm_source')||sessionStorage.getItem('noe_utm')||'';
  if(qs.get('from')==='webinar'){document.getElementById('src').selectedIndex=1;}
  // Khách đến từ Quiz: form một trang, 5 mục. Phần còn lại NOE hỏi trực tiếp trong buổi trao đổi.
- var from=qs.get('from')||'', NGAN=from.indexOf('quiz')===0, FREE=from.indexOf('webinar')>=0, $=function(i){return document.getElementById(i);};
- // Miễn phí chỉ dành cho khách webinar. Khách khác: NOE báo phí trước, chưa mở lịch để tự đặt.
- if(FREE){$('eb').textContent='Trao đổi tư vấn 1-1 · Miễn phí';$('phi').innerHTML='<b>Chi phí:</b> Miễn phí cho khách đã tham dự webinar của NOE. NOE đối chiếu email hoặc số điện thoại mua vé trước buổi trao đổi.';}
+ var from=qs.get('from')||'', NGAN=from.indexOf('quiz')===0, $=function(i){return document.getElementById(i);};
  if(NGAN){
   document.body.classList.add('ngan');
   $('tt').textContent='Trao đổi 30 phút cùng NOE';
   $('ld').textContent='Bạn vừa có thêm một góc nhìn về cách mình giao tiếp. Nếu muốn trò chuyện kỹ hơn về một tình huống cụ thể, bạn để lại vài thông tin để NOE chuẩn bị trước cho buổi trao đổi.';
-  $('ht').textContent='Form ngắn, khoảng 2 phút.'+(!FREE?' Sau khi gửi, NOE liên hệ để hướng dẫn thanh toán và hẹn giờ.':C.BOOKING_URL?' Sau khi gửi, bạn chọn khung giờ phù hợp với mình.':'');
+  $('ht').textContent='Form ngắn, khoảng 2 phút.'+' Sau khi gửi, NOE đối chiếu vé rồi liên hệ để hẹn giờ.';
   $('slotNgan').append($('boxRole'),$('boxOk')); $('next').textContent='Gửi đăng ký →';
   $('wait').textContent='NOE sẽ đọc kỹ những gì bạn chia sẻ và liên hệ qua Zalo hoặc email để hẹn giờ trao đổi. Một email xác nhận cũng đang trên đường đến hộp thư của bạn.';
  }
- if(!FREE)$('wait').textContent='NOE sẽ đọc kỹ những gì bạn chia sẻ, rồi liên hệ qua Zalo hoặc email để hướng dẫn thanh toán và hẹn giờ.';
- if(!FREE){
-  $('tt').textContent='Đọc kết quả 1-1 cùng NOE';
-  $('ld').textContent='Bạn có thể mang kết quả Quiz và một tình huống mình còn băn khoăn đến buổi này. Bạn để lại vài thông tin để NOE chuẩn bị trước.';
-  $('la').innerHTML='<b>Buổi này là:</b> 60 phút cùng NOE đọc kết quả Quiz của bạn, nhìn lại một tình huống thật và chọn hướng thực hành phù hợp.';
-  $('ok').nextSibling.textContent='Mình hiểu buổi đọc kết quả có phí 990.000đ, không phải một phiên coaching hay trị liệu, và đồng ý để NOE liên hệ qua Zalo hoặc email.';
- }
- if(FREE&&/^https:\/\/calendar\.(google\.com|app\.google)\//.test(C.BOOKING_URL||'')){$('bk').href=C.BOOKING_URL;$('book').style.display='block';$('wait').style.display='none';}
+ // Không mở lịch tự đặt chỉ dựa vào đường dẫn: NOE đối chiếu vé rồi hẹn giờ
  var rid='TV'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
  var g=function(id){return document.getElementById(id).value.trim();};
  function vals(id){return [].slice.call(document.querySelectorAll('#'+id+' input:checked')).map(function(i){return i.value;}).join(', ');}
@@ -261,7 +253,7 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
  async function guiNgan(d){
   if(!g('role')) return show('err1','Bạn chọn giúp NOE vai trò hiện tại nhé.');
   if(!$('ok').checked) return show('err1','Bạn đánh dấu ô xác nhận giúp NOE nhé.');
-  Object.assign(d,{role:g('role'),source:'NOE Quiz Lab',budget:'Hỏi khi trao đổi',slots:FREE?(C.BOOKING_URL?'Khách tự đặt lịch':'NOE liên hệ hẹn giờ'):'Đọc kết quả 60 phút · 990.000đ · NOE liên hệ thanh toán và hẹn giờ',quiz:from.indexOf('quiz-02')===0?'Đã làm Quiz 02':''});
+  Object.assign(d,{role:g('role'),source:'NOE Quiz Lab',budget:'Hỏi khi trao đổi',slots:'Khách webinar 30 phút · NOE đối chiếu vé rồi hẹn giờ',quiz:from.indexOf('quiz-02')===0?'Đã làm Quiz 02':''});
   var b=$('next'); b.disabled=true; b.textContent='Đang gửi...';
   try{ xong(await send(d,'Hoàn tất')); }
   catch(x){ show('err1','Chưa gửi được đăng ký. Bạn thử lại sau ít phút, hoặc nhắn NOE qua Zalo '+(C.ZALO||'0342 580 741')+'.'); b.disabled=false; b.textContent='Gửi đăng ký →'; }
