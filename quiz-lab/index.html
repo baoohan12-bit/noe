@@ -1647,12 +1647,20 @@ function v32card(f){return '<div class="v32-act"><div class="eyebrow">Một vi�
 function v32find(f,n){return '<article class="v32-f" data-insight="'+esc(f.id)+'"><h3>'+(n?'<span>'+n+'</span>':'')+esc(f.title)+'</h3><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p>'+(f.turn?'<p class="v33-turn">'+esc(f.turn)+'</p>':'')+(f.lim?'<p class="v32-lim">'+esc(f.lim)+'</p>':'')+v32card(f)+v32src(f.ev)+'</article>';}
 
 
+
+function v32use(R){
+  var b=v32max(R.B)[0],a=v32max(R.A).slice(-1)[0];
+  if(b&&v21lv(b.mean)==='high')return 'Bạn ghi nhận mình tự tin nhất khi '+V32_B[b.key].w+' ('+v32s(b.mean)+'). Có thể xem điều gì ở đó đang giúp mình, rồi mang điều ấy sang một nơi khó hơn một chút.';
+  if(a&&v21lv(a.mean)==='low')return 'Nơi bạn ghi nhận ít e ngại nhất là '+V32_A[a.key].w+' ('+v32s(a.mean)+'). Đây có thể là nơi phù hợp để thử một cách nói mới trước.';
+  return 'Câu trả lời chưa cho thấy nơi nào nổi rõ để dựa vào. Điều này không có nghĩa bạn thiếu thế mạnh, chỉ là các hoàn cảnh trong bài khá gần nhau.';
+}
 function v32result02(m,q,rec){
   var R=v32q02(rec),f=R.list[0],g=R.list[1],demo=safeDatasetDemo(rec),sk=v32lead();
   var head='<section style="padding-top:20px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">&larr; '+esc(LO[m.lo_trinh-1].ten)+'</button></div><div class="quiz"><div class="qhead"><div class="t"><b>Kết quả · Quiz '+QN(m.id)+'</b><small>'+esc(v32ac(m.ten))+' · '+esc(noePDate(rec.ts))+'</small></div><span class="chip done">'+(demo?'Dữ liệu mẫu':'Đã lưu')+'</span></div><div class="qbody"><div class="result v32">';
   if(!f){app.innerHTML=head+'<h1 class="v32-h">Chưa đủ dữ liệu</h1><p>Còn câu chưa được trả lời nên NOE chưa thể diễn giải kết quả này.</p><div><button class="btn btn-dark" type="button" id="revRedo">Làm lại Quiz</button></div></div></div></div></section>';document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});return;}
   app.innerHTML=head+'<div id="noeChoiceFindings"><div class="eyebrow">Điều câu trả lời của bạn cho thấy</div><h1 class="v32-h">'+esc(f.title)+'</h1><div class="v32-body"><p>'+esc(f.obs)+'</p><p>'+esc(f.mean)+'</p><p class="v32-lim">'+esc(f.lim)+'</p></div>'+v32card(f)+v32src(f.ev)+'</div>'+
    (g?'<div class="v32-second"><div class="eyebrow">Một điều nữa đáng xem</div>'+v32find(g)+'</div>':'')+
+   v42use(v32use(R))+
    '<div class="v32-map"><div class="eyebrow">Toàn bộ kết quả theo hoàn cảnh</div><div class="grid g2"><div><b>Mức e ngại</b><p class="note">Càng cao, bạn càng thấy căng khi ở hoàn cảnh đó.</p><div class="bars">'+v21bars(R.A)+'</div></div><div><b>Mức tự tin</b><p class="note">Càng cao, bạn càng tin mình nói được điều cần nói.</p><div class="bars">'+v21bars(R.B)+'</div></div></div><p class="note">Hai thang hỏi hai điều khác nhau nên không cộng hay trừ với nhau.</p>'+v32ac(guessNote(m,q,rec))+'</div>'+
    '<div class="card v32-next"><h3>Nếu muốn hiểu rõ hơn</h3><p>'+esc(sk)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+['03','01'].filter(function(i){return !S.results[i];}).map(function(i){return '<button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+i+'">Xem Quiz '+QN(i)+'</button>';}).join('')+(v30hasProfile()?'':'<button class="btn btn-ghost btn-sm" type="button" data-go="profile">Xem Communication Profile</button>')+'</div></div>'+
    '<div class="keep"><span>'+(demo?'Đây là dữ liệu mẫu.':'Kết quả được lưu trên trình duyệt này.')+'</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" id="revCopy">Sao chép kết quả</button><button class="btn btn-ghost btn-sm" type="button" id="revRedo">Làm lại</button><button class="btn btn-outline btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button></span></div>'+
