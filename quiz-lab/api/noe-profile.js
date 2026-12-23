@@ -136,9 +136,9 @@ async function write(p, list, errs) {
 async function review(p, list) {
   const r = await call(REVIEW, 'BẰNG CHỨNG\n===\n' + evText(p) + '\n===\n\nBẢN NHÁP\n===\n' + JSON.stringify({ angles: list.map((x, i) => Object.assign({ angle: i + 1 }, x)) }) + '\n===');
   if (!Array.isArray(r.issues)) throw new Error('lượt kiểm tra ngữ nghĩa không hợp lệ');
-  const all = norm(JSON.stringify(list));
+  const cut = x => norm(s(x, 300)).replace(/[.…]+$/, '').slice(0, 60), text = list.map(x => norm(JSON.stringify(x)));
   // Chỉ chặn lỗi rõ ràng, chỉ đúng vào một câu có trong bản nháp
-  return r.issues.slice(0, 12).filter(x => x && x.clear === true && +x.angle >= 1 && +x.angle <= list.length && all.includes(norm(s(x.sentence, 300)).replace(/[.…]+$/, '').slice(0, 60))).map(x => ({ angle: +x.angle || 0, type: TYPES.includes(x.type) ? x.type : 'khac', msg: '[' + s(x.type, 20) + '] ' + s(x.sentence, 300) + ' (' + s(x.why, 160) + ')' }));
+  return r.issues.slice(0, 12).filter(x => x && x.clear === true && +x.angle >= 1 && +x.angle <= list.length && cut(x.sentence) && text.some(t => t.includes(cut(x.sentence)))).map(x => ({ q: cut(x.sentence), angle: text[+x.angle - 1].includes(cut(x.sentence)) ? +x.angle : text.findIndex(t => t.includes(cut(x.sentence))) + 1, type: TYPES.includes(x.type) ? x.type : 'khac', msg: '[' + s(x.type, 20) + '] ' + s(x.sentence, 300) + ' (' + s(x.why, 160) + ')' }));
 }
 const ERR = { invalid_token: 'Phiên đăng nhập đã hết. Bạn đăng nhập lại giúp NOE nhé.', locked: 'Góc đọc thêm do AI viết dành cho tài khoản có Communication Profile.', daily_limit: 'Hôm nay đã dùng hết số lượt. Bạn thử lại vào ngày mai nhé.', fail: 'Chưa viết được góc đọc thêm đạt yêu cầu.' };
 const PATH = { '01': 1, '03': 1, '09': 2, '11': 3 };
@@ -166,6 +166,8 @@ module.exports = async function handler(req, res) {
         list = draft; errs = hard.concat(soft); if (preview) log.push({ sec: sec(), errs, list });
         // Giữ riêng những góc không có lỗi ở cả hai lớp
         const ok = errs.some(e => !e.angle) ? [] : draft.filter((x, n) => !errs.some(e => e.angle === n + 1));
+        // Góc giữ từ lượt trước mà lượt sau phát hiện lỗi ở đúng câu ấy thì cũng phải bỏ
+        best = best.filter(x => !soft.some(e => norm(JSON.stringify(x)).includes(e.q)));
         if (ok.length > best.length) best = ok;
         if (!errs.length) break;
       } catch (e) { console.error('noe-profile', e.message); if (preview) log.push({ sec: sec(), error: e.message }); }
