@@ -2308,8 +2308,40 @@ function v49risk(s){
   s.forEach(function(x){var v=w(x);if(v>m){m=v;b=x;}});return b;
 }
 
-function v49cut(t){var k=v38sent(t).filter(function(x){return !v49bad(x);});return k.length?k.join(' '):'Khi cần rút ngắn, bớt câu lặp ý trước và giữ lại rủi ro quan trọng.';}
-function v49bad(x){x=x.toLowerCase();return /rủi ro|hạn chế|giới hạn/.test(x)&&/(bỏ|cắt|lược|giảm|rút|bớt|gọn)/.test(x)&&!/(không|đừng|chưa) (nên |thể )?(bỏ|cắt|lược|bớt|rút)|(giảm|hạn chế) rủi ro|giảm thiểu|giữ (lại |nguyên )?(phần |câu |ý )?(nói về )?rủi ro/.test(x);}
+var LOC_TT='(?:rủi ro|nguy cơ|mặt hạn chế|điểm hạn chế|điều kiện|ngoại lệ|giới hạn|hạn chế|thời hạn|hạn chót|cảnh báo|lưu ý an toàn|tác dụng phụ|giả định|(?:điều|chỗ|ý|phần|việc|số liệu|con số|dữ kiện)? ?(?:chưa chắc(?: chắn)?|chưa (?:được )?(?:xác minh|kiểm chứng|xác nhận)|ước chừng|còn bỏ ngỏ))';
+var LOC_BO='(?:lược bỏ|cắt bỏ|loại bỏ|gạch bỏ|bỏ bớt|cắt bớt|rút bớt|lược bớt|giảm bớt|bỏ hẳn|bỏ đi|cắt đi|xóa|xoá|bỏ|cắt|lược|gạch|bớt|lướt qua)';
+var LOC_DEM='(?:(?:phần|câu|đoạn|ý|các|những|một|hai|vài|chi tiết|nội dung|thông tin|toàn bộ|cả|nói|nêu|viết|kể|nhắc|về|là|và|của|bạn|lo|dòng|từ|mục|danh sách|lời|chỗ|ở|ra|, ) ?)*';
+function locCau(t){return String(t||'').match(/[^.!?…]+(?:[.!?…]+["”’)]*|$)/g)||[];}
+function locXau(c){
+  var x=' '+c.toLowerCase().replace(/[“”"«»()\[\],;:.!?…]+/g,' , ').replace(/\s+/g,' ')+' ',m,W='(?=[ ,])';
+  if(/(câu|ý|chỗ|phần|đoạn|chi tiết)( nào)? (bị )?(lặp|trùng)/.test(x)&&!/ (và|cùng|lẫn) (cả )?(phần |câu |ý )?(rủi ro|điều kiện|giới hạn)/.test(x))return false;
+  
+  var re=new RegExp(' '+LOC_BO+' (?:(?:(?!giữ|để|cho|thêm|nêu)[^ ,]+ ){1,6}(?:và|cùng|lẫn) (?!giữ|thêm|nêu rõ|để))?'+LOC_DEM+LOC_TT+W,'g');
+  while((m=re.exec(x))){
+    var tr=x.slice(0,m.index+1),sau=x.slice(m.index+m[0].length);
+    if(/(không|đừng|chưa|tránh|chớ|khó)( nên| thể| cần| được| phải| hề)?( vì \S+ \S+ mà)? $/.test(tr)||/(không|đừng|tránh) [^,]{0,24}$/.test(tr))continue;             
+    if(/^ (sót|lỡ|qua|quên)/.test(x.slice(m.index+1+(m[0].match(new RegExp('^ '+LOC_BO))||[''])[0].length-1)))continue;
+    if(/(^|[ ,])(nếu|khi|lúc|việc|bài|đoạn này|câu này|bản này|bạn đã|bạn đang) ([^,]{0,16} )?$/.test(tr)&&!/(khi|nếu|lúc) (cần|muốn|phải|nói|viết)[^,]*$/.test(tr)&&/(sẽ|có thể|khiến|làm|dễ|thì|nên) /.test(sau))continue; 
+    return true;
+  }
+  
+  re=new RegExp(LOC_TT+'(?= )','g');
+  while((m=re.exec(x))){
+    var s=x.slice(m.index+m[0].length).split(' , ').slice(0,2).join(' , ');
+    if(/^( [^ ,]+){0,6}(?: ,)? (?:có thể|nên|thì|hãy|tạm|cứ|bạn)( (tạm|được|nên|hãy|có thể))* (lược bỏ|cắt bỏ|loại bỏ|bỏ|cắt|lược|gạch|xóa|bớt|gỡ|để (sau|dành|lại (sau|dịp|lần)|(sang |cho )?(dịp|lần|buổi) (khác|sau)))/.test(s)&&!/(đừng|không) (nên )?(bỏ|cắt)/.test(s))return true;
+    if(/^( [^ ,]+){0,4} (không|chưa) (cần|nhất thiết|phải)( phải)? (nêu|nói|nhắc|viết|có|đưa|kể)/.test(s))return true;
+  }
+  re=new RegExp(' (không cần|chưa cần|không nhất thiết|khỏi|tạm chưa|chưa nên|không nên) (phải )?(nêu|nói|nhắc|viết|đưa|kể)( đến| tới| ra| về| thêm)? '+LOC_DEM+LOC_TT+W,'g');
+  if((m=re.exec(x))&&!/ (như|dưới dạng|thành|là) /.test(x.slice(m.index+m[0].length).split(' , ')[0]))return true;
+  if(new RegExp(' để (dành )?'+LOC_DEM+LOC_TT+'( [^ ,]+){0,3} (cho |sang |vào )?(sau|dịp khác|lần sau|buổi sau|lần khác)'+W).test(x))return true;
+  if(new RegExp(' (gọn|ngắn|nhẹ|dễ nghe|thuyết phục)[^,]* (hơn )?(khi|nếu) (không có|thiếu|bỏ|cắt) '+LOC_DEM+LOC_TT).test(x))return true;
+  if(new RegExp(LOC_TT+' (thì )?để [^,]{2,24} tự (hỏi|nêu|tìm)').test(x))return true;
+  return false;
+}
+function locKhuyen(t,thay){
+  var c=locCau(t),k=c.filter(function(x){return !locXau(x);});
+  return k.length===c.length?String(t||''):k.join('').trim()||thay||'';
+}
 function v49rev(t,src){
   var W=function(x){return x.toLowerCase().replace(/[^a-zà-ỹđ0-9\s]/g,' ').split(/\s+/).filter(function(y){return y.length>1;});},S0=v38sent(src).map(W),stop='em tôi mình sẽ và cho anh chị để thì là của với một các đã được ạ này đó khi nếu trong trên từ có không cần bạn nhóm vẫn'.split(' ');
   return v38sent(t).map(function(x){
@@ -2335,7 +2367,7 @@ function v38top(rec,id){
       v38act(C.a[0],C.a[1])+paper+
       (!w.consent?'<div><button type="button" class="btn btn-dark btn-sm" id="noeV15Improve">Xem lại bài và chọn gửi để nhận phản hồi</button></div>':'')+'</div>';
   }
-  if(id==='12')fb=Object.assign({},fb,{next_step:fb.next_step?v49cut(fb.next_step):'',revised_example:fb.revised_example?v49rev(fb.revised_example,t):''});
+  if(id==='12')fb=Object.assign({},fb,{next_step:fb.next_step?locKhuyen(fb.next_step,'Khi cần rút ngắn, bớt câu lặp ý trước và giữ lại rủi ro quan trọng.'):'',revised_example:fb.revised_example?v49rev(fb.revised_example,t):''});
   var g=(fb.strengths||[]).filter(function(x){return x&&inn(x.quote)&&x.analysis;})[0],b=(fb.improvements||[]).filter(function(x){return x&&x.analysis;})[0],
     cr=(fb.criteria||[]).filter(function(c){return c&&V30_ST.indexOf(c.status)>=0;}),bq=b&&norm38(b.quote),
     weak=(b&&cr.find(function(c){return c.status!==V30_ST[0]&&c.quote&&bq&&(norm38(c.quote).indexOf(bq)>=0||bq.indexOf(norm38(c.quote))>=0);}))||cr.find(function(c){return c.status===V30_ST[2];})||cr.find(function(c){return c.status===V30_ST[1];}),T=id==='12'?weak&&V38_T12[weak.name]||V38_OK12:weak&&V38_T[weak.name]||V38_OK;
@@ -3015,6 +3047,7 @@ function accApply(a){
 }
 function accLogout(){ACC=null;NG.have={'02':1};NG.deny={};NG.err='';try{localStorage.removeItem(ACC_KEY);}catch(e){}S.credits=0;S.creditsOld=0;S.owned={};S.combos={};S.full=false;S.profile=false;S.direction30='';save();chrome();render(route);}
 function gas(action,data){
+  if(NQ.KHOA_GHI&&/^(createOrder|bookSession|prepSession)$/.test(action))return Promise.resolve({success:false,error:'Bản xem trước chưa nối hệ thống thử, nên chưa tạo đơn hoặc lịch hẹn.'});
   if(!NQ.GAS_URL)return Promise.reject(Error('missing GAS_URL'));
   return fetch(NQ.GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,data:data||{}})}).then(function(r){return r.json();});
 }

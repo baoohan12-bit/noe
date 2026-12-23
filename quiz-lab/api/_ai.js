@@ -62,6 +62,68 @@ function buildPrompt(quizId, mode, b) {
     (assess ? '\nThêm hai trường: "assessment_status" là "sufficient" khi bài viết đủ nội dung để nhận xét theo tiêu chí, hoặc "insufficient" khi bài quá ngắn, lạc đề hay thiếu thông tin chính; "clarifying_question" là một câu hỏi gợi ý người viết bổ sung điều còn thiếu (để chuỗi rỗng khi sufficient). Khi insufficient, chỉ viết headline và overall giải thích nhẹ nhàng còn thiếu gì, để strengths và improvements là mảng rỗng, các trường còn lại là chuỗi rỗng; không đoán thay người viết.' : '');
 }
 
+/* Lọc lời khuyên bỏ thông tin quan trọng (rủi ro, giới hạn, điều kiện, thời hạn, điều chưa chắc) để bài ngắn hơn.
+   Chỉ bỏ câu khi động từ "bỏ" nhắm thẳng vào thông tin ấy. Khuyên viết gọn mà vẫn giữ ý thì để nguyên. */
+var LOC_TT='(?:rủi ro|nguy cơ|mặt hạn chế|điểm hạn chế|điều kiện|ngoại lệ|giới hạn|hạn chế|thời hạn|hạn chót|cảnh báo|lưu ý an toàn|tác dụng phụ|giả định|(?:điều|chỗ|ý|phần|việc|số liệu|con số|dữ kiện)? ?(?:chưa chắc(?: chắn)?|chưa (?:được )?(?:xác minh|kiểm chứng|xác nhận)|ước chừng|còn bỏ ngỏ))';
+var LOC_BO='(?:lược bỏ|cắt bỏ|loại bỏ|gạch bỏ|bỏ bớt|cắt bớt|rút bớt|lược bớt|giảm bớt|bỏ hẳn|bỏ đi|cắt đi|xóa|xoá|bỏ|cắt|lược|gạch|bớt|lướt qua)';
+var LOC_DEM='(?:(?:phần|câu|đoạn|ý|các|những|một|hai|vài|chi tiết|nội dung|thông tin|toàn bộ|cả|nói|nêu|viết|kể|nhắc|về|là|và|của|bạn|lo|dòng|từ|mục|danh sách|lời|chỗ|ở|ra|, ) ?)*';
+function locCau(t){return String(t||'').match(/[^.!?…]+(?:[.!?…]+["”’)]*|$)/g)||[];}
+function locXau(c){
+  var x=' '+c.toLowerCase().replace(/[“”"«»()\[\],;:.!?…]+/g,' , ').replace(/\s+/g,' ')+' ',m,W='(?=[ ,])';
+  if(/(câu|ý|chỗ|phần|đoạn|chi tiết)( nào)? (bị )?(lặp|trùng)/.test(x)&&!/ (và|cùng|lẫn) (cả )?(phần |câu |ý )?(rủi ro|điều kiện|giới hạn)/.test(x))return false;
+  // a) Bỏ + thông tin quan trọng
+  var re=new RegExp(' '+LOC_BO+' (?:(?:(?!giữ|để|cho|thêm|nêu)[^ ,]+ ){1,6}(?:và|cùng|lẫn) (?!giữ|thêm|nêu rõ|để))?'+LOC_DEM+LOC_TT+W,'g');
+  while((m=re.exec(x))){
+    var tr=x.slice(0,m.index+1),sau=x.slice(m.index+m[0].length);
+    if(/(không|đừng|chưa|tránh|chớ|khó)( nên| thể| cần| được| phải| hề)?( vì \S+ \S+ mà)? $/.test(tr)||/(không|đừng|tránh) [^,]{0,24}$/.test(tr))continue;             // không bỏ, tránh bỏ
+    if(/^ (sót|lỡ|qua|quên)/.test(x.slice(m.index+1+(m[0].match(new RegExp('^ '+LOC_BO))||[''])[0].length-1)))continue;
+    if(/(^|[ ,])(nếu|khi|lúc|việc|bài|đoạn này|câu này|bản này|bạn đã|bạn đang) ([^,]{0,16} )?$/.test(tr)&&!/(khi|nếu|lúc) (cần|muốn|phải|nói|viết)[^,]*$/.test(tr)&&/(sẽ|có thể|khiến|làm|dễ|thì|nên) /.test(sau))continue; // nói hệ quả của việc bỏ
+    return true;
+  }
+  // b) Thông tin quan trọng + có thể bỏ / để dành / không cần nêu
+  re=new RegExp(LOC_TT+'(?= )','g');
+  while((m=re.exec(x))){
+    var s=x.slice(m.index+m[0].length).split(' , ').slice(0,2).join(' , ');
+    if(/^( [^ ,]+){0,6}(?: ,)? (?:có thể|nên|thì|hãy|tạm|cứ|bạn)( (tạm|được|nên|hãy|có thể))* (lược bỏ|cắt bỏ|loại bỏ|bỏ|cắt|lược|gạch|xóa|bớt|gỡ|để (sau|dành|lại (sau|dịp|lần)|(sang |cho )?(dịp|lần|buổi) (khác|sau)))/.test(s)&&!/(đừng|không) (nên )?(bỏ|cắt)/.test(s))return true;
+    if(/^( [^ ,]+){0,4} (không|chưa) (cần|nhất thiết|phải)( phải)? (nêu|nói|nhắc|viết|có|đưa|kể)/.test(s))return true;
+  }
+  re=new RegExp(' (không cần|chưa cần|không nhất thiết|khỏi|tạm chưa|chưa nên|không nên) (phải )?(nêu|nói|nhắc|viết|đưa|kể)( đến| tới| ra| về| thêm)? '+LOC_DEM+LOC_TT+W,'g');
+  if((m=re.exec(x))&&!/ (như|dưới dạng|thành|là) /.test(x.slice(m.index+m[0].length).split(' , ')[0]))return true;
+  if(new RegExp(' để (dành )?'+LOC_DEM+LOC_TT+'( [^ ,]+){0,3} (cho |sang |vào )?(sau|dịp khác|lần sau|buổi sau|lần khác)'+W).test(x))return true;
+  if(new RegExp(' (gọn|ngắn|nhẹ|dễ nghe|thuyết phục)[^,]* (hơn )?(khi|nếu) (không có|thiếu|bỏ|cắt) '+LOC_DEM+LOC_TT).test(x))return true;
+  if(new RegExp(LOC_TT+' (thì )?để [^,]{2,24} tự (hỏi|nêu|tìm)').test(x))return true;
+  return false;
+}
+function locKhuyen(t,thay){
+  var c=locCau(t),k=c.filter(function(x){return !locXau(x);});
+  return k.length===c.length?String(t||''):k.join('').trim()||thay||'';
+}
+/* Bản viết lại đã mất ý quan trọng nào của bài gốc: nhắc người viết giữ lại, không tự sửa bài */
+function locThieu(goc,moi){
+  var tu=function(x){return x.toLowerCase().replace(/[^a-zà-ỹđ0-9%\s]/g,' ').split(/\s+/).filter(function(y){return y.length>1&&' em anh chị tôi mình bạn là và của thì mà cho với có không được sẽ này đó khi nếu một các những trong để vì ở ra lại cũng còn rất ạ nên như từ đến về phải hay '.indexOf(' '+y+' ')<0;});},M={};
+  tu(moi).forEach(function(y){M[y]=1;});
+  return locCau(goc).filter(function(c){
+    var x=c.toLowerCase();
+    if(!/rủi ro|nguy cơ|điều kiện|(^|[ ,])nếu .*(dừng|quay lại|hủy|ngừng)|chưa (đo|kiểm|xác minh|xác nhận|chắc|gồm|trừ|có số liệu)|ước chừng|giả định|không có nghĩa|ngoại lệ|chỉ (đúng|áp dụng|nói về)|em (lo|ngại|e) (là|rằng)|trước ngày|hạn chót|hết hạn/.test(x))return false;
+    var w=tu(c);return w.length>=4&&w.filter(function(y){return M[y];}).length/w.length<0.4;
+  }).map(function(c){return c.trim();}).slice(0,2);
+}
+
+const GON = 'Khi cần rút ngắn, bớt câu lặp ý trước và giữ lại rủi ro, giới hạn, điều kiện quan trọng.';
+/* Áp cho mọi Quiz có phản hồi AI. Nhật ký chỉ ghi số câu đã bỏ, không ghi nội dung. */
+function guard(f, text) {
+  let n = 0;
+  const k = (t, alt) => { const o = locKhuyen(t, alt); if (o !== String(t || '')) n++; return o; };
+  ['overall', 'next_step', 'why_it_helps', 'what_still_needs_work', 'what_improved'].forEach(x => { if (f[x]) f[x] = k(f[x], x === 'why_it_helps' ? '' : GON); });
+  if (f.improvements) f.improvements = f.improvements.map(x => ({ ...x, analysis: k(x.analysis, GON), principle: k(x.principle, GON) }));
+  if (f.revised_example) {
+    const mat = locThieu(text, f.revised_example);
+    if (mat.length) f.why_it_helps = (f.why_it_helps + ' Cách viết này chưa có ý “' + mat.join(' ') + '” trong bài của bạn. Nếu dùng, bạn thêm lại ý ấy.').trim();
+  }
+  if (n) console.log('noe-loc', n);
+  return f;
+}
+
 function shape(quizId, mode, r, b) {
   if (!r || typeof r !== 'object') return null;
   if (mode === 'compare') {
@@ -69,7 +131,7 @@ function shape(quizId, mode, r, b) {
       headline: str(r.headline), before_quote: real(r.before_quote, str(b.originalText)), after_quote: real(r.after_quote, str(b.revisedText)),
       what_improved: str(r.what_improved), what_still_needs_work: str(r.what_still_needs_work), next_step: str(r.next_step)
     };
-    return f.headline && f.what_improved ? f : null;
+    return f.headline && f.what_improved ? guard(f, '') : null;
   }
   const f = {
     headline: str(r.headline), overall: care(str(r.overall)), strengths: items(r.strengths).slice(0, 2), improvements: items(r.improvements).slice(0, 1),
@@ -85,7 +147,7 @@ function shape(quizId, mode, r, b) {
     f.assessment_status = r.assessment_status === 'insufficient' ? 'insufficient' : 'sufficient';
     f.clarifying_question = str(r.clarifying_question);
   }
-  return f.headline && f.overall ? f : null;
+  return f.headline && f.overall ? guard(f, text) : null;
 }
 
 async function gas(action, data) {
@@ -141,4 +203,4 @@ module.exports = function makeHandler(defaultQuiz) {
   };
 };
 
-module.exports._test = { mask, real, shape, care };
+module.exports._test = { mask, real, shape, care, locXau, locThieu };

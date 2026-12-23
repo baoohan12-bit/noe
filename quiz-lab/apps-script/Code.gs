@@ -31,6 +31,7 @@ const CONFIG = {
   WEBINAR_VOUCHER_END: '2026-12-20T23:59:59+07:00',
 
   CK_PREFIX: 'NOEQ',
+  OTHER_PREFIX: ['NOEWS'],                 // mã vé webinar, do hệ thống khác ghi nhận
   EMAIL_SENDER_NAME: 'NOE Quiz Lab',
   EMAIL_REPLY_TO: 'hello.noevn@gmail.com',
   SITE_URL: 'https://quiz.noe.com.vn',
@@ -449,26 +450,27 @@ function handleSepay(p) {
     if (orders.some(function (r, i) { return i > 0 && String(r[O.indexOf('sepayTxId')]).split(',').indexOf(tx) !== -1; })) return { success: true, message: 'duplicate' };
     // 2. Tìm đơn theo mã trong nội dung chuyển khoản. Khớp đúng mã, không đoán.
     const hit = [];
-    for (let i = 1; i < orders.length; i++) { const ck = String(orders[i][O.indexOf('ckContent')]).toUpperCase(); if (ck && codeIn(content, ck, amount, orders[i])) hit.push(i); }
+    for (let i = 1; i < orders.length; i++) { const ck = String(orders[i][O.indexOf('ckContent')]).toUpperCase(); if (ck && codeIn(content, ck)) hit.push(i); }
     const log = function (orderId, ck, result, excess, note) {
       tab('Payments').appendRow([new Date(), "'" + tx, amount, cell(p.content, 300), orderId, ck, result, excess || '', result === PAY.ENOUGH || result === PAY.PART ? '' : NEED, note || '', JSON.stringify(p).slice(0, 2000)]);
     };
     if (hit.length !== 1) {
       if (!hit.length && content.indexOf(CONFIG.CK_PREFIX) === -1) {
-        // Không có mã Quiz Lab: có thể là vé webinar hoặc khoản khác. Chỉ ghi lại khi số tiền trùng một đơn đang chờ trong 24 giờ, để NOE tự đối chiếu.
+        // Mã của sản phẩm khác (vé webinar): đã có hệ thống riêng ghi nhận, không chép sang đây
+        if (CONFIG.OTHER_PREFIX.some(function (x) { return x && content.indexOf(x) !== -1; })) return { success: true, message: 'other product' };
+        // Không có mã: luôn lưu lại để đối soát, không bao giờ tự gán cho đơn nào. Số tiền trùng chỉ là gợi ý để NOE dò.
         const near = orders.filter(function (r, i) {
           const st = String(r[O.indexOf('status')]), left = Number(r[O.indexOf('amount')]) - (Number(r[O.indexOf('received')]) || 0);
-          return i > 0 && (st === 'PENDING' || st === 'UNDERPAID') && left === amount && Date.now() - new Date(r[O.indexOf('createdAt')]).getTime() < 24 * 3600e3;
+          return i > 0 && (st === 'PENDING' || st === 'UNDERPAID') && left === amount && Date.now() - new Date(r[O.indexOf('createdAt')]).getTime() < 48 * 3600e3;
         }).map(function (r) { return r[O.indexOf('ckContent')]; });
-        if (!near.length) return { success: true, message: 'not a Quiz Lab order' };
-        log('', '', PAY.GUESS, '', 'Cùng số tiền với đơn đang chờ: ' + near.slice(0, 5).join(', ') + '. Chưa mở quyền.');
-        notifyNoe(PAY.GUESS, amount, p, 'Giao dịch không có mã đơn, cùng số tiền với đơn đang chờ: ' + near.slice(0, 5).join(', ') + '.');
-        return { success: true, message: 'needs review' };
+        log('', '', PAY.GUESS, '', near.length ? 'Gợi ý để dò, chưa gán: Đơn đang chờ cùng số tiền ' + near.slice(0, 5).join(', ') : 'Không có đơn đang chờ cùng số tiền.');
+        if (near.length) notifyNoe(PAY.GUESS, amount, p, 'Giao dịch không có mã đơn. Hệ thống không gán cho ai và chưa mở quyền. Đơn đang chờ cùng số tiền: ' + near.slice(0, 5).join(', ') + '. NOE xác nhận với khách trước khi xử lý.');
+        return { success: true, message: 'saved for review' };
       }
       const many = hit.map(function (i) { return orders[i][O.indexOf('ckContent')]; }).join(', '), why = hit.length ? PAY.MANY : PAY.NONE;
       log('', '', why, '', hit.length ? 'Nội dung có các mã: ' + many + '. Chưa cộng vào đơn nào.' : 'Có chữ ' + CONFIG.CK_PREFIX + ' nhưng không khớp đơn nào.');
       notifyNoe(why, amount, p, hit.length ? 'Nội dung chuyển khoản có nhiều mã đơn: ' + many + '.' : 'Nội dung giống mã Quiz Lab nhưng không khớp đơn nào.');
-      return { success: true, message: 'needs review' };
+      return { success: true, message: 'saved for review' };
     }
     // 3. Đơn nhận tiền từ trước khi có tab Payments: chép giao dịch cũ sang trước, để không mất số đã nhận
     const was = oldPay(orders[hit[0]]);
@@ -480,7 +482,7 @@ function handleSepay(p) {
     if (st !== 'PENDING' && st !== 'UNDERPAID' && st !== 'PAID') {
       log('', ck, PAY.CLOSED, amount, 'Đơn đang ở trạng thái ' + st + '. Chưa cộng, chưa mở quyền.');
       notifyNoe(PAY.CLOSED, amount, p, 'Đơn ' + ck + ' đang ở trạng thái ' + st + '.');
-      return { success: true, message: 'needs review' };
+      return { success: true, message: 'saved for review' };
     }
     const over = Math.max(0, got - Math.max(need, had)), result = over ? (had >= need ? PAY.AGAIN : PAY.OVER) : got >= need ? PAY.ENOUGH : PAY.PART;
     log(id, ck, result, over, over ? 'Thừa ' + vnd(over) + '. NOE liên hệ khách để hoàn lại.' : result === PAY.PART ? (st === 'PAID' ? 'Đơn đã được mở quyền bằng tay.' : 'Còn thiếu ' + vnd(need - got)) : '');
@@ -493,12 +495,10 @@ function handleSepay(p) {
     return { success: true, message: result === PAY.PART ? 'underpaid' : over ? 'paid, excess' : 'paid' };
   });
 }
-/** Mã phải đứng trọn vẹn. Có thêm chữ số dính liền phía sau (khách gõ nhầm, hoặc ngân hàng nối số) thì chỉ nhận khi số tiền đúng bằng số còn thiếu. */
-function codeIn(content, ck, amount, order) {
-  let at = content.indexOf(ck), loose = false;
-  for (; at !== -1; at = content.indexOf(ck, at + 1)) { if (!/\d/.test(content.charAt(at + ck.length))) return true; loose = true; }
-  const O = TABS.Orders;
-  return loose && amount === Number(order[O.indexOf('amount')]) - (Number(order[O.indexOf('received')]) || 0);
+/** Mã phải đứng trọn vẹn trong nội dung. Dính thêm chữ số phía sau thì có thể là mã của đơn khác, nên để NOE xem. */
+function codeIn(content, ck) {
+  for (let at = content.indexOf(ck); at !== -1; at = content.indexOf(ck, at + 1)) if (!/\d/.test(content.charAt(at + ck.length))) return true;
+  return false;
 }
 /** Báo cho NOE một khoản cần xử lý tay. Lỗi gửi thư không được làm hỏng việc ghi nhận tiền. */
 function notifyNoe(what, amount, p, detail) {
@@ -724,7 +724,9 @@ function doPost(e) {
     const b = JSON.parse((e.postData && e.postData.contents) || '{}');
     if (b.transferAmount !== undefined && b.content !== undefined) {
       if (((e.parameter && e.parameter.key) || '') !== CONFIG.SEPAY_API_KEY) return json({ success: false, error: 'Unauthorized' });
-      return json(handleSepay(b));
+      // SePay không tự gọi lại khi máy chủ báo lỗi, nên NOE phải biết ngay để bấm gửi lại trong nhật ký webhook
+      try { return json(handleSepay(b)); }
+      catch (err) { notifyNoe('GHI NHẬN LỖI', Number(b.transferAmount) || 0, b, 'Giao dịch chưa ghi nhận xong: ' + err + '. Vào SePay, mục nhật ký webhook, bấm gửi lại giao dịch này.'); throw err; }
     }
     switch (b.action) {
       case 'createOrder': return json(createOrder(b.data || {}));
