@@ -3,7 +3,8 @@
  * NOE Quiz Lab · Backend (Google Apps Script)
  * ============================================================
  * Việc của backend này:
- *  - Tạo đơn (gói credit, combo lộ trình, trọn bộ), tính giá ở phía máy chủ
+ *  - Tạo đơn (gói credit, combo, Communication Profile, Deep Dive), tính giá ở phía máy chủ
+ *  - Đối trừ khoản khách đã thực trả khi mua Profile hoặc Deep Dive (chỉ khi đã đăng nhập)
  *  - Tự áp ưu đãi cho người đã mua vé webinar (đối chiếu Sheet webinar)
  *  - Nhận webhook Sepay → đánh dấu PAID → mở quyền cho tài khoản (theo email)
  *  - Tài khoản theo email: khôi phục bằng mã 6 số gửi qua email
@@ -49,8 +50,18 @@ const CATALOG = {
   'combo-3': { label: 'Combo lộ trình 3 · Thể hiện năng lực và truyền đạt giá trị', price: 489000, combo: 3 },
   'combo-4': { label: 'Combo lộ trình 4 · Xây dựng sự tin tưởng và kết nối', price: 249000, combo: 4 },
   'combo-5': { label: 'Combo lộ trình 5 · Chủ động và duy trì các mối quan hệ', price: 179000, combo: 5 },
-  'full':    { label: 'Trọn bộ Communication Skills (18 Quiz)', price: 890000, full: true }
+  'profile': { label: 'Communication Profile (5 Quiz cốt lõi)', price: 299000, profile: true },
+  'full':    { label: 'Communication Deep Dive (19 Quiz)', price: 890000, full: true }
 };
+// Gói 30 credit: ngừng bán mới, quyền đã mua giữ nguyên
+const NOT_FOR_SALE = { 'pack-2': true };
+// 5 Quiz của Communication Profile (Quiz 02 miễn phí)
+const PROFILE_IDS = ['01', '02', '03', '09', '11'];
+// Giá lẻ theo số credit, dùng để chia giá trị combo cho từng Quiz khi đối trừ
+const CREDIT_PRICE = { 0: 0, 1: 49000, 2: 99000, 3: 149000, 4: 199000, 5: 249000 };
+// 19 Quiz đang bán
+const LIVE_IDS = ['01','02','03','05','07','08','09','10','11','12','14','15','16','17','18','20','21','22','24'];
+const MERGED_INTO = { '04': '02', '06': '07', '13': '12', '19': '18', '23': '22' };
 // Số credit cần cho từng Quiz (0 = miễn phí)
 const QUIZ_CREDITS = {
   '00':0,'01':1,'02':0,'03':1,'04':1,'05':1,'06':2,'07':3,'08':1,'09':2,'10':1,'11':4,'12':5,
@@ -65,8 +76,8 @@ const QUIZ_PATH = {
 // SHEETS
 // ============================================================
 const TABS = {
-  Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw'],
-  Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount'],
+  Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail'],
+  Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile'],
   Codes: ['email','code','expiresAt','used'],
   Ledger: ['time','email','type','detail','creditsDelta','creditsAfter']
 };
@@ -78,6 +89,10 @@ function tab(name) {
     sh.appendRow(TABS[name]);
     sh.getRange(1, 1, 1, TABS[name].length).setFontWeight('bold').setBackground('#3A281D').setFontColor('#FFF7EE');
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < TABS[name].length) {
+    // Sheet đang chạy thiếu cột mới: chỉ thêm tiêu đề ở cuối, không đụng dữ liệu cũ
+    const from = sh.getLastColumn();
+    sh.getRange(1, from + 1, 1, TABS[name].length - from).setValues([TABS[name].slice(from)]).setFontWeight('bold');
   }
   return sh;
 }
@@ -120,7 +135,8 @@ function accountView(a) {
     email: d[A.indexOf('email')], phone: String(d[A.indexOf('phone')] || ''), name: d[A.indexOf('name')],
     token: d[A.indexOf('token')], credits: Number(d[A.indexOf('credits')]) || 0,
     owned: JSON.parse(d[A.indexOf('owned')] || '{}'), combos: JSON.parse(d[A.indexOf('combos')] || '{}'),
-    full: d[A.indexOf('full')] === true || String(d[A.indexOf('full')]).toUpperCase() === 'TRUE'
+    full: d[A.indexOf('full')] === true || String(d[A.indexOf('full')]).toUpperCase() === 'TRUE',
+    profile: d[A.indexOf('profile')] === true || String(d[A.indexOf('profile')]).toUpperCase() === 'TRUE'
   };
 }
 function saveAccount(row, v) {
@@ -129,12 +145,13 @@ function saveAccount(row, v) {
   sh.getRange(row, col('Accounts', 'owned')).setValue(JSON.stringify(v.owned || {}));
   sh.getRange(row, col('Accounts', 'combos')).setValue(JSON.stringify(v.combos || {}));
   sh.getRange(row, col('Accounts', 'full')).setValue(!!v.full);
+  sh.getRange(row, col('Accounts', 'profile')).setValue(!!v.profile);
   sh.getRange(row, col('Accounts', 'updatedAt')).setValue(new Date());
 }
 function getOrCreateAccount(email, phone, name) {
   let a = findAccount('email', email);
   if (a) return a;
-  tab('Accounts').appendRow([email, phone ? "'" + phone : '', name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0]);
+  tab('Accounts').appendRow([email, phone ? "'" + phone : '', name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0, false]);
   return findAccount('email', email);
 }
 function ledger(email, type, detail, delta, after) { tab('Ledger').appendRow([new Date(), email, type, detail, delta, after]); }
@@ -142,6 +159,7 @@ function ledger(email, type, detail, delta, after) { tab('Ledger').appendRow([ne
 const MERGED_FROM = { '02': ['04'], '07': ['06'], '12': ['13'], '18': ['19'], '22': ['23'] };
 function unlockedFor(v, quizId) {
   if (QUIZ_CREDITS[quizId] === 0) return true;
+  if (v.profile && PROFILE_IDS.indexOf(quizId) >= 0) return true;
   return !!(v.full || v.owned[quizId] || v.combos[QUIZ_PATH[quizId]] || (MERGED_FROM[quizId] || []).some(function (o) { return v.owned[o]; }));
 }
 
@@ -149,8 +167,12 @@ function unlockedFor(v, quizId) {
 // WEBINAR VOUCHER
 // ============================================================
 function webinarBuyer(email, phone) {
-  if (!CONFIG.WEBINAR_SHEET_ID || CONFIG.WEBINAR_SHEET_ID.indexOf('__') === 0) return false;
   if (new Date() > new Date(CONFIG.WEBINAR_VOUCHER_END)) return false;
+  return webinarGuest(email, phone);
+}
+/** Có vé webinar đã thanh toán không. Dùng để xác nhận quyền buổi 1-1 miễn phí. */
+function webinarGuest(email, phone) {
+  if (!CONFIG.WEBINAR_SHEET_ID || CONFIG.WEBINAR_SHEET_ID.indexOf('__') === 0) return false;
   const cache = CacheService.getScriptCache();
   let list = cache.get('webinar_buyers');
   if (!list) {
@@ -185,21 +207,122 @@ function createOrder(d) {
   const item = CATALOG[d.item];
   const email = normEmail(d.email), phone = normPhone(d.phone), name = String(d.name || '').trim().slice(0, 120);
   if (!item) return { success: false, error: 'Gói không hợp lệ.' };
+  if (NOT_FOR_SALE[d.item]) return { success: false, error: 'Gói này hiện không còn được bán.' };
   if (!name) return { success: false, error: 'Bạn điền giúp NOE họ và tên nhé.' };
   if (!/^0\d{9,10}$/.test(phone)) return { success: false, error: 'Số điện thoại chưa đúng.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
   const isBuyer = webinarBuyer(email, phone);
-  const discount = isBuyer ? Math.round(item.price * CONFIG.WEBINAR_DISCOUNT / 1000) * 1000 : 0;
-  const amount = item.price - discount;
   return withLock(function () {
+    // Khoản đối trừ chỉ tính khi khách đã đăng nhập đúng email mua hàng
+    const acc = d.token && findAccount('token', d.token);
+    const v = acc ? accountView(acc) : null, mine = !!(v && normEmail(v.email) === email);
+    if (mine && alreadyOwns(v, item)) return { success: false, error: 'Tài khoản của bạn đã có quyền này rồi.' };
+    const q = mine ? quoteFor(v, d.item) : { deduct: 0, lines: [] };
+    const voucher = isBuyer ? Math.round(item.price * CONFIG.WEBINAR_DISCOUNT / 1000) * 1000 : 0;
+    // Không cộng dồn ưu đãi webinar với khoản đối trừ: lấy mức có lợi hơn cho khách
+    const deduct = q.deduct >= voucher ? q.deduct : 0, discount = deduct ? 0 : voucher;
+    const amount = item.price - deduct - discount;
     const orderId = Utilities.getUuid();
     const ck = nextCk();
-    tab('Orders').appendRow([orderId, new Date(), name, "'" + phone, email, d.item, item.label, item.price, discount, amount, ck, 'PENDING', '', '', '', '', '']);
+    tab('Orders').appendRow([orderId, new Date(), name, "'" + phone, email, d.item, item.label, item.price, discount, amount, ck, 'PENDING', '', '', '', '', '', deduct, JSON.stringify(q.lines)]);
+    if (amount <= 0) {
+      const o = findOrder('orderId', orderId), sh = tab('Orders');
+      sh.getRange(o.row, col('Orders', 'status')).setValue('PAID');
+      sh.getRange(o.row, col('Orders', 'paidAt')).setValue(new Date());
+      grantRow(o.row);
+      return { success: true, free: true, orderId: orderId, amount: 0, basePrice: item.price, deduct: deduct, lines: q.lines, itemLabel: item.label, account: accountOut(findAccount('email', email)) };
+    }
     return {
-      success: true, orderId: orderId, ckContent: ck, amount: amount, basePrice: item.price, discount: discount,
+      success: true, orderId: orderId, ckContent: ck, amount: amount, basePrice: item.price, discount: discount, deduct: deduct, lines: deduct ? q.lines : [],
       discountLabel: discount ? 'Ưu đãi học viên webinar NOE' : '', itemLabel: item.label
     };
   });
+}
+// ============================================================
+// ĐỐI TRỪ KHOẢN ĐÃ MUA (Profile, Deep Dive)
+// ============================================================
+/**
+ * Dựng lại giá trị khách đã thực trả cho từng Quiz từ tab Ledger và Orders.
+ *  - Credit: mỗi credit mang giá trị = số tiền thực trả của đơn / số credit. Dùng trước, trừ trước.
+ *    Credit tặng hoặc credit thêm tay không có đơn: giá trị 0đ. Credit chưa dùng không quy ra tiền.
+ *  - Combo: chia số tiền thực trả theo giá lẻ của các Quiz trong lộ trình.
+ *  - Một Quiz mua hai lần (lẻ rồi combo): chỉ tính lần có giá trị cao hơn.
+ *  - Profile: số tiền bù được cộng vào 5 Quiz của Profile, nên tổng vẫn đúng 299.000đ, không trừ lần hai.
+ */
+function shareOut(ids, amount) {
+  const w = ids.map(function (i) { return CREDIT_PRICE[QUIZ_CREDITS[i]] || 0; }), sum = w.reduce(function (a, b) { return a + b; }, 0), out = {};
+  let left = amount;
+  ids.forEach(function (i, n) {
+    if (!w[n]) return;
+    const last = !w.slice(n + 1).some(Boolean), x = last ? left : Math.round(amount * w[n] / sum);
+    out[i] = x; left -= x;
+  });
+  return out;
+}
+function paidValue(email) {
+  const O = TABS.Orders, orders = {};
+  rows('Orders').forEach(function (r) { orders[String(r[O.indexOf('ckContent')])] = r; });
+  const val = {}, lots = [];
+  rows('Ledger').forEach(function (r) {
+    if (normEmail(r[1]) !== email) return;
+    const type = String(r[2]), detail = String(r[3]);
+    if (type === 'purchase') {
+      const p = detail.split(' · '), item = CATALOG[p[0]], o = orders[p[1]];
+      if (!item) return;
+      const paid = o && String(o[O.indexOf('status')]).toUpperCase() === 'PAID' ? Number(o[O.indexOf('amount')]) || 0 : 0;
+      if (item.credits) lots.push({ n: item.credits, unit: paid / item.credits });
+      else if (item.combo) {
+        const sh = shareOut(LIVE_IDS.filter(function (i) { return QUIZ_PATH[i] === item.combo; }), paid);
+        Object.keys(sh).forEach(function (i) { val[i] = Math.max(val[i] || 0, sh[i]); });
+      } else if (item.profile || item.full) {
+        const sh = shareOut(item.profile ? PROFILE_IDS : LIVE_IDS, paid);
+        Object.keys(sh).forEach(function (i) { val[i] = (val[i] || 0) + sh[i]; });
+      }
+    } else if (type === 'spend') {
+      const m = detail.match(/(\d\d)/); if (!m) return;
+      let need = -Number(r[4]) || 0, x = 0;
+      while (need > 0 && lots.length) {
+        const k = Math.min(need, lots[0].n); x += k * lots[0].unit; lots[0].n -= k; need -= k;
+        if (!lots[0].n) lots.shift();
+      }
+      const id = MERGED_INTO[m[1]] || m[1];
+      val[id] = Math.max(val[id] || 0, Math.round(x));
+    }
+  });
+  return val;
+}
+function alreadyOwns(v, item) {
+  if (v.full && (item.full || item.profile || item.combo)) return true;
+  if (item.combo) return !!v.combos[item.combo];
+  if (item.profile) return !!v.profile || PROFILE_IDS.every(function (i) { return unlockedFor(v, i); });
+  return false;
+}
+function quoteFor(v, key) {
+  const item = CATALOG[key];
+  if (!item || !(item.profile || item.full)) return { deduct: 0, lines: [] };
+  const val = paidValue(normEmail(v.email)), ids = item.profile ? PROFILE_IDS : LIVE_IDS;
+  const lines = [];
+  let sum = 0, inProfile = 0;
+  ids.forEach(function (i) {
+    if (!val[i]) return;
+    sum += val[i];
+    if (item.full && v.profile && PROFILE_IDS.indexOf(i) >= 0) inProfile += val[i];
+    else lines.push({ quiz: i, amount: val[i] });
+  });
+  if (inProfile) lines.unshift({ label: 'Communication Profile', amount: inProfile });
+  return { deduct: Math.min(sum, item.price), lines: lines };
+}
+function quote(d) {
+  const item = CATALOG[d.item], a = d.token && findAccount('token', d.token);
+  if (!item || NOT_FOR_SALE[d.item]) return { success: false, error: 'Gói không hợp lệ.' };
+  if (!a) return { success: false, error: 'invalid_token' };
+  const v = accountView(a), q = quoteFor(v, d.item);
+  return { success: true, owned: alreadyOwns(v, item), basePrice: item.price, deduct: q.deduct, lines: q.lines, amount: item.price - q.deduct };
+}
+function accountOut(a) {
+  const v = accountView(a);
+  v.webinar = webinarGuest(normEmail(v.email), normPhone(v.phone));
+  return v;
 }
 function findOrder(by, value) {
   const data = rows('Orders'), c = col('Orders', by) - 1;
@@ -213,12 +336,13 @@ function getStatus(orderId) {
   const out = { success: true, status: status };
   if (status === 'PAID') {
     const a = findAccount('email', o.data[col('Orders', 'email') - 1]);
-    if (a) out.account = accountView(a);
+    if (a) out.account = accountOut(a);
   }
   return out;
 }
-function grantOrder(row) {
-  return withLock(function () {
+/** Mở quyền cho một đơn. Gọi lại nhiều lần vẫn chỉ mở một lần nhờ cột granted. */
+function grantOrder(row) { return withLock(function () { return grantRow(row); }); }
+function grantRow(row) {
     const sh = tab('Orders');
     const d = sh.getRange(row, 1, 1, TABS.Orders.length).getValues()[0];
     const O = TABS.Orders;
@@ -230,6 +354,7 @@ function grantOrder(row) {
     let delta = 0;
     if (item.credits) { v.credits += item.credits; delta = item.credits; }
     if (item.combo) v.combos[item.combo] = true;
+    if (item.profile) v.profile = true;
     if (item.full) v.full = true;
     saveAccount(a.row, v);
     ledger(email, 'purchase', d[O.indexOf('item')] + ' · ' + d[O.indexOf('ckContent')], delta, v.credits);
@@ -238,13 +363,14 @@ function grantOrder(row) {
       sendPaidEmail(email, d[O.indexOf('name')], d[O.indexOf('itemLabel')], d[O.indexOf('amount')], v);
       sh.getRange(row, col('Orders', 'emailSent')).setValue(new Date());
     } catch (err) { sh.getRange(row, col('Orders', 'emailSent')).setValue('ERROR: ' + err); }
-  });
 }
 function handleSepay(p) {
   if (p.transferType !== 'in') return { success: true, message: 'skip outgoing' };
   const content = String(p.content || '').toUpperCase();
   const amount = Number(p.transferAmount || 0);
-  const data = rows('Orders'), O = TABS.Orders;
+  const data = rows('Orders'), O = TABS.Orders, tx = String(p.id || '');
+  // Sepay gọi lại cùng một giao dịch: bỏ qua, không ghi nhận hai lần
+  if (tx && data.some(function (r, i) { return i > 0 && String(r[O.indexOf('sepayTxId')]) === tx; })) return { success: true, message: 'duplicate' };
   for (let i = 1; i < data.length; i++) {
     const ck = String(data[i][O.indexOf('ckContent')]).toUpperCase();
     if (data[i][O.indexOf('status')] !== 'PENDING' || !ck || content.indexOf(ck) === -1) continue;
@@ -307,13 +433,13 @@ function verifyCode(d) {
       a = withLock(function () { return getOrCreateAccount(email, '', String(d.name || '').trim().slice(0, 120)); });
       ledger(email, 'register', 'Tạo tài khoản', 0, 0);
     }
-    return { success: true, account: accountView(a) };
+    return { success: true, account: accountOut(a) };
   }
   return { success: false, error: 'Mã chưa đúng. Bạn kiểm tra lại email nhé.' };
 }
 function getAccount(d) {
   const a = d.token && findAccount('token', d.token);
-  return a ? { success: true, account: accountView(a) } : { success: false, error: 'invalid_token' };
+  return a ? { success: true, account: accountOut(a) } : { success: false, error: 'invalid_token' };
 }
 
 // ============================================================
@@ -360,7 +486,8 @@ function mailWrap(inner) {
 }
 function sendPaidEmail(email, name, label, amount, v) {
   const rights = [];
-  if (v.full) rights.push('Trọn bộ 18 Quiz trả phí');
+  if (v.full) rights.push('Communication Deep Dive: Toàn bộ 19 Quiz');
+  else if (v.profile) rights.push('Communication Profile: Quiz 01, 02, 03, 07 và 09');
   Object.keys(v.combos).forEach(function (n) { if (v.combos[n]) rights.push('Combo lộ trình ' + n); });
   rights.push('Số credit hiện có: ' + v.credits);
   MailApp.sendEmail({
@@ -385,6 +512,7 @@ function doPost(e) {
     }
     switch (b.action) {
       case 'createOrder': return json(createOrder(b.data || {}));
+      case 'quote': return json(quote(b.data || {}));
       case 'requestCode': return json(requestCode(b.data || {}));
       case 'verifyCode': return json(verifyCode(b.data || {}));
       case 'account': return json(getAccount(b.data || {}));

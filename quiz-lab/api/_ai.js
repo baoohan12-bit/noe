@@ -29,6 +29,15 @@ function items(a) {
     .map(x => ({ quote: str(x.quote, 600), analysis: str(x.analysis, 1200) }));
 }
 
+const STATUS = ['Đã thể hiện rõ', 'Đã thể hiện một phần', 'Chưa thể hiện', 'Chưa đủ dữ liệu', 'Không áp dụng'];
+// Ẩn email và số điện thoại trước khi gửi bài đi xử lý
+function mask(v) {
+  return str(v).replace(/[^\s@]+@[\w-]+(?:\.[\w-]+)+/g, '[đã ẩn]').replace(/(?:\+?84|0)(?:[\s.-]?\d){9,10}(?!\d)/g, '[đã ẩn]');
+}
+// Chỉ giữ câu trích có thật trong bài
+const norm = v => v.normalize('NFC').toLowerCase().replace(/[«»“”"'‘’]/g, '').replace(/\s+/g, ' ').trim();
+function real(quote, text) { const q = str(quote, 600); return q && norm(q) && norm(text).includes(norm(q).replace(/[.…]+$/, '')) ? q : ''; }
+
 function buildPrompt(quizId, mode, b) {
   const ctx = str(b.context, 5000);
   if (mode === 'compare') {
@@ -41,15 +50,15 @@ function buildPrompt(quizId, mode, b) {
   const assess = ASSESS.includes(quizId);
   return GROUP[groupOf(quizId)] + '\n\nHãy nhận xét bài viết ngắn của một người đang thực hành giao tiếp.\n\n' + ctx +
     '\n\nBài viết:\n===\n' + str(b.text) + '\n===\n\n' + RULES + '\n' + LENGTH +
-    '\n\nChỉ trả lời bằng một đối tượng JSON dạng:\n{"headline":"một câu dưới 15 từ nêu nhận xét chính","overall":"2-3 câu nhận xét tổng quát","strengths":[{"quote":"đoạn trích nguyên văn","analysis":"vì sao đoạn này hiệu quả"}],"improvements":[{"quote":"đoạn trích nguyên văn","analysis":"nên điều chỉnh gì và vì sao"}],"revised_example":"một cách viết lại để tham khảo, giữ ý và giọng của người viết","why_it_helps":"1-2 câu giải thích","next_step":"một việc cụ thể có thể thử trong 24 giờ tới","scope_note":"một câu nhắc đây là nhận xét về câu chữ, không phải đánh giá năng lực"}\nstrengths có 1 đến 2 phần tử, chỉ nêu điều thật sự có căn cứ trong câu chữ. improvements có tối đa 1 phần tử; nếu bài chưa có vấn đề đáng kể thì để mảng rỗng và nói rõ điều đó trong overall.' +
+    '\n\nChỉ trả lời bằng một đối tượng JSON dạng:\n{"headline":"một câu dưới 15 từ nêu nhận xét chính","overall":"2-3 câu nhận xét tổng quát","strengths":[{"quote":"đoạn trích nguyên văn","analysis":"vì sao đoạn này hiệu quả"}],"improvements":[{"quote":"đoạn trích nguyên văn","analysis":"nên điều chỉnh gì và vì sao"}],"revised_example":"một cách viết lại để tham khảo, giữ ý và giọng của người viết","why_it_helps":"1-2 câu giải thích","next_step":"một việc cụ thể có thể thử trong 24 giờ tới","criteria":[{"name":"tên tiêu chí, chép đúng như đã cho","status":"một trong năm trạng thái","quote":"đoạn trích nguyên văn làm căn cứ, hoặc chuỗi rỗng"}],"scope_note":"một câu nhắc đây là nhận xét về câu chữ, không phải đánh giá năng lực"}\nstrengths có 1 đến 2 phần tử, chỉ nêu điều thật sự có căn cứ trong câu chữ. improvements có tối đa 1 phần tử; nếu bài chưa có vấn đề đáng kể thì để mảng rỗng và nói rõ điều đó trong overall.\ncriteria gồm mỗi tiêu chí nhận xét đã cho đúng một lần, theo đúng thứ tự. status chỉ dùng một trong: ' + STATUS.join('; ') + '. Dùng "Chưa thể hiện" chỉ khi bài đủ nội dung để xét và tiêu chí áp dụng cho bài; nếu không thì dùng "Chưa đủ dữ liệu" hoặc "Không áp dụng". Trạng thái mô tả bài viết, không chấm người viết.' +
     (assess ? '\nThêm hai trường: "assessment_status" là "sufficient" khi bài viết đủ nội dung để nhận xét theo tiêu chí, hoặc "insufficient" khi bài quá ngắn, lạc đề hay thiếu thông tin chính; "clarifying_question" là một câu hỏi gợi ý người viết bổ sung điều còn thiếu (để chuỗi rỗng khi sufficient). Khi insufficient, chỉ viết headline và overall giải thích nhẹ nhàng còn thiếu gì, để strengths và improvements là mảng rỗng, các trường còn lại là chuỗi rỗng; không đoán thay người viết.' : '');
 }
 
-function shape(quizId, mode, r) {
+function shape(quizId, mode, r, b) {
   if (!r || typeof r !== 'object') return null;
   if (mode === 'compare') {
     const f = {
-      headline: str(r.headline), before_quote: str(r.before_quote), after_quote: str(r.after_quote),
+      headline: str(r.headline), before_quote: real(r.before_quote, str(b.originalText)), after_quote: real(r.after_quote, str(b.revisedText)),
       what_improved: str(r.what_improved), what_still_needs_work: str(r.what_still_needs_work), next_step: str(r.next_step)
     };
     return f.headline && f.what_improved ? f : null;
@@ -59,6 +68,11 @@ function shape(quizId, mode, r) {
     revised_example: str(r.revised_example), why_it_helps: str(r.why_it_helps), next_step: str(r.next_step),
     scope_note: str(r.scope_note) || 'Đây là nhận xét về câu chữ trong bài viết, không phải đánh giá năng lực.'
   };
+  const text = str(b.text);
+  f.strengths = f.strengths.map(x => ({ ...x, quote: real(x.quote, text) })).filter(x => x.quote);
+  f.improvements = f.improvements.map(x => ({ ...x, quote: real(x.quote, text) }));
+  f.criteria = (Array.isArray(r.criteria) ? r.criteria : []).filter(c => c && str(c.name) && STATUS.includes(str(c.status))).slice(0, 6)
+    .map(c => ({ name: str(c.name, 200).replace(/:$/, ''), status: str(c.status), quote: real(c.quote, text) }));
   if (ASSESS.includes(quizId)) {
     f.assessment_status = r.assessment_status === 'insufficient' ? 'insufficient' : 'sufficient';
     f.clarifying_question = str(r.clarifying_question);
@@ -101,19 +115,22 @@ module.exports = function makeHandler(defaultQuiz) {
       const mode = b.mode === 'compare' ? 'compare' : 'analyze';
       if (!/^\d\d$/.test(quizId)) return res.status(400).json({ error: 'Quiz không hợp lệ.' });
       if (mode === 'compare' ? !str(b.originalText) || !str(b.revisedText) : !str(b.text)) return res.status(400).json({ error: 'Bài viết đang trống.' });
+      ['text', 'originalText', 'revisedText'].forEach(k => { if (b[k]) b[k] = mask(b[k]); });
       if (!token) return res.status(401).json({ error: ERR.invalid_token });
       const chk = await gas('aiCheck', { secret: process.env.NOE_AI_SECRET, token, quizId });
       if (!chk.success) return res.status(chk.error === 'invalid_token' ? 401 : 403).json({ error: ERR[chk.error] || 'Chưa kiểm tra được quyền truy cập.' });
       let fb = null;
       const t0 = Date.now();
       for (let i = 0; i < 2 && !fb && Date.now() - t0 < 25000; i++) {
-        try { fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b))); } catch (e) { console.error(e); }
+        try { fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b)), b); } catch (e) { console.error(e); }
       }
       if (!fb) return res.status(502).json({ error: 'Chưa nhận được phản hồi. Bạn thử lại sau ít phút nhé.' });
-      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v2' });
+      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v3' });
     } catch (e) {
       console.error(e);
       return res.status(500).json({ error: 'Chưa thể nhận phản hồi. Bạn thử lại sau ít phút nhé.' });
     }
   };
 };
+
+module.exports._test = { mask, real, shape };

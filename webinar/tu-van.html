@@ -214,7 +214,7 @@ body.ngan .full,body.ngan .progress,body.ngan .stepl{display:none}
  // Khách đến từ Quiz: form một trang, 5 mục. Phần còn lại NOE hỏi trực tiếp trong buổi trao đổi.
  var from=qs.get('from')||'', NGAN=from.indexOf('quiz')===0, FREE=from.indexOf('webinar')>=0, $=function(i){return document.getElementById(i);};
  // Miễn phí chỉ dành cho khách webinar. Khách khác: NOE báo phí trước, chưa mở lịch để tự đặt.
- if(FREE){$('eb').textContent='Trao đổi tư vấn 1-1 · Miễn phí';$('phi').innerHTML='<b>Chi phí:</b> Miễn phí cho khách đã tham dự webinar của NOE.';}
+ if(FREE){$('eb').textContent='Trao đổi tư vấn 1-1 · Miễn phí';$('phi').innerHTML='<b>Chi phí:</b> Miễn phí cho khách đã tham dự webinar của NOE. NOE đối chiếu email hoặc số điện thoại mua vé trước buổi trao đổi.';}
  if(NGAN){
   document.body.classList.add('ngan');
   $('tt').textContent='Trao đổi 30 phút cùng NOE';
