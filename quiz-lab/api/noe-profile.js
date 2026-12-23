@@ -15,8 +15,8 @@ Trường reframe phải ở tầng 3: Một ý, một hoặc hai câu, khiến 
 
 QUY TẮC BẰNG CHỨNG
 - Chỉ dùng bằng chứng được cho. Không thêm số liệu, câu trả lời, tình huống hay chi tiết đời sống.
-- "Tự đánh giá" là cảm nhận, không phải năng lực. "Tình huống giả định" là lựa chọn trên giấy, không phải hành vi đã xảy ra. Không so hai nguồn như cùng một thang đo.
-- Đọc kỹ chiều điểm ghi trong ngoặc trước khi diễn giải.
+- "Tự đánh giá" là cảm nhận, không phải năng lực. "Tình huống giả định" là điều người đọc chọn khi đọc một tình huống cho sẵn, không phải hành vi đã xảy ra. Không so hai nguồn như cùng một thang đo.
+- Đọc kỹ chiều điểm ghi trong ngoặc vuông trước khi diễn giải.
 - Không phát biểu chung về "nhiều người", "nơi công sở", "người như bạn" như một sự thật. Đặc điểm của hoàn cảnh mà bằng chứng chưa xác nhận thì nói có điều kiện.
 - Không khẳng định nguyên nhân. Khi dữ kiện chỉ gợi ý, nói rõ một lần rằng đây là khả năng cần kiểm tra.
 - Không nhắc tới Quiz nằm trong danh sách còn thiếu, ngoài việc nói rằng chưa có dữ liệu.
@@ -29,7 +29,7 @@ GIỌNG VĂN
 - Câu tự nhiên, dài ngắn xen nhau. Mỗi đoạn một luận điểm có dữ kiện đỡ phía sau.
 - Tránh: "không phải... mà là...", "điều đáng chú ý là", câu hỏi tu từ liên tiếp, lời khen chung chung, câu kết kiểu khẩu hiệu, lời khuyên chung như "hãy tự tin hơn".
 - Không dùng: chẩn đoán, tổn thương, tiềm thức, nỗi sợ sâu thẳm, sang chấn, hướng nội, hướng ngoại, gốc rễ.
-- Mã E1, E2... chỉ đặt trong evidence_ids, không bao giờ viết trong câu chữ. Không chép phần chú thích trong ngoặc như "điểm cao: ...", "xuất hiện hoặc tự tin".
+- Mã E1, E2... chỉ đặt trong evidence_ids, không bao giờ viết trong câu chữ. Không chép phần chú thích trong ngoặc vuông.
 - Kể dữ kiện như đang nói chuyện, chỉ nêu hai đến ba con số cần thiết. Không liệt kê hết các mức điểm. Không dùng "trên giấy", "tự chấm", "đối phương", "nguồn lực", "sản phẩm" khi nói về công việc của người đọc.
 - Nói rằng đây là khả năng cần kiểm tra ở limitation, không lặp lại ở interpretation.
 - Nhắc tới bao nhiêu tình huống thì dẫn đủ bấy nhiêu mã.
@@ -61,9 +61,9 @@ function validate(list, p) {
     if (!ids.length || ev.some(e => !e)) return err.push(at + 'mã bằng chứng không có thật.');
     if (FIELDS.some(f => f !== 'limitation' && !x[f])) err.push(at + 'thiếu trường.');
     if (ids.length < 2) err.push(at + 'cần ít nhất hai bằng chứng.');
-    if (i === 0 && multi && new Set(ev.map(e => e.quiz)).size < 2) err.push(at + 'nên nối ít nhất hai Quiz.');
+    if (i === 0 && multi && !list.some(y => new Set((y.evidence_ids || []).map(k => (byId[k] || {}).quiz)).size > 1)) err.push(at + 'nên nối ít nhất hai Quiz.');
     if (/\bE\d+\b/.test(text)) err.push(at + 'không viết mã bằng chứng trong câu chữ.');
-    if (/điểm cao:|xuất hiện hoặc tự tin|trên giấy/i.test(text)) err.push(at + 'không chép chú thích nội bộ hoặc dùng "trên giấy".');
+    if (/điểm cao:|thang này|xuất hiện hoặc tự tin|trên giấy/i.test(text)) err.push(at + 'không chép chú thích nội bộ hoặc dùng "trên giấy".');
     const key = ids.slice().sort().join(); if (sets.has(key)) err.push(at + 'trùng bằng chứng với phát hiện khác.'); sets.add(key);
     if (BAN.test(text)) err.push(at + 'dùng từ không được phép: ' + text.match(BAN)[0] + '.');
     if (/anh\/chị|quý khách/i.test(text.replace(/“[^”]*”|«[^»]*»/g, ''))) err.push(at + 'phải gọi người đọc là "bạn".');
@@ -76,7 +76,7 @@ function validate(list, p) {
 }
 function prompt(p, errs) {
   return 'Mục tiêu người đọc chọn: ' + (p.goals.join(', ') || 'chưa chọn') + '\nVai trò: ' + (p.role || 'chưa chọn') + '\nChưa có dữ liệu: ' + (p.missing.join(', ') || 'không') +
-    '\n\nBẰNG CHỨNG\n===\n' + p.evidence.map(e => e.id + ' | ' + e.quiz + ' | ' + e.type + ' | ' + e.t + ' → ' + e.v).join('\n') + '\n===' +
+    '\n\nBẰNG CHỨNG\n===\n' + p.evidence.map(e => e.id + ' | ' + e.quiz + ' | ' + e.type + ' | ' + e.t.replace(' (điểm cao: e ngại hoặc lo nhiều hơn)', ' [thang này: 5 là lo nhiều]').replace(' (điểm cao: xuất hiện hoặc tự tin nhiều hơn)', ' [thang này: 5 là rõ hoặc tin nhiều]') + ' → ' + e.v).join('\n') + '\n===' +
     (errs ? '\n\nBản trước chưa đạt, hãy viết lại và sửa các lỗi sau:\n- ' + errs.join('\n- ') : '');
 }
 async function ask(p, errs) {
