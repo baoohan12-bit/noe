@@ -70,7 +70,7 @@ Với mỗi câu nghi ngờ, viết why trước rồi mới quyết định cle
 Chỉ trả về một đối tượng JSON, không viết gì sau nó: {"issues":[{"angle":1,"type":"nang_luc","sentence":"chép nguyên câu","why":"dưới 20 từ","clear":true}]}. Không có gì thì trả {"issues":[]}.`;
 
 // Từ gắn khuôn mẫu lọt vào câu có điều kiện: thay bằng cách nói đúng mức thay vì bắt viết lại cả góc
-const soften = v => v.replace(/có xu hướng/gi, 'có lúc').replace(/theo thói quen/gi, 'như mọi lần');
+const soften = v => v.replace(/có xu hướng/gi, 'có lúc').replace(/có chiều hướng/gi, 'có lúc').replace(/theo thói quen/gi, 'như mọi lần');
 let usage = null;
 const s = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const norm = v => v.normalize('NFC').toLowerCase().replace(/[«»“”"'‘’]/g, '').replace(/\s+/g, ' ').trim();
