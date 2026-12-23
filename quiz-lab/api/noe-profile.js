@@ -75,7 +75,7 @@ function prompt(p, errs) {
 }
 async function ask(p, errs) {
   const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 8000, system: SYSTEM, messages: [{ role: 'user', content: prompt(p, errs) }] }) });
+    body: JSON.stringify({ model: MODEL, max_tokens: 12000, output_config: { effort: 'low' }, system: SYSTEM, messages: [{ role: 'user', content: prompt(p, errs) }] }) });
   if (!res.ok) throw new Error('anthropic ' + res.status);
   const data = await res.json(); if (data.stop_reason === 'max_tokens') throw new Error('bản viết bị cắt vì quá dài');
   const t = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''), a = t.indexOf('{'), z = t.lastIndexOf('}');
