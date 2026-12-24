@@ -82,7 +82,7 @@ const QUIZ_PATH = {
 // SHEETS
 // ============================================================
 const TABS = {
-  Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail','received'],
+  Orders: ['orderId','createdAt','name','phone','email','item','itemLabel','basePrice','discount','amount','ckContent','status','paidAt','sepayTxId','granted','emailSent','raw','deduct','deductDetail','received','auth'],
   // Mỗi giao dịch SePay một dòng. NOE xử lý tay những dòng có cột canXuLy = CẦN XEM, xong thì đổi thành ĐÃ XỬ LÝ
   Payments: ['time','txId','amount','content','orderId','ckContent','result','excess','canXuLy','note','raw'],
   Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile','creditsOld'],
@@ -232,12 +232,12 @@ function nextCk() {
 }
 function createOrder(d) {
   const item = CATALOG[d.item];
-  const email = normEmail(d.email), phone = normPhone(d.phone), name = String(d.name || '').trim().slice(0, 120);
+  const email = normEmail(d.email), phone = normPhone(d.phone), name = cell(d.name, 120);
   if (!item) return { success: false, error: 'Gói không hợp lệ.' };
   if (NOT_FOR_SALE[d.item]) return { success: false, error: 'Gói này hiện không còn được bán.' };
   if (!name) return { success: false, error: 'Bạn điền giúp NOE họ và tên nhé.' };
   if (!/^0\d{9,10}$/.test(phone)) return { success: false, error: 'Số điện thoại chưa đúng.' };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
+  if (!/^[^@\s=+\-'"<>][^@\s'"<>]*@[^@\s'"<>]+\.[^@\s'"<>]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
   const isBuyer = webinarBuyer(email, phone);
   return withLock(function () {
     // Khoản đối trừ chỉ tính khi khách đã đăng nhập đúng email mua hàng
@@ -251,13 +251,13 @@ function createOrder(d) {
     const amount = item.price - deduct - discount;
     const orderId = Utilities.getUuid();
     const ck = nextCk();
-    tab('Orders').appendRow([orderId, new Date(), name, "'" + phone, email, d.item, item.label, item.price, discount, amount, ck, 'PENDING', '', '', '', '', '', deduct, JSON.stringify(q.lines)]);
+    tab('Orders').appendRow([orderId, new Date(), name, "'" + phone, email, d.item, item.label, item.price, discount, amount, ck, 'PENDING', '', '', '', '', '', deduct, JSON.stringify(q.lines), '', mine ? 'đã đăng nhập' : '']);
     if (amount <= 0) {
       const o = findOrder('orderId', orderId), sh = tab('Orders');
       sh.getRange(o.row, col('Orders', 'status')).setValue('PAID');
       sh.getRange(o.row, col('Orders', 'paidAt')).setValue(new Date());
       grantRow(o.row);
-      return { success: true, free: true, orderId: orderId, amount: 0, basePrice: item.price, deduct: deduct, lines: q.lines, itemLabel: item.label, account: accountOut(findAccount('email', email)) };
+      return { success: true, free: true, orderId: orderId, amount: 0, basePrice: item.price, deduct: deduct, lines: q.lines, itemLabel: item.label, account: mine ? accountOut(findAccount('email', email)) : undefined };
     }
     return {
       success: true, orderId: orderId, ckContent: ck, amount: amount, basePrice: item.price, discount: discount, deduct: deduct, lines: deduct ? q.lines : [],
@@ -369,7 +369,10 @@ function getStatus(orderId) {
   }
   if (status === 'PAID') {
     const a = findAccount('email', o.data[col('Orders', 'email') - 1]);
-    if (a) out.account = accountOut(a);
+    // Trả tiền cho một email chưa chứng minh được người trả là chủ email đó. Chỉ đăng nhập luôn khi đơn được đặt lúc đã đăng nhập,
+    // hoặc chính đơn này tạo ra tài khoản, trong 7 ngày đầu. Các trường hợp khác: quyền vẫn mở, khách đăng nhập bằng mã gửi qua email.
+    const how = String(o.data[col('Orders', 'auth') - 1] || ''), paid = new Date(o.data[col('Orders', 'paidAt') - 1]).getTime();
+    if (a && how && Date.now() - paid < 7 * 86400e3) out.account = accountOut(a); else out.login = true;
   }
   return out;
 }
@@ -382,6 +385,7 @@ function grantRow(row) {
     if (d[O.indexOf('granted')]) return;
     const item = CATALOG[d[O.indexOf('item')]];
     const email = d[O.indexOf('email')];
+    if (!findAccount('email', email)) sh.getRange(row, col('Orders', 'auth')).setValue('tạo tài khoản');
     const a = getOrCreateAccount(email, d[O.indexOf('phone')], d[O.indexOf('name')]);
     // Lần trước đã cộng quyền và ghi sổ nhưng bị ngắt trước khi đánh dấu: chỉ đánh dấu, không cộng lần nữa
     const mark = d[O.indexOf('item')] + ' · ' + d[O.indexOf('ckContent')];
@@ -534,7 +538,7 @@ function onSheetEdit(e) {
 // ============================================================
 function requestCode(d) {
   const email = normEmail(d.email);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
+  if (!/^[^@\s=+\-'"<>][^@\s'"<>]*@[^@\s'"<>]+\.[^@\s'"<>]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
   const cache = CacheService.getScriptCache();
   if (cache.get('rc_' + email)) return { success: false, error: 'NOE vừa gửi mã cho email này. Bạn đợi 1 phút rồi thử lại nhé.' };
   let a = findAccount('email', email);
@@ -563,7 +567,7 @@ function verifyCode(d) {
     cache.remove(ck);
     let a = findAccount('email', email);
     if (!a) {
-      a = withLock(function () { return getOrCreateAccount(email, '', String(d.name || '').trim().slice(0, 120)); });
+      a = withLock(function () { return getOrCreateAccount(email, '', cell(d.name, 120)); });
       ledger(email, 'register', 'Tạo tài khoản', 0, 0);
     }
     return { success: true, account: accountOut(a) };
@@ -663,7 +667,7 @@ function bookSession(d) {
   }
   if (!name) return { success: false, error: 'Bạn điền giúp NOE họ và tên nhé.' };
   if (!/^0\d{9,10}$/.test(phone)) return { success: false, error: 'Số điện thoại chưa đúng.' };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
+  if (!/^[^@\s=+\-'"<>][^@\s'"<>]*@[^@\s'"<>]+\.[^@\s'"<>]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
   if (d.agree !== true) return { success: false, error: 'Bạn đánh dấu ô xác nhận giúp NOE nhé.' };
   const res = withLock(function () {
     const old = openSession(type, email, phone);

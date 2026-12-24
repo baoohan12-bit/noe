@@ -2518,8 +2518,12 @@ function ngErr(e,other){return e&&(e.name==='TypeError'||e.name==='AbortError'||
 var V21_CHANGED={'01':21,'02':21,'07':21,'08':21,'09':21,'10':21,'21':21,'24':21,'05':30,'14':30,'16':30,'17':30,'18':30};
 (function(){try{var R=S.results||{},moved=false;Object.keys(V21_CHANGED).forEach(function(id){var r=R[id];if(r&&!((r.v||0)>=V21_CHANGED[id])&&!r.demo){S.resultsV1=S.resultsV1||{};S.resultsV1[id]=r;delete R[id];moved=true;}});if(moved)save();}catch(e){}})();
 function v21oldNote(){
-  var ids=Object.keys(S.resultsV1||{}).filter(function(id){return !S.results[id];});if(!ids.length)return '';
-  return '<section class="noe-p-section"><div class="card"><b>Quiz bạn đã làm ở phiên bản trước</b><p>'+esc(ids.map(function(id){return 'Quiz '+QN(id)+' ('+noePDate(S.resultsV1[id].ts)+')';}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', '))+'</p><p class="muted">Những Quiz này đã đổi câu hỏi nên NOE không chấm lại câu trả lời cũ. Quyền truy cập của bạn vẫn còn: Bạn có thể làm lại bản mới mà không mất thêm credit.</p></div></section>';
+  var ids=Object.keys(S.resultsV1||{}).filter(function(id){return !S.results[id];});
+  
+  Object.keys(V20_FROM).forEach(function(n){if(!S.results[n])V20_FROM[n].forEach(function(o){if(S.results[o]&&ids.indexOf(n)<0)ids.push(o);});});
+  if(!ids.length)return '';
+  var V=function(id){return S.resultsV1&&S.resultsV1[id]||S.results[id];};
+  return '<section class="noe-p-section"><div class="card"><b>Quiz bạn đã làm ở phiên bản trước</b><p>'+esc(ids.map(function(id){return 'Quiz '+QN(id)+' ('+noePDate(V(id).ts)+')';}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', '))+'</p><p class="muted">Những Quiz này đã đổi câu hỏi nên NOE không chấm lại câu trả lời cũ. Quyền truy cập của bạn vẫn còn: Bạn có thể làm lại bản mới mà không mất thêm credit.</p></div></section>';
 }
 
 
@@ -3147,7 +3151,7 @@ function checkout(item,after){
     gas('createOrder',d).then(function(o){
       if(!o.success){go.disabled=false;go.textContent='Tiếp tục thanh toán';return nqErr('nqErr',item==='profile'&&/không hợp lệ/.test(o.error||'')?'NOE đang mở bán gói này. Bạn nhắn Zalo '+(NQ.ZALO||'')+' để được hỗ trợ nhé.':o.error||'Chưa tạo được đơn. Bạn thử lại nhé.');}
       if(o.free){if(o.account)accApply(o.account);dlg.close();toast('Đã mở gói cho tài khoản của bạn');if(after)after();else render(route);return;}
-      try{sessionStorage.setItem('noe-ql-order',JSON.stringify({o:o,item:item,t:Date.now()}));}catch(e){}
+      o.mail=d.email;try{sessionStorage.setItem('noe-ql-order',JSON.stringify({o:o,item:item,t:Date.now()}));}catch(e){}
       it.key=item;if(LAUNCH)LAUNCH.orderCreated(o,item);
       showPay(o,it,after);
     }).catch(function(){go.disabled=false;go.textContent='Tiếp tục thanh toán';nqErr('nqErr','Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé.');});
@@ -3180,7 +3184,7 @@ function showPay(o,it,after){
       if(j.status==='PAID'){
         stopPoll();try{sessionStorage.removeItem('noe-ql-order');}catch(e){}
         if(LAUNCH)LAUNCH.orderPaid(o,it.key);
-        if(j.account)accApply(j.account);
+        if(j.account)accApply(j.account);else if(!noeTok()){payLogin(o.mail,after);return;}
         st.className='nq-ok';st.innerHTML='Đã nhận thanh toán. Quyền truy cập đã được mở cho email của bạn.';
         setTimeout(function(){dlg.close();toast('Thanh toán thành công');if(after)after();else render(route);},1400);
       }else if(j.status==='UNDERPAID'){
@@ -3190,6 +3194,11 @@ function showPay(o,it,after){
       }
     }).catch(function(){busy=false;});
   },5000);
+}
+
+function payLogin(mail,after){
+  openLogin(after);var h=document.getElementById('dlgTitle'),p=dlgBody.querySelector('.muted'),e=document.getElementById('nqLEmail'),t=dlgBody.querySelector('.nq-tabs');
+  if(h)h.textContent='Đã nhận thanh toán';if(t)t.hidden=true;if(p)p.textContent='Quyền truy cập đã được mở. Email này đã có tài khoản từ trước, nên bạn nhập mã 6 số NOE gửi vào hộp thư để vào tài khoản.';if(e&&mail)e.value=mail;
 }
 
 function payPart(o,got,left){
@@ -3203,7 +3212,7 @@ function resumePendingOrder(){
   var p=null;try{p=JSON.parse(sessionStorage.getItem('noe-ql-order')||'null');}catch(e){}
   if(!p||!p.o||Date.now()-p.t>24*3600e3)return;
   fetch(NQ.GAS_URL+'?action=getStatus&orderId='+encodeURIComponent(p.o.orderId)).then(function(r){return r.json();}).then(function(j){
-    if(j.status==='PAID'){try{sessionStorage.removeItem('noe-ql-order');}catch(e){}if(LAUNCH)LAUNCH.orderPaid(p.o,p.item);if(j.account){accApply(j.account);render(route);toast('Thanh toán thành công. Quyền truy cập đã được mở.');}}
+    if(j.status==='PAID'){try{sessionStorage.removeItem('noe-ql-order');}catch(e){}if(LAUNCH)LAUNCH.orderPaid(p.o,p.item);if(j.account){accApply(j.account);render(route);toast('Thanh toán thành công. Quyền truy cập đã được mở.');}else if(!noeTok()&&!dlg.open)payLogin(p.o.mail);}
     else if(j.status==='UNDERPAID'&&j.remaining!=null&&!dlg.open){var it=itemInfo(p.item);it.key=p.item;p.o.received=j.received;p.o.remaining=j.remaining;showPay(p.o,it);}
   }).catch(function(){});
 }
