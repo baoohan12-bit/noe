@@ -1820,7 +1820,7 @@ function v32aiBox(ids,A,sample){
   if(A.list)return '<div class="v32-ai v33-more"><div class="eyebrow">Góc đọc thêm do AI viết</div><p class="note">AI đọc cùng dữ kiện với phần trên để gợi thêm câu hỏi và cách kiểm chứng. Đây không phải kết luận về bạn hay năng lực của bạn. <button class="nq-link" type="button" id="v32Drop">Ẩn phần này</button></p>'+A.list.map(v34angle).join('')+'</div>';
   if(!A.packet)return '';
   if(S.noAI&&S.profileAI)return '<p class="note"><button class="nq-link" type="button" id="v32Show">Hiện lại góc đọc thêm do AI viết</button></p>';
-  return '<div class="v32-ai"><b>Muốn xem thêm một góc đọc khác?</b><p>Các phát hiện phía trên không dùng AI và không phụ thuộc vào phần này. Nếu muốn, bạn có thể để AI đọc cùng những dữ kiện này và gợi thêm câu hỏi để bạn tự xem xét, kèm cách kiểm chứng. Phần này không bắt buộc và không tính thêm phí.'+(A.stale?' Hồ sơ đã có dữ liệu mới so với bản trước.':'')+'</p>'+
+  return '<div class="v32-ai"><b>Muốn xem thêm một góc đọc khác?</b><p>Các phát hiện phía trên không dùng AI và không phụ thuộc vào phần này. Nếu muốn, bạn có thể để AI đọc cùng những dữ kiện này và gợi thêm câu hỏi để bạn tự xem xét, kèm cách kiểm chứng. Góc này chỉ đọc dữ kiện của năm Quiz trong Communication Profile. Phần này không bắt buộc và không tính thêm phí.'+(A.stale?' Hồ sơ đã có dữ liệu mới so với bản trước.':'')+'</p>'+
    (v32busy?'<p role="status">Đang viết và đối chiếu dữ kiện, thường mất khoảng 30 giây…</p>':'<label class="noe-ai-check"><input type="checkbox" id="v32Ok"><span>Tôi đồng ý gửi những dữ kiện dưới đây tới dịch vụ trí tuệ nhân tạo của Anthropic để viết góc đọc thêm.</span></label><details><summary>Xem nội dung sẽ gửi ('+A.packet.evidence.length+' dữ kiện)</summary><ul class="v32-list">'+A.packet.evidence.map(function(e){return '<li>'+esc(e.quiz+' · '+e.t+': '+e.v)+'</li>';}).join('')+(A.packet.goals.length?'<li>Mục tiêu: '+esc(A.packet.goals.join(', '))+'</li>':'')+(A.packet.role?'<li>Vai trò: '+esc(A.packet.role)+'</li>':'')+'</ul></details><div><button class="btn btn-outline btn-sm" type="button" id="v32Go">Viết góc đọc thêm</button></div>')+
    (v32err?'<p class="nq-err" role="alert">'+esc(v32err)+'</p>':'')+'<p class="note">Không gửi tên, email hay số điện thoại. NOE không lưu nội dung này trên máy chủ.</p></div>';
 }
@@ -2227,13 +2227,13 @@ function v32parts(ids,list,sample,A){
   if(has('02')){var R=v32q02(S.results['02']);h+=v30part(2,'Bản đồ hoàn cảnh','Nơi bạn ít e ngại và nơi bạn e ngại hơn.','<div class="grid g2"><div><b>Mức e ngại</b><div class="bars">'+v21bars(R.A)+'</div></div><div><b>Mức tự tin</b><div class="bars">'+v21bars(R.B)+'</div></div></div><p class="note">Hai thang hỏi hai điều khác nhau nên không cộng hay trừ với nhau.</p>');}
   else h+=v30part(2,'Bản đồ hoàn cảnh','Nơi bạn ít e ngại và nơi bạn e ngại hơn.',v32need(['02']));
   var G=v32grounds(core);
-  h+=v30part(3,'Thế mạnh và rào cản','Điều có thể dựa vào, và điều có thể đang làm chậm lại.',core.length?'<div class="grid g2"><div class="v30-c"><b>Có thể dựa vào</b>'+(G.g.length?v32ul(G.g):'<p class="muted">Chưa có điều gì nổi rõ. Điều này không có nghĩa bạn thiếu thế mạnh.</p>')+'</div><div class="v30-c"><b>Có thể đang cản trở</b>'+(G.b.length?v32ul(G.b):'<p class="muted">Dữ kiện hiện có chưa cho thấy rào cản nào rõ, nên NOE không nêu thêm cho đủ mục.</p>')+'</div></div>':v32need(['01','03']));
+  h+=v30part(3,'Thế mạnh và rào cản','Điều có thể dựa vào, và điều có thể đang làm chậm lại.',core.length||v50own(ids).length?'<div class="grid g2"><div class="v30-c"><b>Có thể dựa vào</b>'+(G.g.length?v32ul(G.g):'<p class="muted">Chưa có điều gì nổi rõ. Điều này không có nghĩa bạn thiếu thế mạnh.</p>')+'</div><div class="v30-c"><b>Có thể đang cản trở</b>'+(G.b.length?v32ul(G.b):'<p class="muted">Dữ kiện hiện có chưa cho thấy rào cản nào rõ, nên NOE không nêu thêm cho đủ mục.</p>')+'</div></div>'+v50grounds(ids):v32need(['01','03']));
   
   var ex=list.length<3?v21pairs(ids).filter(function(p){return p.refs.every(function(i){return V30_PROFILE.indexOf(i)<0;});}).slice(0,3-list.length):[],w=S.results['11'];
   var wait=has('11')&&!v32fbk('11');
   h+=v30part(4,'Phát hiện đáng chú ý',list.length?(S.goals||[]).length?'Xếp theo mục tiêu bạn đã chọn.':'Chọn mục tiêu ở phần 6 để NOE xếp lại theo điều bạn quan tâm.':'Điều hiện ra khi đặt các dữ kiện cạnh nhau.',
     v34note(core,list)+(v34note(core,list)?v36html(core):'')+(list.length?list.map(function(f,i){return (f.single?'<p class="v32-one">Quan sát từ một Quiz</p>':'')+v32find(f,list.length>1?i+1:0);}).join(''):v32need(['02']))+ex.map(function(p,i){return v32ac(v21findingCard(p,i,true));}).join('')+
-    (wait?'<p class="v32-lim">Quiz 09 chưa có phản hồi hợp lệ, nên hồ sơ chưa kết luận gì về cách bạn diễn đạt bằng bài viết.</p>':'')+(list.length&&miss.length?'<p class="v32-lim">Chưa có '+miss.map(function(i){return 'Quiz '+QN(i);}).join(', ')+', nên một số mối liên hệ chưa thể xem xét.</p>':'')+v32aiBox(core,A,sample));
+    (wait?'<p class="v32-lim">Quiz 09 chưa có phản hồi hợp lệ, nên hồ sơ chưa kết luận gì về cách bạn diễn đạt bằng bài viết.</p>':'')+(list.length&&miss.length?'<p class="v32-lim">Chưa có '+miss.map(function(i){return 'Quiz '+QN(i);}).join(', ')+', nên một số mối liên hệ chưa thể xem xét.</p>':'')+v50html(ids)+v32aiBox(core,A,sample));
   
   var wr=ids.filter(function(i){var r=S.results[i];return (r.writtenV6&&r.writtenV6.text)||(r.written14&&r.written14.text);});
   h+=v30part(5,'Bài thực hành và nhận xét','Bài viết của bạn và phản hồi khi bạn chọn gửi.',wr.length?wr.map(function(i){var r=S.results[i],x=r.writtenV6||r.written14,f=v32fbk(i);
@@ -2378,6 +2378,63 @@ function v38top(rec,id){
     '<div class="v32-map">'+v30critHtml(fb)+(g&&fb.overall?'<p>'+esc(fb.overall)+'</p>':'')+(fb.revised_example?'<details class="v32-src"><summary>Xem một cách viết khác</summary><p class="noe-ai-answer">'+esc(fb.revised_example)+'</p><p class="note">Đây là một phương án minh họa, không phải câu trả lời duy nhất.'+(id==='12'?' Phần trong ngoặc vuông là giả định, bạn xác nhận trước khi dùng.':'')+(fb.why_it_helps?' '+esc(fb.why_it_helps):'')+'</p></details>':'')+paper+'</div></div>';
 }
 function norm38(x){return String(x||'').toLowerCase().replace(/[“”"«».,…:;!?]/g,'').replace(/\s+/g,' ').trim();}
+
+var V50=null;
+function v50sig(ids){
+  var has=function(i){return ids.indexOf(i)>=0;},o={lam_ro:[],noi_ra:[],thay_duoc:[],giu_nhip:[],khoang_nghi:[]};
+  var put=function(k,id,s,t){o[k].push({q:id,lo:META[id].lo_trinh,s:s,t:t});};
+  
+  var L=function(k,id,key,sg,only,nm){if(!has(id))return;var r=S.results[id],R=v46read(id,r),d=R.b[key];if(!R.full||R.same||!d||R.split[key])return;var v=R.hi(d)?1:R.lo(d)?-1:0;if(v&&(!only||v>0))put(k,id,v*sg,'“'+(nm||d.name)+'” ở mức '+v32s(d.mean));};
+  
+  var C=function(k,id,tags,min,sg,t){if(!has(id))return;var r=S.results[id],q=QZ[id],g=q.items.map(function(it,i){return id==='09'||!v42cfg(id)?(it.options[(r.a||[])[i]]||{}).tag:v49tag(id,i,(r.a||[])[i]);});if(g.some(function(x){return !x;}))return;var n=g.filter(function(x){return tags.indexOf(x)>=0;}).length;if(n>=min)put(k,id,sg,'Bạn chọn '+t+' trong '+n+'/'+g.length+' tình huống');};
+  
+  var B=function(k,id,name,t){if(!has(id))return;var f=v32fbk(id),c=f&&(f.criteria||[]).filter(function(x){return x&&x.name===name;})[0];if(c&&c.status==='Đã thể hiện rõ')put(k,id,1,'Bài viết đã thể hiện rõ '+t);else if(c&&c.status==='Chưa thể hiện')put(k,id,-1,'Bài viết chưa thể hiện '+t);};
+  L('lam_ro','05','a',1,true);C('lam_ro','07',['kiem_chung_mo','bam_du_kien'],4,1,'hỏi mở hoặc chờ thêm thông tin');C('lam_ro','07',['suy_dien_nhanh','hoi_dan_dat'],3,-1,'đi theo cách hiểu ban đầu hoặc hỏi kèm phỏng đoán');
+  C('lam_ro','09',['hoi_thay_vi_doan','chat_luong_cau_hoi','xac_nhan_lai'],4,1,'hỏi hoặc xác nhận trước khi làm');C('lam_ro','09',['tu_doan_lam_ngay'],2,-1,'bắt tay vào làm khi còn chỗ chưa rõ');
+  C('lam_ro','15',['tham_do_doi_dieu_kien'],3,1,'hỏi điều bên kia cần trước khi đưa phương án');C('lam_ro','15',['nhuong_bo_som','chia_doi_chua_hoi'],3,-1,'đồng ý sớm hoặc đề xuất mức ở giữa trước khi hỏi');
+  C('lam_ro','18',['hoi_tiep_giu_nhip'],3,1,'hỏi tiếp điều người kia vừa nói');
+  L('noi_ra','01','a',1);C('noi_ra','14',['giu_va_dap_ung','giu_luot_cung'],4,1,'giữ ý của mình khi bị ngắt lời');C('noi_ra','14',['nhuong_luot'],3,-1,'nhường lượt khi bị ngắt lời');L('noi_ra','20','av',-1,true);L('noi_ra','20','yl',-1,true);L('noi_ra','21','cap_cao',1,false,'Sẵn lòng mở lời với người vị thế cao hơn');B('noi_ra','12','Lời đề nghị cụ thể','lời đề nghị cụ thể');
+  L('thay_duoc','08','c',1);L('thay_duoc','10','mat',1);L('thay_duoc','16','qt',1);L('thay_duoc','16','gn',1);
+  L('giu_nhip','01','c',1);C('giu_nhip','17',['giu_loi_nhat_quan'],3,1,'nói rõ phạm vi và mốc cam kết');C('giu_nhip','22',['duy_tri_nhip','ke_hoach_neu_thi'],4,1,'giữ liên lạc hoặc hẹn trước lúc liên hệ lại');
+  L('khoang_nghi','01','d',1);L('khoang_nghi','24','tach_khoi',-1);L('khoang_nghi','24','thu_gian',-1);
+  return o;
+}
+function v50themes(ids){
+  if(!V50)return [];var g=v50sig(ids),gl=S.goals||[],out=[];
+  Object.keys(V50).forEach(function(k){
+    var l=g[k],lo=l.map(function(x){return x.lo;}).filter(function(x,i,a){return a.indexOf(x)===i;}),nq=l.map(function(x){return x.q;}).filter(function(x,i,a){return a.indexOf(x)===i;}),p=l.filter(function(x){return x.s>0;}).length;
+    
+    if(lo.length<2||nq.every(function(i){return V30_PROFILE.indexOf(i)>=0;}))return;
+    var st=p===l.length?'p':p?'x':'m';
+    
+    if(k==='khoang_nghi'){var ap=l.filter(function(x){return x.q==='01';})[0],ng=l.filter(function(x){return x.q==='24';});if(!ap||!ng.length||ng.some(function(x){return x.s!==ng[0].s;}))return;st=ap.s>0?ng[0].s>0?'p':'x':ng[0].s>0?'':'m';}
+    var T=V50[k][st];if(!T)return;out.push({k:k,st:st,l:l.slice().sort(function(a,b){return a.lo-b.lo;}),lo:lo.sort(),title:T[0],mean:T[1],turn:T[2],act:V50[k].act,check:V50[k].check,w:(V50[k].goal.some(function(x){return gl.indexOf(x)>=0;})?100:0)+lo.length*10+l.length+(st==='x'?0:1)});});
+  return out.sort(function(a,b){return b.w-a.w;}).slice(0,3);
+}
+
+function v50line(id){
+  var r=S.results[id],w=r.writtenV6;
+  if(QZ[id].format==='practice'){var f=v32fbk(id);return {t:f?f.headline:w&&w.text?'Đã có bài viết, chưa có phản hồi hợp lệ nên NOE chưa đưa ra nhận định.':'Chưa có bài viết.',h:'',ok:!!f};}
+  var m=null;try{m=v43main(id,r);}catch(e){}
+  
+  if(m&&QZ[id].format==='scenario'){var c={},N=QZ[id].items.length;QZ[id].items.forEach(function(it,i){var x=(r.a||[])[i],t=v42cfg(id)&&id!=='09'?v49tag(id,i,x):(it.options[x]||{}).tag;if(t&&t!=='khac')c[t]=(c[t]||0)+1;});
+    var mx=Math.max.apply(null,Object.keys(c).map(function(k){return c[k];}).concat(0)),tp=Object.keys(c).filter(function(k){return c[k]===mx;}),nm=function(k){return ((v42cfg(id)||{}).T||{})[k]||(id==='07'&&V35_T?V35_T[k]:'')||(V30_TAG[id][k]||[''])[0];};
+    if(mx)return {t:tp.length>1&&tp.length<4?'Bạn chọn ngang nhau, '+mx+'/'+N+' tình huống mỗi cách: '+v48up(tp.map(nm).map(v30lc).join('; '))+'.':tp.length>1?'Bốn cách chọn xuất hiện gần như ngang nhau, chưa có cách nào nổi hơn.':'Bạn chọn nhiều nhất: '+nm(tp[0])+' ('+mx+'/'+N+' tình huống).',h:tp.length===1?m.h||'':'',ok:true};}
+  return m?{t:m.title,h:m.none?'':m.h||'',ok:!m.none}:{t:'Chưa đủ dữ liệu để đưa ra nhận định.',h:'',ok:false};
+}
+function v50own(ids){return ids.filter(function(i){return META[i]&&META[i].lo_trinh&&unlocked(i)&&ngHas(i);});}
+
+function v50grounds(ids){
+  var L=v50own(ids).filter(function(i){return V30_PROFILE.indexOf(i)<0;}).map(function(i){return [i,v50line(i)];}),box=function(h,t){var a=L.filter(function(x){return x[1].h===h;}).slice(0,3);return a.length?'<div class="v30-c"><b>'+t+'</b><ul class="v32-g">'+a.map(function(x){return '<li>'+esc(x[1].t)+' <small>Quiz '+QN(x[0])+' · Lộ trình '+META[x[0]].lo_trinh+'</small></li>';}).join('')+'</ul></div>':'';};
+  var a=box('ph','Thêm từ các lộ trình khác'),b=box('tg','Đáng tháo gỡ, từ các lộ trình khác');return a||b?'<div class="grid g2" id="v50G" style="margin-top:14px">'+a+b+'</div>':'';
+}
+function v50html(ids){
+  var O=v50own(ids),ext=O.filter(function(i){return V30_PROFILE.indexOf(i)<0;});if(!ext.length)return '';
+  var T=v50themes(O),nl=LO.filter(function(l){return l.ids.some(function(i){return O.indexOf(i)>=0;});}).length,h='';
+  if(nl>1)h+='<div class="v32-second" id="v50T"><div class="eyebrow">Điều gặp lại ở nhiều lộ trình</div>'+(T.length?T.map(function(f,n){return '<article class="v32-f" data-theme="'+f.k+'" data-st="'+f.st+'"><h3>'+esc(f.title)+'</h3><p>'+esc(f.mean)+'</p><dl class="v33-dl">'+f.l.map(function(x){return '<div><dt>Lộ trình '+x.lo+' · Quiz '+QN(x.q)+'</dt><dd>'+esc(x.t)+'</dd></div>';}).join('')+'</dl><p class="v33-turn">'+esc(f.turn)+'</p>'+(n?'':v38act(f.act,f.check))+'</article>';}).join('')+'<p class="v32-lim">Các bài dùng cách hỏi khác nhau, nên NOE chỉ đặt chúng cạnh nhau, không cộng thành một điểm. Đây là điều để bạn đối chiếu với công việc thật.</p>':'<p class="muted">Những kết quả hiện có chưa cho thấy điều gì lặp lại rõ ở nhiều lộ trình, nên NOE không nêu thêm cho đủ mục.</p>')+'</div>';
+  h+='<div class="v32-second" id="v50L"><div class="eyebrow">Nhìn theo 5 lộ trình</div><p>Nhận định chính của từng Quiz bạn đã làm, xếp theo lộ trình.</p>'+LO.map(function(l,i){var d=l.ids.filter(function(x){return O.indexOf(x)>=0;});return '<div class="v50-lo" data-lo="'+(i+1)+'"><p style="margin:18px 0 6px"><b>Lộ trình '+(i+1)+': '+esc(l.ten)+'</b> <span class="muted">'+d.length+'/'+l.ids.length+' Quiz</span></p>'+(d.length?'<dl class="v33-dl">'+d.map(function(x){var y=v50line(x);return '<div><dt><button class="nq-link" type="button" data-go="quiz-'+x+'">Quiz '+QN(x)+'</button>'+(y.h?'<br><small>'+V46_H[y.h]+'</small>':'')+'</dt><dd>'+esc(y.t)+'</dd></div>';}).join('')+'</dl>':'<p class="muted">Chưa có kết quả trong lộ trình này.</p>')+'</div>';}).join('')+'</div>';
+  return h;
+}
 
 var NG={have:{'02':1},deny:{},busy:{},err:''};
 function ngHas(id){return !!NG.have[id];}

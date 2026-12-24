@@ -11,6 +11,8 @@ const asm = (t, O) => t.map(p => typeof p === 'string' ? p : p.r.every(i => O.in
 /** Chỉ ghép những đoạn mà mọi Quiz liên quan đều nằm trong danh sách đã được phép. */
 function pack(ids) {
   const O = ids.concat('02'), q = {};
+  // Phần nối giữa các lộ trình trong hồ sơ: cần ít nhất một Quiz trả phí ngoài năm Quiz nền tảng
+  if (ids.some(i => KHO.meta[i] && KHO.meta[i][0] > 0 && !KHO.prof.includes(i))) O.push('dd');
   ids.forEach(i => { if (KHO.q[i]) q[i] = KHO.q[i]; });
   const code = KHO.code.filter(d => d.w ? O.includes(d.w) : d.r.some(i => O.includes(i)))
     .map(d => d.n + '=' + asm(d.t, O) + ';').join('\n');
