@@ -189,6 +189,8 @@ module.exports = async function handler(req, res) {
         if (!errs.length) break;
       } catch (e) { console.error('noe-profile', e.message); if (preview) log.push({ sec: sec(), error: e.message }); }
     }
+    const hoa = t => typeof t === 'string' ? t.replace(/: ([a-zà-ỹđ])/g, (m, c) => ': ' + c.toUpperCase()) : t; // chữ đầu sau dấu hai chấm viết hoa
+    best = best.map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, hoa(v)])));
     if (best.length) return res.status(200).json({ source: 'ai', angles: best, version: VERSION, ...(preview ? { log, usage: tk } : {}) });
     if (errs) console.error('noe-profile không đạt', errs.length); // chỉ ghi số lỗi, không ghi nội dung
     return res.status(502).json({ error: ERR.fail, ...(preview ? { log, usage: tk } : {}) });

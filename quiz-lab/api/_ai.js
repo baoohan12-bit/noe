@@ -110,6 +110,8 @@ function locThieu(goc,moi){
 }
 
 const GON = 'Khi cần rút ngắn, bớt câu lặp ý trước và giữ lại rủi ro, giới hạn, điều kiện quan trọng.';
+// Chữ đầu sau dấu hai chấm viết hoa, theo cách viết của NOE
+const hoa = t => String(t).replace(/: ([a-zà-ỹđ])/g, (m, c) => ': ' + c.toUpperCase());
 /* Áp cho mọi Quiz có phản hồi AI. Nhật ký chỉ ghi số câu đã bỏ, không ghi nội dung. */
 function guard(f, text) {
   let n = 0;
@@ -117,10 +119,13 @@ function guard(f, text) {
   ['overall', 'next_step', 'why_it_helps', 'what_still_needs_work', 'what_improved'].forEach(x => { if (f[x]) f[x] = k(f[x], x === 'why_it_helps' ? '' : GON); });
   if (f.improvements) f.improvements = f.improvements.map(x => ({ ...x, analysis: k(x.analysis, GON), principle: k(x.principle, GON) }));
   if (f.revised_example) {
-    const mat = locThieu(text, f.revised_example);
+    // AI có lúc chỉ viết lại một đoạn: khi đó không coi phần còn lại là bị mất
+    const mat = f.revised_example.length < text.length * 0.5 ? [] : locThieu(text, f.revised_example);
     if (mat.length) f.why_it_helps = (f.why_it_helps + ' Cách viết này chưa có ý “' + mat.join(' ') + '” trong bài của bạn. Nếu dùng, bạn thêm lại ý ấy.').trim();
   }
   if (n) console.log('noe-loc', n);
+  ['headline', 'overall', 'next_step', 'why_it_helps', 'what_improved', 'what_still_needs_work', 'clarifying_question'].forEach(x => { if (f[x]) f[x] = hoa(f[x]); });
+  ['strengths', 'improvements'].forEach(x => { if (f[x]) f[x] = f[x].map(y => ({ ...y, ...(y.analysis ? { analysis: hoa(y.analysis) } : {}), ...(y.principle ? { principle: hoa(y.principle) } : {}) })); });
   return f;
 }
 
@@ -203,4 +208,4 @@ module.exports = function makeHandler(defaultQuiz) {
   };
 };
 
-module.exports._test = { mask, real, shape, care, locXau, locThieu };
+module.exports._test = { mask, real, shape, care, locXau, locThieu, hoa };
