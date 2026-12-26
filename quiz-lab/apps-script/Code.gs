@@ -142,18 +142,52 @@ function findAccount(by, value) {
   return null;
 }
 function accountView(a) {
-  const d = a.data, A = TABS.Accounts, credits = Number(d[A.indexOf('credits')]) || 0, old = d[A.indexOf('creditsOld')];
+  const d = a.data, A = TABS.Accounts, owned = JSON.parse(d[A.indexOf('owned')] || '{}'), isProfile = d[A.indexOf('profile')] === true || String(d[A.indexOf('profile')]).toUpperCase() === 'TRUE', credits = Number(d[A.indexOf('credits')]) || 0, old = d[A.indexOf('creditsOld')];
   return {
     // Ô trống: tài khoản có từ trước khi thêm cột, toàn bộ số dư là credit cũ
     creditsOld: old === '' || old === undefined || old === null ? credits : Math.max(0, Math.min(credits, Number(old) || 0)),
     email: d[A.indexOf('email')], phone: String(d[A.indexOf('phone')] || ''), name: d[A.indexOf('name')],
     token: d[A.indexOf('token')], credits: Number(d[A.indexOf('credits')]) || 0,
-    owned: JSON.parse(d[A.indexOf('owned')] || '{}'), combos: JSON.parse(d[A.indexOf('combos')] || '{}'),
+    // Dấu 'profile' chỉ có hiệu lực khi tài khoản còn Communication Profile (NOE tắt cột profile thì quyền này cũng hết)
+    owned: Object.keys(owned).reduce(function (o, i) { if (owned[i] !== PROFILE_MARK || isProfile) o[i] = owned[i]; return o; }, {}), combos: JSON.parse(d[A.indexOf('combos')] || '{}'),
     full: d[A.indexOf('full')] === true || String(d[A.indexOf('full')]).toUpperCase() === 'TRUE',
-    profile: d[A.indexOf('profile')] === true || String(d[A.indexOf('profile')]).toUpperCase() === 'TRUE'
+    profile: isProfile
   };
 }
+// Máy chủ bản cũ không biết cột profile, chỉ đọc cột owned. Ghi thêm năm Quiz cốt lõi vào owned để khi phải quay lại bản cũ,
+// khách mua Communication Profile vẫn mở được đủ năm Quiz.
+const PROFILE_MARK = 'profile';
+function markProfile(v) {
+  if (v.profile) { v.owned = v.owned || {}; PROFILE_IDS.forEach(function (i) { if (!v.owned[i]) v.owned[i] = PROFILE_MARK; }); }
+  return v;
+}
+/** Chạy tay TRƯỚC khi dán lại bản cũ: đồng bộ mọi tài khoản có Communication Profile. Chạy nhiều lần không sao, không đổi credit hay quyền khác. */
+function chuanBiQuayLai() {
+  return withLock(function () {
+    const data = rows('Accounts'); let n = 0;
+    for (let i = 1; i < data.length; i++) {
+      const v = accountView({ row: i + 1, data: data[i] });
+      if (!v.profile) continue;
+      tab('Accounts').getRange(i + 1, col('Accounts', 'owned')).setValue(JSON.stringify(markProfile(v).owned)); n++;
+    }
+    const O = TABS.Orders, cho = rows('Orders').filter(function (r) { return r[O.indexOf('item')] === 'profile' && ['PENDING', 'UNDERPAID'].indexOf(r[O.indexOf('status')]) >= 0; }).map(function (r) { return r[O.indexOf('ckContent')]; });
+    Logger.log('Đã chuẩn bị ' + n + ' tài khoản có Communication Profile. Có thể quay lại bản cũ.');
+    if (cho.length) Logger.log('Đơn Communication Profile đang chờ tiền: ' + cho.join(', ') + '. Bản cũ nhận tiền nhưng không mở được gói này. Sau khi lên lại bản mới, chạy moDonDaTraConTreo.');
+    return n;
+  });
+}
+/** Chạy tay SAU khi lên lại bản mới: mở quyền cho đơn đã trả đủ tiền mà chưa được mở. Đơn đã mở rồi không bị mở lại. */
+function moDonDaTraConTreo() {
+  const O = TABS.Orders; let n = 0;
+  rows('Orders').forEach(function (r, i) {
+    if (!i || r[O.indexOf('status')] !== 'PAID' || r[O.indexOf('granted')] || !CATALOG[r[O.indexOf('item')]]) return;
+    grantOrder(i + 1); n++;
+  });
+  Logger.log('Đã mở quyền cho ' + n + ' đơn còn treo.');
+  return n;
+}
 function saveAccount(row, v) {
+  markProfile(v);
   const sh = tab('Accounts');
   sh.getRange(row, col('Accounts', 'credits')).setValue(v.credits);
   sh.getRange(row, col('Accounts', 'creditsOld')).setValue(v.creditsOld || 0);

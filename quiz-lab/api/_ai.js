@@ -15,7 +15,7 @@ const RULES = [
   '- Không bịa ví dụ, số liệu, nguồn, câu trích hay lý do. Nếu thiếu dữ kiện, nêu rõ cần hỏi hoặc kiểm tra thêm điều gì.',
   '- Không viết rằng người dùng đã được đánh giá năng lực; không suy ra tính cách, trí tuệ, động cơ hay cảm nhận của người đối diện.',
   '- Chỉ nhận xét theo tiêu chí được cung cấp và theo đúng chế độ thực hành; tôn trọng dòng "Giới hạn" nếu có.',
-  '- "revised_example" và "next_step" không thêm dữ kiện, con số, ngày giờ, thời hạn, người phụ trách, trách nhiệm hay cam kết mà bài và đề chưa có. Không dùng ngoặc vuông để chèn thông tin giả định. Khi còn thiếu một thông tin quan trọng, viết câu mẫu ở mức chung, chẳng hạn "em sẽ xác nhận lại thời điểm bắt đầu và người phụ trách", rồi nói trong "why_it_helps" rằng nếu thông tin ấy đã được thống nhất thì người viết có thể bổ sung.',
+  '- Phân biệt thông tin người viết đã cung cấp với thông tin bạn thêm vào. Mặc định, "revised_example" và "next_step" chỉ dùng dữ kiện, con số, ngày giờ, thời hạn, người phụ trách và cam kết đã có trong bài hoặc trong đề. Khi còn thiếu một thông tin, ưu tiên viết ở mức chung, chẳng hạn "em sẽ xác nhận lại thời điểm bắt đầu và người phụ trách". Chỉ khi ví dụ thật sự cần một thời điểm, con số hoặc cam kết cụ thể mới được thêm, và phải đặt trọn phần thêm trong ngoặc vuông kèm chữ "cần xác nhận", ví dụ [thứ Hai tuần sau, cần xác nhận]. Không viết phần thêm ngoài ngoặc vuông. Không gọi phần thêm là điều người viết đã nói.',
   '- Không khuyên bỏ hay rút bớt thông tin về rủi ro, giới hạn của số liệu hoặc điều kiện quan trọng để bài ngắn hơn. Khi bài dài, gợi ý bớt phần bối cảnh hoặc câu lặp ý trước.',
   '- Phân biệt hẹn có kết quả với hẹn báo tình trạng. Khi kết quả còn tùy người khác, bản viết lại chỉ hẹn báo tình trạng.',
   '- Xét bài theo mục tiêu, bối cảnh và người tiếp nhận nêu trong đề. Khi có nhiều cách cùng phù hợp, nói rõ cách của người viết hợp trong trường hợp nào; không trình bày một cách viết như đáp án duy nhất.',
@@ -45,11 +45,11 @@ function mask(v) {
 const norm = v => v.normalize('NFC').toLowerCase().replace(/[«»“”"'‘’]/g, '').replace(/\s+/g, ' ').trim();
 function real(quote, text) { const q = str(quote, 600); return q && norm(q) && norm(text).includes(norm(q).replace(/[.…]+$/, '')) ? q : ''; }
 
-/* Chi tiết mới trong câu mẫu: con số, ngày giờ hay ngoặc vuông không có trong bài và đề. Trả về danh sách để yêu cầu viết lại. */
+/* Chi tiết AI tự thêm vào câu mẫu mà không ghi rõ là cần xác nhận: con số, ngày giờ, thời hạn không có trong bài và đề. */
 const SO = 'một hai ba bốn năm sáu bảy tám chín mười'.split(' ');
 function them(f, src) {
-  const t = str(f.revised_example) + ' ' + str(f.next_step), g = ' ' + src.normalize('NFC').toLowerCase() + ' ', out = [];
-  if (/\[[^\]]+\]/.test(str(f.revised_example))) out.push('ngoặc vuông');
+  // Phần đã ghi rõ [..., cần xác nhận] là hợp lệ: chỉ soát những gì viết ngoài ngoặc
+  const t = (str(f.revised_example) + ' ' + str(f.next_step)).replace(/\[[^\]]*cần (?:được )?(?:xác nhận|xác minh)[^\]]*\]/gi, ' '), g = ' ' + src.normalize('NFC').toLowerCase() + ' ', out = [];
   const re = /\d+(?:[.,:]\d+)*\s*%?|(?:thứ (?:hai|ba|tư|năm|sáu|bảy)|chủ nhật|ngày mai|ngày kia|tuần sau|tuần tới|tháng sau|cuối tuần|cuối ngày|chiều nay|sáng mai|đầu tuần|24 giờ)(?![\p{L}])|(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười) (?:phút|giờ|ngày|tuần|tháng|triệu|phần trăm)(?![\p{L}])/giu;
   (t.normalize('NFC').match(re) || []).forEach(m => {
     const x = m.toLowerCase().trim(), w = x.split(' '), n = SO.indexOf(w[0]), alt = n >= 0 ? (n + 1) + ' ' + w.slice(1).join(' ') : /^\d+$/.test(x) && SO[x - 1] ? SO[x - 1] : '';
@@ -164,6 +164,8 @@ function shape(quizId, mode, r, b) {
     f.assessment_status = r.assessment_status === 'insufficient' ? 'insufficient' : 'sufficient';
     f.clarifying_question = str(r.clarifying_question);
   }
+  // Phần AI bổ sung, tách khỏi thông tin của người viết để trang ghi chú rõ
+  f.added = ((f.revised_example + ' ' + f.next_step).match(/\[[^\]]+\]/g) || []).map(x => x.slice(1, -1)).slice(0, 6);
   return f.headline && f.overall ? guard(f, text) : null;
 }
 
@@ -218,7 +220,7 @@ module.exports = function makeHandler(defaultQuiz) {
       let slow = false, extra = [], hold = null;
       for (let i = 0; i < 2 && !fb && left() > (i ? 22000 : 3000); i++) {
         try {
-          fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b) + (extra.length ? '\n\nBản trước đã tự thêm chi tiết không có trong bài: ' + extra.join('; ') + '. Viết lại toàn bộ JSON và bỏ những chi tiết ấy.' : ''), left()), b);
+          fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b) + (extra.length ? '\n\nBản trước đã thêm chi tiết không có trong bài mà không ghi rõ: ' + extra.join('; ') + '. Viết lại toàn bộ JSON: Bỏ những chi tiết ấy, hoặc nếu thật sự cần thì đặt trọn trong ngoặc vuông kèm chữ "cần xác nhận".' : ''), left()), b);
           // Câu mẫu tự thêm con số, ngày giờ: viết lại một lần; còn nữa thì bỏ riêng phần ấy, giữ nhận xét
           if (fb && mode !== 'compare' && (extra = them(fb, [b.text, b.context].join(' '))).length) {
             console.log('noe-them', extra.length);
@@ -228,7 +230,7 @@ module.exports = function makeHandler(defaultQuiz) {
       }
       if (!fb && hold) fb = bo(hold, [b.text, b.context].join(' '));
       if (!fb) return res.status(slow ? 504 : 502).json({ error: slow ? 'Phản hồi hôm nay đang chậm hơn thường lệ. Bạn thử lại sau ít phút nhé.' : 'Chưa nhận được phản hồi. Bạn thử lại sau ít phút nhé.' });
-      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v5' });
+      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v6' });
     } catch (e) {
       console.error(e.name, e.message);
       return res.status(500).json({ error: 'Chưa thể nhận phản hồi. Bạn thử lại sau ít phút nhé.' });
