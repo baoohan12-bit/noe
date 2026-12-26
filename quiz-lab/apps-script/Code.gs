@@ -360,7 +360,9 @@ function findOrder(by, value) {
 function getStatus(orderId) {
   const o = findOrder('orderId', orderId);
   if (!o) return { success: false, error: 'not_found' };
-  const status = o.data[col('Orders', 'status') - 1];
+  // Chỉ báo PAID khi quyền đã mở xong. Cột status được ghi trước cột granted vài giây: báo sớm thì trang nhận tài khoản chưa có quyền,
+  // hoặc tưởng khách mới là khách cũ và bắt nhập mã.
+  const st = o.data[col('Orders', 'status') - 1], status = st === 'PAID' && !o.data[col('Orders', 'granted') - 1] ? 'PENDING' : st;
   const out = { success: true, status: status };
   if (status === 'UNDERPAID') {
     const need = Number(o.data[col('Orders', 'amount') - 1]) || 0;
