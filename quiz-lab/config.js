@@ -18,7 +18,7 @@ window.NOE_QL = {
 //  - có THU.GAS_URL: đơn, tài khoản, email và danh sách đăng ký đều đi vào hệ thống thử
 //  - chưa có: không tạo đơn, không đặt lịch, không gửi danh sách đăng ký vào hệ thống đang bán
 window.NOE_QL_THU = {
-  GAS_URL: '',        // URL Web app của Apps Script "NOE Quiz Lab BẢN THỬ"
+  GAS_URL: 'https://script.google.com/macros/s/AKfycby3E6FfpCkXY1qgaJiqbpvQKdT1WiFymi5qoi-SnVnp90F7gFTKTGQhIMALIECNDLk/exec', // URL Web app của Apps Script "NOE Quiz Lab BẢN THỬ"
   VA_NUMBER: ''       // để trống thì dùng tài khoản hiện có; đơn thử nhận ra nhờ mã NOETHU
 };
 (function () {
