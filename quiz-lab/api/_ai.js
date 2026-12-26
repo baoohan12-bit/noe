@@ -15,18 +15,17 @@ const RULES = [
   '- Không bịa ví dụ, số liệu, nguồn, câu trích hay lý do. Nếu thiếu dữ kiện, nêu rõ cần hỏi hoặc kiểm tra thêm điều gì.',
   '- Không viết rằng người dùng đã được đánh giá năng lực; không suy ra tính cách, trí tuệ, động cơ hay cảm nhận của người đối diện.',
   '- Chỉ nhận xét theo tiêu chí được cung cấp và theo đúng chế độ thực hành; tôn trọng dòng "Giới hạn" nếu có.',
-  '- "revised_example" không thêm sự kiện hay số liệu mà bài chưa có; chỗ nào là giả định thì đánh dấu trong ngoặc vuông, ví dụ [cần xác minh].',
-  '- Mọi cam kết trong "revised_example" mà bài chưa có (việc sẽ làm, người phụ trách, ngày giờ, mức chi phí) phải đặt trong ngoặc vuông kèm chữ "cần xác nhận", ví dụ [em làm mẫu và gửi trước thứ Sáu, cần xác nhận].',
+  '- "revised_example" và "next_step" không thêm dữ kiện, con số, ngày giờ, thời hạn, người phụ trách, trách nhiệm hay cam kết mà bài và đề chưa có. Không dùng ngoặc vuông để chèn thông tin giả định. Khi còn thiếu một thông tin quan trọng, viết câu mẫu ở mức chung, chẳng hạn "em sẽ xác nhận lại thời điểm bắt đầu và người phụ trách", rồi nói trong "why_it_helps" rằng nếu thông tin ấy đã được thống nhất thì người viết có thể bổ sung.',
   '- Không khuyên bỏ hay rút bớt thông tin về rủi ro, giới hạn của số liệu hoặc điều kiện quan trọng để bài ngắn hơn. Khi bài dài, gợi ý bớt phần bối cảnh hoặc câu lặp ý trước.',
   '- Phân biệt hẹn có kết quả với hẹn báo tình trạng. Khi kết quả còn tùy người khác, bản viết lại chỉ hẹn báo tình trạng.',
   '- Xét bài theo mục tiêu, bối cảnh và người tiếp nhận nêu trong đề. Khi có nhiều cách cùng phù hợp, nói rõ cách của người viết hợp trong trường hợp nào; không trình bày một cách viết như đáp án duy nhất.',
   '- Chưa có dữ liệu về phản ứng thật của người nghe. Chỉ viết "có thể", "nếu người nhận...". Không viết như thể người nghe đã hiểu, đã bị thuyết phục, sẽ nhớ hay sẽ khó chịu.',
-  '- "principle": 1–2 câu (20–45 từ) nêu nguyên lý giao tiếp phía sau nhận xét ấy, để người viết dùng được cho một bài khác. Không nhắc chi tiết của bài này, không lặp lại analysis, không dùng "luôn", "phải", "chỉ cần".',
+  '- "principle": 1–2 câu (20–45 từ) nối tiếp tự nhiên ngay sau analysis, giải thích vì sao điều này đáng quan tâm trong giao tiếp nói chung. Không mở đầu bằng "Nguyên lý", không lặp lại analysis, không dùng "luôn", "phải", "chỉ cần".',
   '- Trả về JSON gọn trên một dòng, không thụt lề, không đặt trong khối mã, không viết gì ngoài JSON.'
 ].join('\n');
 
 // Độ dài tham khảo theo quy chuẩn NOE (không bắt buộc; ý đủ trong hai câu thì không cần năm câu)
-const LENGTH = 'Độ dài tham khảo: headline 6–15 từ; overall 40–70 từ; mỗi analysis trong strengths 40–70 từ; mỗi analysis trong improvements 50–80 từ; revised_example 30–80 từ; next_step 40–60 từ. Đây là khoảng tham khảo, không phải độ dài bắt buộc.';
+const LENGTH = 'Độ dài tham khảo: headline 6–15 từ; overall 40–70 từ; mỗi analysis trong strengths 40–70 từ; mỗi analysis trong improvements 50–80 từ; revised_example 30–80 từ; next_step 25–50 từ. Đây là khoảng tham khảo, không phải độ dài bắt buộc.';
 const LENGTH_CMP = 'Độ dài tham khảo: headline 6–15 từ; what_improved 50–80 từ; what_still_needs_work 30–60 từ; next_step 40–60 từ. Đây là khoảng tham khảo, không phải độ dài bắt buộc.';
 
 // Câu nói chắc về phản ứng của người nghe được đưa về mức có thể
@@ -46,6 +45,19 @@ function mask(v) {
 const norm = v => v.normalize('NFC').toLowerCase().replace(/[«»“”"'‘’]/g, '').replace(/\s+/g, ' ').trim();
 function real(quote, text) { const q = str(quote, 600); return q && norm(q) && norm(text).includes(norm(q).replace(/[.…]+$/, '')) ? q : ''; }
 
+/* Chi tiết mới trong câu mẫu: con số, ngày giờ hay ngoặc vuông không có trong bài và đề. Trả về danh sách để yêu cầu viết lại. */
+const SO = 'một hai ba bốn năm sáu bảy tám chín mười'.split(' ');
+function them(f, src) {
+  const t = str(f.revised_example) + ' ' + str(f.next_step), g = ' ' + src.normalize('NFC').toLowerCase() + ' ', out = [];
+  if (/\[[^\]]+\]/.test(str(f.revised_example))) out.push('ngoặc vuông');
+  const re = /\d+(?:[.,:]\d+)*\s*%?|(?:thứ (?:hai|ba|tư|năm|sáu|bảy)|chủ nhật|ngày mai|ngày kia|tuần sau|tuần tới|tháng sau|cuối tuần|cuối ngày|chiều nay|sáng mai|đầu tuần|24 giờ)(?![\p{L}])|(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười) (?:phút|giờ|ngày|tuần|tháng|triệu|phần trăm)(?![\p{L}])/giu;
+  (t.normalize('NFC').match(re) || []).forEach(m => {
+    const x = m.toLowerCase().trim(), w = x.split(' '), n = SO.indexOf(w[0]), alt = n >= 0 ? (n + 1) + ' ' + w.slice(1).join(' ') : /^\d+$/.test(x) && SO[x - 1] ? SO[x - 1] : '';
+    if (!g.includes(x) && !(alt && g.includes(alt))) out.push(x);
+  });
+  return [...new Set(out)];
+}
+
 function buildPrompt(quizId, mode, b) {
   const ctx = str(b.context, 5000);
   if (mode === 'compare') {
@@ -58,7 +70,7 @@ function buildPrompt(quizId, mode, b) {
   const assess = ASSESS.includes(quizId);
   return GROUP[groupOf(quizId)] + '\n\nHãy nhận xét bài viết ngắn của một người đang thực hành giao tiếp.\n\n' + ctx +
     '\n\nBài viết:\n===\n' + str(b.text) + '\n===\n\n' + RULES + '\n' + LENGTH +
-    '\n\nChỉ trả lời bằng một đối tượng JSON dạng:\n{"headline":"một câu dưới 15 từ nêu nhận xét chính","overall":"2-3 câu nhận xét tổng quát","strengths":[{"quote":"đoạn trích nguyên văn","analysis":"vì sao đoạn này có thể có ích với người nhận trong bối cảnh ấy","principle":"nguyên lý dùng được cho bài khác"}],"improvements":[{"quote":"đoạn trích nguyên văn","analysis":"nên điều chỉnh gì và vì sao","principle":"nguyên lý dùng được cho bài khác"}],"revised_example":"một cách viết lại để tham khảo, giữ ý và giọng của người viết","why_it_helps":"1-2 câu giải thích","next_step":"một việc cụ thể có thể thử trong 24 giờ tới","criteria":[{"name":"tên tiêu chí, chép đúng như đã cho","status":"một trong năm trạng thái","quote":"đoạn trích nguyên văn làm căn cứ, hoặc chuỗi rỗng"}],"scope_note":"một câu nhắc đây là nhận xét về câu chữ, không phải đánh giá năng lực"}\nstrengths có 1 đến 2 phần tử, chỉ nêu điều thật sự có căn cứ trong câu chữ. improvements có tối đa 1 phần tử; nếu bài chưa có vấn đề đáng kể thì để mảng rỗng và nói rõ điều đó trong overall.\ncriteria gồm mỗi tiêu chí nhận xét đã cho đúng một lần, theo đúng thứ tự. status chỉ dùng một trong: ' + STATUS.join('; ') + '. Dùng "Chưa thể hiện" chỉ khi bài đủ nội dung để xét và tiêu chí áp dụng cho bài; nếu không thì dùng "Chưa đủ dữ liệu" hoặc "Không áp dụng". Trạng thái mô tả bài viết, không chấm người viết.' +
+    '\n\nChỉ trả lời bằng một đối tượng JSON dạng:\n{"headline":"một câu dưới 15 từ nêu nhận xét chính","overall":"2-3 câu nhận xét tổng quát","strengths":[{"quote":"đoạn trích nguyên văn","analysis":"vì sao đoạn này có thể có ích với người nhận trong bối cảnh ấy","principle":"nguyên lý dùng được cho bài khác"}],"improvements":[{"quote":"đoạn trích nguyên văn","analysis":"điểm người đọc có thể chưa rõ, vì sao, và nếu mục tiêu là gì thì điều chỉnh nào có thể hữu ích","principle":"nguyên lý dùng được cho bài khác"}],"revised_example":"một cách viết lại để tham khảo, giữ ý và giọng của người viết","why_it_helps":"1-2 câu giải thích","next_step":"một gợi ý cụ thể, linh hoạt, bắt đầu bằng cách nói như Bạn có thể","criteria":[{"name":"tên tiêu chí, chép đúng như đã cho","status":"một trong năm trạng thái","quote":"đoạn trích nguyên văn làm căn cứ, hoặc chuỗi rỗng"}],"scope_note":"một câu nhắc đây là nhận xét về câu chữ, không phải đánh giá năng lực"}\nstrengths có 1 đến 2 phần tử, chỉ nêu điều thật sự có căn cứ trong câu chữ. improvements có tối đa 1 phần tử; nếu bài chưa có vấn đề đáng kể thì để mảng rỗng và nói rõ điều đó trong overall.\ncriteria gồm mỗi tiêu chí nhận xét đã cho đúng một lần, theo đúng thứ tự. status chỉ dùng một trong: ' + STATUS.join('; ') + '. Dùng "Chưa thể hiện" chỉ khi bài đủ nội dung để xét và tiêu chí áp dụng cho bài; nếu không thì dùng "Chưa đủ dữ liệu" hoặc "Không áp dụng". Trạng thái mô tả bài viết, không chấm người viết.' +
     (assess ? '\nThêm hai trường: "assessment_status" là "sufficient" khi bài viết đủ nội dung để nhận xét theo tiêu chí, hoặc "insufficient" khi bài quá ngắn, lạc đề hay thiếu thông tin chính; "clarifying_question" là một câu hỏi gợi ý người viết bổ sung điều còn thiếu (để chuỗi rỗng khi sufficient). Khi insufficient, chỉ viết headline và overall giải thích nhẹ nhàng còn thiếu gì, để strengths và improvements là mảng rỗng, các trường còn lại là chuỗi rỗng; không đoán thay người viết.' : '');
 }
 
@@ -174,6 +186,14 @@ async function askClaude(prompt, ms) {
   return JSON.parse(text.slice(a, z + 1));
 }
 
+// Bỏ câu mẫu hoặc gợi ý còn chi tiết tự thêm
+function bo(f, src) {
+  const g = { ...f };
+  if (them({ revised_example: f.revised_example }, src).length) { g.revised_example = ''; g.why_it_helps = ''; }
+  if (them({ next_step: f.next_step }, src).length) g.next_step = '';
+  return g;
+}
+
 const ERR = {
   invalid_token: 'Bạn cần đăng nhập bằng email đã mua Quiz để nhận phản hồi.',
   locked: 'Quiz này chưa được mở cho tài khoản của bạn.',
@@ -195,12 +215,20 @@ module.exports = function makeHandler(defaultQuiz) {
       const chk = await gas('aiCheck', { secret: process.env.NOE_AI_SECRET, token, quizId });
       if (!chk.success) return res.status(chk.error === 'invalid_token' ? 401 : 403).json({ error: ERR[chk.error] || 'Chưa kiểm tra được quyền truy cập.' });
       let fb = null;
-      let slow = false;
+      let slow = false, extra = [], hold = null;
       for (let i = 0; i < 2 && !fb && left() > (i ? 22000 : 3000); i++) {
-        try { fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b), left()), b); } catch (e) { slow = e.name === 'TimeoutError'; console.error(e.name, e.message); }
+        try {
+          fb = shape(quizId, mode, await askClaude(buildPrompt(quizId, mode, b) + (extra.length ? '\n\nBản trước đã tự thêm chi tiết không có trong bài: ' + extra.join('; ') + '. Viết lại toàn bộ JSON và bỏ những chi tiết ấy.' : ''), left()), b);
+          // Câu mẫu tự thêm con số, ngày giờ: viết lại một lần; còn nữa thì bỏ riêng phần ấy, giữ nhận xét
+          if (fb && mode !== 'compare' && (extra = them(fb, [b.text, b.context].join(' '))).length) {
+            console.log('noe-them', extra.length);
+            if (!i && left() > 24000) { hold = fb; fb = null; } else fb = bo(fb, [b.text, b.context].join(' '));
+          }
+        } catch (e) { slow = e.name === 'TimeoutError'; console.error(e.name, e.message); }
       }
+      if (!fb && hold) fb = bo(hold, [b.text, b.context].join(' '));
       if (!fb) return res.status(slow ? 504 : 502).json({ error: slow ? 'Phản hồi hôm nay đang chậm hơn thường lệ. Bạn thử lại sau ít phút nhé.' : 'Chưa nhận được phản hồi. Bạn thử lại sau ít phút nhé.' });
-      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v4' });
+      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v5' });
     } catch (e) {
       console.error(e.name, e.message);
       return res.status(500).json({ error: 'Chưa thể nhận phản hồi. Bạn thử lại sau ít phút nhé.' });
@@ -208,4 +236,4 @@ module.exports = function makeHandler(defaultQuiz) {
   };
 };
 
-module.exports._test = { mask, real, shape, care, locXau, locThieu, hoa };
+module.exports._test = { them, bo, mask, real, shape, care, locXau, locThieu, hoa };
