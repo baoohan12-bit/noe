@@ -75,6 +75,11 @@ Quy chuẩn lựa chọn từ ngữ (hạn chế cụm bên trái, ưu tiên cá
 - Nâng cao vị thế giao tiếp → Giúp người khác hiểu và ghi nhận ý kiến của bạn
 - Xây dựng trải nghiệm thành công nhỏ → Bắt đầu từ những tình huống đơn giản
 - Điểm yếu cần khắc phục → Điều bạn có thể cải thiện
+- Điểm mạnh → Điều bạn có thể phát huy, khi có câu trả lời cụ thể về hành vi ấy
+- Rào cản, khi chỉ biết mức lo hoặc e ngại cao → Điều bạn có thể tìm hiểu thêm
+- Giữ cảm xúc không lộ ra → Hạn chế bộc lộ cảm xúc
+- Nhường để êm chuyện → Nhượng bộ khi bất đồng
+- Né vấn đề → Tránh nêu bất đồng
 - Phiên bản tối ưu → Một cách diễn đạt khác
 - Bước chuyển hóa → Điều bạn có thể bắt đầu thay đổi
 Không nhất thiết cấm tuyệt đối thuật ngữ chuyên môn. Nếu dùng, hãy giải thích bằng ngôn ngữ người đọc hiểu ngay.
