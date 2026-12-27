@@ -17,6 +17,8 @@ const RULES = [
   '- Chỉ nhận xét theo tiêu chí được cung cấp và theo đúng chế độ thực hành; tôn trọng dòng "Giới hạn" nếu có.',
   '- Phân biệt thông tin người viết đã cung cấp với thông tin bạn thêm vào. Mặc định, "revised_example" và "next_step" chỉ dùng dữ kiện, con số, ngày giờ, thời hạn, người phụ trách và cam kết đã có trong bài hoặc trong đề. Khi còn thiếu một thông tin, ưu tiên viết ở mức chung, chẳng hạn "em sẽ xác nhận lại thời điểm bắt đầu và người phụ trách". Chỉ khi ví dụ thật sự cần một thời điểm, con số hoặc cam kết cụ thể mới được thêm, và phải đặt trọn phần thêm trong ngoặc vuông kèm chữ "cần xác nhận", ví dụ [thứ Hai tuần sau, cần xác nhận]. Không viết phần thêm ngoài ngoặc vuông. Không gọi phần thêm là điều người viết đã nói.',
   '- Không khuyên bỏ hay rút bớt thông tin về rủi ro, giới hạn của số liệu hoặc điều kiện quan trọng để bài ngắn hơn. Khi bài dài, gợi ý bớt phần bối cảnh hoặc câu lặp ý trước.',
+  '- Không nêu số từ của bài, vì con số ấy dễ sai.',
+  '- Trong bản viết lại, giữ mức chắc chắn của người viết. Khi bài chỉ nêu rủi ro nếu không làm, không đổi thành lời khẳng định rằng làm sẽ mang lại kết quả tốt.',
   '- Phân biệt hẹn có kết quả với hẹn báo tình trạng. Khi kết quả còn tùy người khác, bản viết lại chỉ hẹn báo tình trạng.',
   '- Xét bài theo mục tiêu, bối cảnh và người tiếp nhận nêu trong đề. Khi có nhiều cách cùng phù hợp, nói rõ cách của người viết hợp trong trường hợp nào; không trình bày một cách viết như đáp án duy nhất.',
   '- Chưa có dữ liệu về phản ứng thật của người nghe. Chỉ viết "có thể", "nếu người nhận...". Không viết như thể người nghe đã hiểu, đã bị thuyết phục, sẽ nhớ hay sẽ khó chịu.',
@@ -136,7 +138,7 @@ function guard(f, text) {
     if (mat.length) f.why_it_helps = (f.why_it_helps + ' Cách viết này chưa có ý “' + mat.join(' ') + '” trong bài của bạn. Nếu dùng, bạn thêm lại ý ấy.').trim();
   }
   if (n) console.log('noe-loc', n);
-  ['headline', 'overall', 'next_step', 'why_it_helps', 'what_improved', 'what_still_needs_work', 'clarifying_question'].forEach(x => { if (f[x]) f[x] = hoa(f[x]); });
+  ['headline', 'overall', 'next_step', 'why_it_helps', 'what_improved', 'what_still_needs_work', 'clarifying_question', 'revised_example'].forEach(x => { if (f[x]) f[x] = hoa(f[x]); });
   ['strengths', 'improvements'].forEach(x => { if (f[x]) f[x] = f[x].map(y => ({ ...y, ...(y.analysis ? { analysis: hoa(y.analysis) } : {}), ...(y.principle ? { principle: hoa(y.principle) } : {}) })); });
   return f;
 }
@@ -230,7 +232,7 @@ module.exports = function makeHandler(defaultQuiz) {
       }
       if (!fb && hold) fb = bo(hold, [b.text, b.context].join(' '));
       if (!fb) return res.status(slow ? 504 : 502).json({ error: slow ? 'Phản hồi hôm nay đang chậm hơn thường lệ. Bạn thử lại sau ít phút nhé.' : 'Chưa nhận được phản hồi. Bạn thử lại sau ít phút nhé.' });
-      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v6' });
+      return res.status(200).json({ source: 'ai', feedback: fb, version: 'noe-ai-v7' });
     } catch (e) {
       console.error(e.name, e.message);
       return res.status(500).json({ error: 'Chưa thể nhận phản hồi. Bạn thử lại sau ít phút nhé.' });

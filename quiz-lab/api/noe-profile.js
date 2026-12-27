@@ -2,7 +2,7 @@
 // Vai trò của AI: mở rộng góc nhìn, đặt câu hỏi tự phản tư và gợi ý cách kiểm chứng. Không kết luận thêm về con người hay năng lực.
 // Ba lớp kiểm tra: (1) quy tắc cứng về dữ kiện và từ ngữ, (2) một lượt đọc ngữ nghĩa độc lập, (3) bỏ góc đọc không đạt; không còn góc nào thì báo lỗi, hồ sơ của NOE vẫn đầy đủ.
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
-const VERSION = 'noe-profile-v5';
+const VERSION = 'noe-profile-v6';
 
 const SYSTEM = `Nhiệm vụ của bạn là viết "góc đọc thêm" cho hồ sơ giao tiếp của NOE. Phần phát hiện chính đã do NOE biên soạn. Phần của bạn giúp người đọc nhìn dữ kiện của mình từ một phía khác, tự đặt câu hỏi và biết cách kiểm chứng. Bạn không kết luận thêm về con người, tính cách, thói quen hay năng lực của họ.
 
@@ -21,6 +21,7 @@ KHÔNG ĐƯỢC LÀM
 - Đoán người khác nghĩ gì về người đọc. Kết luận người đọc hiểu sai khi người kia điều chỉnh thông tin.
 - Nêu nguyên nhân, động cơ. Phóng đại chênh lệch nhỏ hơn 0,5. Quiz 01 hỏi mức thường xuyên, Quiz 02 hỏi mức e ngại và mức tự tin: Gọi đúng tên từng loại. Tự chọn một bên khi dữ kiện mâu thuẫn: Hãy nêu chính sự mâu thuẫn.
 - Thêm số liệu, câu trả lời, chi tiết đời sống không có trong bằng chứng. Nhắc tới Quiz nằm trong danh sách còn thiếu, dù chỉ để nói là chưa có.
+- Đoán tính cách hay thái độ của người đọc với chính mình để giải thích điểm số. Sai: "Bạn chấm thấp vì khắt khe với bản thân." Khả năng khác nên là một hoàn cảnh hoặc cách hiểu câu hỏi khác nhau.
 - Khen, trấn an, hoặc kết câu kiểu khẩu hiệu.
 
 GIỌNG VĂN
@@ -194,6 +195,8 @@ module.exports = async function handler(req, res) {
       } catch (e) { console.error('noe-profile', e.message); if (preview) log.push({ sec: sec(), error: e.message }); }
     }
     const hoa = t => typeof t === 'string' ? t.replace(/: ([a-zà-ỹđ])/g, (m, c) => ': ' + c.toUpperCase()) : t; // chữ đầu sau dấu hai chấm viết hoa
+    // Mọi mức điểm đều ở giữa thang và không có lựa chọn tình huống: dữ kiện mỏng, chỉ giữ một góc
+    if (p.evidence.every(e => { const m = e.v.match(/^(\d),(\d)\/5$/); return m && +(m[1] + '.' + m[2]) > 2.4 && +(m[1] + '.' + m[2]) < 3.6; })) best = best.slice(0, 1);
     best = best.map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, hoa(v)])));
     if (best.length) return res.status(200).json({ source: 'ai', angles: best, version: VERSION, ...(preview ? { log, usage: tk } : {}) });
     if (errs) console.error('noe-profile không đạt', errs.length); // chỉ ghi số lỗi, không ghi nội dung
