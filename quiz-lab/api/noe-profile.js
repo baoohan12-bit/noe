@@ -154,7 +154,7 @@ async function review(p, list) {
   // Chỉ chặn lỗi rõ ràng, chỉ đúng vào một câu có trong bản nháp
   return r.issues.slice(0, 12).filter(x => x && x.clear === true && +x.angle >= 1 && +x.angle <= list.length && cut(x.sentence) && text.some(t => t.includes(cut(x.sentence)))).map(x => ({ q: cut(x.sentence), angle: text[+x.angle - 1].includes(cut(x.sentence)) ? +x.angle : text.findIndex(t => t.includes(cut(x.sentence))) + 1, type: TYPES.includes(x.type) ? x.type : 'khac', msg: '[' + s(x.type, 20) + '] ' + s(x.sentence, 300) + ' (' + s(x.why, 160) + ')' }));
 }
-const ERR = { invalid_token: 'Phiên đăng nhập đã hết. Bạn đăng nhập lại giúp NOE nhé.', locked: 'Góc đọc thêm do AI viết dành cho tài khoản có Communication Profile.', daily_limit: 'Hôm nay đã dùng hết số lượt. Bạn thử lại vào ngày mai nhé.', fail: 'Chưa viết được góc đọc thêm đạt yêu cầu.' };
+const ERR = { invalid_token: 'Phiên đăng nhập đã hết. Bạn đăng nhập lại giúp NOE nhé.', locked: 'Góc đọc thêm dành cho tài khoản có Communication Profile.', daily_limit: 'Hôm nay đã dùng hết số lượt. Bạn thử lại vào ngày mai nhé.', fail: 'Chưa viết được góc đọc thêm đạt yêu cầu.' };
 const PATH = { '01': 1, '03': 1, '09': 2, '11': 3 };
 const hasProfile = a => !!a && !!(a.profile || a.full || Object.keys(PATH).every(q => (a.owned || {})[q] || (a.combos || {})[PATH[q]]));
 
