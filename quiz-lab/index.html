@@ -2424,7 +2424,7 @@ function v50sig(ids){
   L('noi_ra','01','a',1);C('noi_ra','14',['giu_va_dap_ung','giu_luot_cung'],4,1,'giữ ý của mình khi bị ngắt lời');C('noi_ra','14',['nhuong_luot'],4,-1,'nhường lượt khi bị ngắt lời');L('noi_ra','20','av',-1,true);L('noi_ra','20','yl',-1,true);L('noi_ra','21','cap_cao',1,false,'Sẵn lòng mở lời với người có vị thế cao hơn');B('noi_ra','12','Lời đề nghị cụ thể','lời đề nghị cụ thể');
   L('thay_duoc','08','c',1);L('thay_duoc','10','mat',1);L('thay_duoc','16','qt',1);L('thay_duoc','16','gn',1);
   L('giu_nhip','01','c',1);C('giu_nhip','17',['giu_loi_nhat_quan'],3,1,'nói rõ phạm vi và lời hẹn');C('giu_nhip','22',['duy_tri_nhip','ke_hoach_neu_thi'],4,1,'giữ liên hệ hoặc hẹn trước thời điểm liên hệ lại');
-  L('khoang_nghi','01','d',1);L('khoang_nghi','24','tach_khoi',-1);L('khoang_nghi','24','thu_gian',-1);
+  L('khoang_nghi','01','d',1);L('khoang_nghi','24','thu_gian',-1);
   return o;
 }
 function v50themes(ids){
@@ -2435,7 +2435,7 @@ function v50themes(ids){
     if(lo.length<2||nq.every(function(i){return V30_PROFILE.indexOf(i)>=0;}))return;
     var st=p===l.length?'p':p?'x':'m';
     
-    if(k==='khoang_nghi'){var ap=l.filter(function(x){return x.q==='01';})[0],ng=l.filter(function(x){return x.q==='24';});if(!ap||!ng.length||ng.some(function(x){return x.s!==ng[0].s;}))return;st=ap.s>0?ng[0].s>0?'p':'x':ng[0].s>0?'':'m';}
+    if(k==='khoang_nghi'){var ap=l.filter(function(x){return x.q==='01';})[0],ng=l.filter(function(x){return x.q==='24';});if(!ap||!ng.length||ng.some(function(x){return x.s!==ng[0].s;}))return;var R=v46read('24',S.results['24']),lc=R.b.lam_chu;if(lc&&(ng[0].s>0?R.hi(lc):R.lo(lc)))return;st=ap.s>0?ng[0].s>0?'p':'x':ng[0].s>0?'':'m';}
     var T=V50[k][st];if(!T)return;out.push({k:k,st:st,l:l.slice().sort(function(a,b){return a.lo-b.lo;}),lo:lo.sort(),title:T[0],mean:T[1],turn:T[2],act:V50[k].act,check:V50[k].check,w:(V50[k].goal.some(function(x){return gl.indexOf(x)>=0;})?100:0)+lo.length*10+l.length+(st==='x'?0:1)});});
   return out.sort(function(a,b){return b.w-a.w;}).slice(0,3);
 }
