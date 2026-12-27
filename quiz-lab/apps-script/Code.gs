@@ -21,8 +21,8 @@
 
 const CONFIG = {
   SHEET_ID: '1ND4rFQg7IQZXv7UZ-ROSim4dESfqnkxpTDzWk9aYGiE', // Sheet "NOE Quiz Lab - Orders"
-  SEPAY_API_KEY: '__SEPAY_API_KEY__',     // giống phần ?key=... trong webhook Sepay
-  AI_SECRET: '__AI_SECRET__',             // giống biến NOE_AI_SECRET trên Vercel
+  SEPAY_API_KEY: khoaRieng('SEPAY_API_KEY'), // nằm trong Script Properties, xem bằng hàm xemKhoa
+  AI_SECRET: khoaRieng('AI_SECRET'),         // nằm trong Script Properties, xem bằng hàm xemKhoa
 
   // Ưu đãi cho người đã mua vé webinar
   WEBINAR_SHEET_ID: '1nHxRhjGGh8lXkZH4v5vcB4DlCaQ6zYVJh45QGkQ2ZKE', // NOE · Vé webinar 9–10/12
@@ -161,6 +161,28 @@ function markProfile(v) {
   if (v.profile) { v.owned = v.owned || {}; PROFILE_IDS.forEach(function (i) { if (!v.owned[i]) v.owned[i] = PROFILE_MARK; }); }
   return v;
 }
+/** Khóa bí mật nằm trong Script Properties, không nằm trong mã nguồn. Tự tạo ở lần chạy đầu. */
+function khoaRieng(ten) {
+  const P = PropertiesService.getScriptProperties(), k = 'KHOA_' + ten;
+  let v = P.getProperty(k);
+  if (!v) { v = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); P.setProperty(k, v); }
+  return v;
+}
+/** Xem hai khóa để dán vào SePay và Vercel. Không gửi khóa qua chat, không chụp màn hình phần này. */
+function xemKhoa() {
+  Logger.log('SePay, phần sau địa chỉ nhận thông báo:\n?key=' + khoaRieng('SEPAY_API_KEY'));
+  Logger.log('Vercel, giá trị của NOE_AI_SECRET:\n' + khoaRieng('AI_SECRET'));
+}
+/** Thay cả hai khóa khi khóa cũ bị lộ. Sau khi chạy phải dán lại vào SePay và Vercel, nếu không NOE không nhận được thông báo thanh toán. */
+function doiKhoa() {
+  ['SEPAY_API_KEY', 'AI_SECRET'].forEach(function (t) { PropertiesService.getScriptProperties().deleteProperty('KHOA_' + t); });
+  xemKhoa();
+}
+// Chế độ nghiệm thu: chỉ email của NOE (hello.noevn, hello.noevn+...) tạo được đơn. Bật bằng batNghiemThu, mở bán bằng moBan.
+function dangNghiemThu() { return !!PropertiesService.getScriptProperties().getProperty('NGHIEM_THU'); }
+function emailNghiemThu(email) { return /^hello\.noevn(\+[a-z0-9_-]+)?@gmail\.com$/.test(email); }
+function batNghiemThu() { PropertiesService.getScriptProperties().setProperty('NGHIEM_THU', '1'); Logger.log('Đã tạm dừng nhận đơn. Chỉ email hello.noevn của NOE mua được.'); }
+function moBan() { PropertiesService.getScriptProperties().deleteProperty('NGHIEM_THU'); Logger.log('Đã mở bán cho mọi khách.'); }
 // Tạm ngừng tạo đơn Communication Profile mới: bật bằng chuanBiQuayLai, tắt bằng moDonDaTraConTreo
 function profilePaused() { return !!PropertiesService.getScriptProperties().getProperty('PROFILE_PAUSED'); }
 /** Chạy tay TRƯỚC khi dán lại bản cũ: ngừng nhận đơn Communication Profile mới và đồng bộ mọi tài khoản đã có gói này.
@@ -302,6 +324,7 @@ function createOrder(d) {
   const email = normEmail(d.email), phone = normPhone(d.phone), name = cell(d.name, 120);
   if (!item) return { success: false, error: 'Gói không hợp lệ.' };
   if (NOT_FOR_SALE[d.item]) return { success: false, error: 'Gói này hiện không còn được bán.' };
+  if (dangNghiemThu() && !emailNghiemThu(email)) return { success: false, error: 'NOE đang hoàn thiện phiên bản mới nên tạm dừng nhận đơn. Bạn vẫn có thể làm Quiz 02 miễn phí. Quyền truy cập và credit bạn đã mua được giữ nguyên.' };
   if (item.profile && profilePaused()) return { success: false, error: 'NOE đang tạm ngừng nhận đơn Communication Profile mới trong lúc bảo trì hệ thống. Các đơn đã thanh toán vẫn được bảo lưu đầy đủ.' };
   if (!name) return { success: false, error: 'Bạn điền giúp NOE họ và tên nhé.' };
   if (!/^0\d{9,10}$/.test(phone)) return { success: false, error: 'Số điện thoại chưa đúng.' };
