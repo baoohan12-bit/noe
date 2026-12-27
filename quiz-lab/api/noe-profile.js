@@ -136,7 +136,8 @@ let until = 0; // hạn chót của lượt gọi hiện tại, trước mốc 6
 async function call(system, content) {
   const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(Math.max(1000, (until || Date.now() + 50000) - Date.now())), headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: MODEL, max_tokens: 12000, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content }] }) });
-  if (!res.ok) throw new Error('anthropic ' + res.status);
+  // Lý do lỗi chỉ hiện trong nhật ký, và trong phản hồi của bản xem trước
+  if (!res.ok) throw new Error('anthropic ' + res.status + ' ' + ((await res.json().catch(() => ({}))).error || {}).message?.slice(0, 160));
   const data = await res.json(); if (usage && data.usage) { usage.in += data.usage.input_tokens || 0; usage.out += data.usage.output_tokens || 0; usage.calls++; } if (data.stop_reason === 'max_tokens') throw new Error('bản viết bị cắt vì quá dài');
   return firstJson((data.content || []).filter(c => c.type === 'text').map(c => c.text).join(''));
 }
