@@ -684,6 +684,153 @@ function aiCheck(d) {
 }
 
 // ============================================================
+// LƯU KẾT QUẢ THEO TÀI KHOẢN (27/12/2026)
+// Câu trả lời, kết quả, bài viết, phản hồi AI và tiến độ nằm trong một Google Sheet RIÊNG, tách khỏi Sheet đơn hàng.
+// ID của Sheet đó cất trong Script Properties, không nằm trong mã nguồn. Không ghi nội dung của khách vào Logger.
+// Mỗi dòng: một tài khoản + một mục. rev tăng mỗi lần ghi; máy gửi bản cũ thì máy chủ không ghi đè mà trả bản mới về để ghép.
+// ============================================================
+const LUU = { COT: ['email', 'muc', 'rev', 'luc', 'p1', 'p2', 'p3', 'p4', 'p5'], O: 45000, MUC: /^(r:\d\d|d:\d\d|m)$/, TOI_DA: 40, TAB: 'KetQua', XOA: 'DaXoa', YC: 'YeuCauXoa', SL: ['Accounts', 'Orders', 'Payments', 'Ledger', 'Sessions'] };
+function luuSheet(khoa) { const id = PropertiesService.getScriptProperties().getProperty(khoa || 'DATA_SHEET_ID'); return id ? SpreadsheetApp.openById(id) : null; }
+function luuTab(ss, ten, cot) {
+  let sh = ss.getSheetByName(ten);
+  if (!sh) { sh = ss.insertSheet(ten); sh.appendRow(cot); sh.setFrozenRows(1); }
+  return sh;
+}
+/** Chạy một lần khi cài đặt. Chạy lại nhiều lần không tạo thêm Sheet và không đụng dữ liệu đã có. */
+function caiDatLuuTru() {
+  const P = PropertiesService.getScriptProperties(), thu = CONFIG.CK_PREFIX === 'NOEQ' ? '' : 'BẢN THỬ · ';
+  if (!P.getProperty('DATA_SHEET_ID')) P.setProperty('DATA_SHEET_ID', SpreadsheetApp.create(thu + 'NOE Quiz Lab - Kết quả khách hàng (riêng tư)').getId());
+  if (!P.getProperty('BACKUP_SHEET_ID')) P.setProperty('BACKUP_SHEET_ID', SpreadsheetApp.create(thu + 'NOE Quiz Lab - Bản sao lưu (riêng tư)').getId());
+  const ss = luuSheet();
+  luuTab(ss, LUU.TAB, LUU.COT); luuTab(ss, LUU.XOA, ['luc', 'email', 'soMuc']); luuTab(ss, LUU.YC, ['luc', 'email', 'trangThai']);
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'saoLuuHangNgay'; })) ScriptApp.newTrigger('saoLuuHangNgay').timeBased().everyDays(1).atHour(3).create();
+  saoLuuHangNgay();
+  Logger.log('Đã bật lưu kết quả theo tài khoản và sao lưu hằng ngày. Hai Sheet mới nằm trong Google Drive của tài khoản này. Không chia sẻ hai Sheet đó.');
+}
+function luuDong(sh) { const n = sh.getLastRow() - 1; return n > 0 ? sh.getRange(2, 1, n, 4).getValues() : []; }
+function luuGhep(sh, dong) { return sh.getRange(dong, 5, 1, LUU.COT.length - 4).getValues()[0].map(function (x) { return x === null || x === undefined ? '' : String(x).replace(/^~/, ''); }).join(''); }
+function luuGiai(t) { if (!t) return { data: null }; try { return { data: JSON.parse(t) }; } catch (err) { return { data: null, hong: true }; } }
+function luuXoaLuc(ss, email) { let t = 0; const sh = luuTab(ss, LUU.XOA, ['luc', 'email', 'soMuc']), n = sh.getLastRow() - 1; if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach(function (d) { if (d[1] === email) t = Math.max(t, new Date(d[0]).getTime()); }); return t; }
+/** Chỉ mã đăng nhập quyết định dữ liệu của ai. Email gửi kèm (nếu có) bị bỏ qua. */
+function luuVao(d) {
+  const a = d.token && String(d.token).length >= 32 && findAccount('token', String(d.token));
+  if (!a) return { loi: { success: false, error: 'invalid_token' } };
+  const ss = luuSheet(); if (!ss) return { loi: { success: false, error: 'chua_bat' } };
+  const email = String(a.data[0]), c = CacheService.getScriptCache(), k = 'luu_' + email, n = Number(c.get(k) || 0);
+  if (n >= 200) return { loi: { success: false, error: 'qua_nhieu' } };
+  c.put(k, String(n + 1), 600);
+  return { ss: ss, email: email };
+}
+function luuDoc(d) {
+  const v = luuVao(d); if (v.loi) return v.loi;
+  const sh = luuTab(v.ss, LUU.TAB, LUU.COT), muc = {}, co = d.rev || {};
+  luuDong(sh).forEach(function (x, i) {
+    if (x[0] !== v.email) return;
+    const rev = Number(x[2]), m = { rev: rev, luc: new Date(x[3]).getTime() };
+    // Máy đã có đúng bản này thì không cần gửi lại nội dung
+    if (Number(co[x[1]]) !== rev) Object.assign(m, luuGiai(luuGhep(sh, i + 2)));
+    muc[x[1]] = m;
+  });
+  return { success: true, muc: muc, xoaLuc: luuXoaLuc(v.ss, v.email), email: v.email };
+}
+function luuGhi(d) {
+  const v = luuVao(d); if (v.loi) return v.loi;
+  const vao = (Array.isArray(d.muc) ? d.muc : []).slice(0, LUU.TOI_DA), ra = {}, dat = [];
+  vao.forEach(function (m) {
+    const k = String(m && m.k || ''); if (!LUU.MUC.test(k)) return;
+    // Máy chủ chỉ nhận xóa bản làm dở. Xóa kết quả phải đi qua luuXoa, để lỗi ở trình duyệt không làm mất kết quả.
+    if (m.data === null && k[0] !== 'd') return;
+    const t = m.data === null ? '' : JSON.stringify(m.data);
+    if (t.length > LUU.O * (LUU.COT.length - 4) - 10) { ra[k] = { loi: 'qua_dai' }; return; }
+    dat.push({ k: k, t: t, goc: Number(m.rev) || 0 });
+  });
+  return withLock(function () {
+    const xl = luuXoaLuc(v.ss, v.email);
+    if (xl > (Number(d.xoaLuc) || 0) + 1500) return { success: false, error: 'da_xoa', xoaLuc: xl };
+    const sh = luuTab(v.ss, LUU.TAB, LUU.COT), ds = luuDong(sh);
+    dat.forEach(function (m) {
+      let i = -1; for (let j = 0; j < ds.length; j++) if (ds[j][0] === v.email && ds[j][1] === m.k) { i = j; break; }
+      const rev = i < 0 ? 0 : Number(ds[i][2]);
+      if (rev !== m.goc) { ra[m.k] = Object.assign({ rev: rev, lech: true }, luuGiai(i < 0 ? '' : luuGhep(sh, i + 2))); return; }
+      const luc = new Date(), o = [];
+      // Mỗi phần có dấu ~ ở đầu, để Google Sheet không hiểu đoạn cắt giữa chừng thành công thức, số hay ngày
+      for (let j = 0; j < LUU.COT.length - 4; j++) { const c = m.t.slice(j * LUU.O, (j + 1) * LUU.O); o.push(c ? '~' + c : ''); }
+      if (i < 0) { sh.appendRow([v.email, m.k, 0, luc]); i = ds.length; ds.push([v.email, m.k, 0, luc]); }
+      sh.getRange(i + 2, 3, 1, 2 + o.length).setValues([[rev + 1, luc].concat(o)]); ds[i][2] = rev + 1;
+      ra[m.k] = { rev: rev + 1, luc: luc.getTime() };
+    });
+    return { success: true, muc: ra };
+  });
+}
+/** Khách tự xóa toàn bộ câu trả lời, kết quả, bài viết và phản hồi. Quyền đã mua giữ nguyên. */
+function luuXoa(d) {
+  if (d.xacNhan !== 'XOA') return { success: false, error: 'thieu_xac_nhan' };
+  const v = luuVao(d); if (v.loi) return v.loi;
+  return withLock(function () { return { success: true, xoaLuc: luuXoaEmail(v.ss, v.email) }; });
+}
+function luuXoaEmail(ss, email) {
+  const sh = luuTab(ss, LUU.TAB, LUU.COT), ds = luuDong(sh); let n = 0;
+  for (let i = ds.length - 1; i >= 0; i--) if (ds[i][0] === email) { sh.deleteRow(i + 2); n++; }
+  const luc = new Date(Math.ceil(Date.now() / 1000) * 1000); luuTab(ss, LUU.XOA, ['luc', 'email', 'soMuc']).appendRow([luc, email, n]);
+  return luc.getTime();
+}
+/** Yêu cầu xóa cả tài khoản: NOE xử lý tay vì thông tin giao dịch phải giữ theo quy định kế toán. */
+function yeuCauXoa(d) {
+  if (d.xacNhan !== 'XOA TAI KHOAN') return { success: false, error: 'thieu_xac_nhan' };
+  const v = luuVao(d); if (v.loi) return v.loi;
+  const c = CacheService.getScriptCache(), k = 'ycx_' + v.email; if (c.get(k)) return { success: true, daCo: true }; c.put(k, '1', 21600);
+  luuTab(v.ss, LUU.YC, ['luc', 'email', 'trangThai']).appendRow([new Date(), v.email, 'MỚI']);
+  MailApp.sendEmail({ to: CONFIG.EMAIL_REPLY_TO, name: CONFIG.EMAIL_SENDER_NAME, subject: 'Cần xem: Khách yêu cầu xóa tài khoản Quiz Lab', body: 'Tài khoản: ' + v.email + '\nMở Apps Script, chạy hàm xoaTaiKhoanTheoYeuCau sau khi đã xác nhận với khách. Thông tin giao dịch vẫn được giữ theo quy định kế toán.' });
+  return { success: true };
+}
+/** NOE chạy tay: xóa kết quả và vô hiệu đăng nhập của những yêu cầu đang ở trạng thái ĐỒNG Ý (NOE đổi cột trangThai bằng tay). */
+function xoaTaiKhoanTheoYeuCau() {
+  const ss = luuSheet(), sh = luuTab(ss, LUU.YC, ['luc', 'email', 'trangThai']), n = sh.getLastRow() - 1; if (n < 1) return;
+  sh.getRange(2, 1, n, 3).getValues().forEach(function (x, i) {
+    if (String(x[2]).trim().toUpperCase() !== 'ĐỒNG Ý') return;
+    withLock(function () {
+      luuXoaEmail(ss, String(x[1])); const a = findAccount('email', x[1]);
+      if (a) { const v = accountView(a); saveAccount(a.row, Object.assign(v, { credits: 0, creditsOld: 0, owned: {}, combos: {}, full: false, profile: false })); tab('Accounts').getRange(a.row, col('Accounts', 'token')).setValue(newToken()); tab('Accounts').getRange(a.row, col('Accounts', 'name')).setValue('(đã xóa)'); tab('Accounts').getRange(a.row, col('Accounts', 'phone')).setValue(''); }
+      ledger(x[1], 'delete', 'Xóa tài khoản theo yêu cầu của khách', 0, 0); sh.getRange(i + 2, 3).setValue('ĐÃ XÓA');
+    });
+  });
+}
+/** 3 giờ sáng mỗi ngày: chép kết quả và các bảng quyền lợi sang Sheet sao lưu. Giữ bảy bản, theo thứ trong tuần. */
+function saoLuuHangNgay() {
+  const bk = luuSheet('BACKUP_SHEET_ID'), ss = luuSheet(); if (!bk || !ss) return;
+  const thu = 'T' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'u');
+  withLock(function () {
+    [[ss, LUU.TAB]].concat(LUU.SL.map(function (n) { return [SpreadsheetApp.openById(CONFIG.SHEET_ID), n]; })).forEach(function (x) {
+      const sh = x[0].getSheetByName(x[1]); if (!sh) return;
+      const ten = thu + '_' + x[1], moi = sh.copyTo(bk).setName(ten + '_moi'), cu = bk.getSheetByName(ten);
+      if (cu) bk.deleteSheet(cu); moi.setName(ten); // chỉ bỏ bản cũ khi bản mới đã chép xong
+    });
+    PropertiesService.getScriptProperties().setProperty('BACKUP_' + thu, String(Date.now()));
+  });
+}
+/** Khôi phục từ một bản sao lưu, ví dụ khoiPhuc('T1'). Chỉ thêm dòng đang thiếu, không ghi đè dữ liệu mới hơn, không đưa lại dữ liệu khách đã xóa. */
+function khoiPhuc(thu) {
+  const bk = luuSheet('BACKUP_SHEET_ID'), ss = luuSheet(), luc = Number(PropertiesService.getScriptProperties().getProperty('BACKUP_' + thu)) || 0;
+  if (!bk || !luc) throw new Error('Không có bản sao lưu ' + thu);
+  const kq = {};
+  withLock(function () {
+    [[ss, LUU.TAB, [0, 1]], ['', 'Accounts', [0]], ['', 'Orders', [0]], ['', 'Payments', [1]]].forEach(function (x) {
+      const cu = bk.getSheetByName(thu + '_' + x[1]); if (!cu) return;
+      const sh = x[0] ? x[0].getSheetByName(x[1]) || luuTab(ss, LUU.TAB, LUU.COT) : tab(x[1]), khoa = function (d) { return x[2].map(function (i) { return String(d[i]); }).join('|'); }, co = {}, bo = {};
+      sh.getDataRange().getValues().forEach(function (d) { co[khoa(d)] = 1; });
+      let n = 0;
+      cu.getDataRange().getValues().slice(1).forEach(function (d) {
+        if (co[khoa(d)] || !String(d[x[2][0]])) return;
+        if (x[1] === LUU.TAB) { if (!(d[0] in bo)) bo[d[0]] = luuXoaLuc(ss, d[0]) > luc; if (bo[d[0]]) return; }
+        sh.appendRow(d.map(function (y) { return typeof y === 'string' && /^[=+\-@0]/.test(y) ? "'" + y : y; })); co[khoa(d)] = 1; n++;
+      });
+      kq[x[1]] = n;
+    });
+  });
+  Logger.log('Đã thêm lại: ' + JSON.stringify(kq)); return kq;
+}
+
+// ============================================================
 // EMAIL
 // ============================================================
 function mailWrap(inner) {
@@ -812,6 +959,10 @@ function doPost(e) {
       case 'account': return json(getAccount(b.data || {}));
       case 'spend': return json(spend(b.data || {}));
       case 'aiCheck': return json(aiCheck(b.data || {}));
+      case 'luuDoc': return json(luuDoc(b.data || {}));
+      case 'luuGhi': return json(luuGhi(b.data || {}));
+      case 'luuXoa': return json(luuXoa(b.data || {}));
+      case 'yeuCauXoa': return json(yeuCauXoa(b.data || {}));
     }
     return json({ success: false, error: 'Unknown request' });
   } catch (err) { return json({ success: false, error: String(err) }); }
