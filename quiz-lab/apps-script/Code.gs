@@ -161,9 +161,13 @@ function markProfile(v) {
   if (v.profile) { v.owned = v.owned || {}; PROFILE_IDS.forEach(function (i) { if (!v.owned[i]) v.owned[i] = PROFILE_MARK; }); }
   return v;
 }
-/** Chạy tay TRƯỚC khi dán lại bản cũ: đồng bộ mọi tài khoản có Communication Profile. Chạy nhiều lần không sao, không đổi credit hay quyền khác. */
+// Tạm ngừng tạo đơn Communication Profile mới: bật bằng chuanBiQuayLai, tắt bằng moDonDaTraConTreo
+function profilePaused() { return !!PropertiesService.getScriptProperties().getProperty('PROFILE_PAUSED'); }
+/** Chạy tay TRƯỚC khi dán lại bản cũ: ngừng nhận đơn Communication Profile mới và đồng bộ mọi tài khoản đã có gói này.
+ *  Chạy nhiều lần không sao, không đổi credit hay quyền khác. */
 function chuanBiQuayLai() {
   return withLock(function () {
+    if (!profilePaused()) PropertiesService.getScriptProperties().setProperty('PROFILE_PAUSED', new Date().toISOString());
     const data = rows('Accounts'); let n = 0;
     for (let i = 1; i < data.length; i++) {
       const v = accountView({ row: i + 1, data: data[i] });
@@ -176,14 +180,43 @@ function chuanBiQuayLai() {
     return n;
   });
 }
-/** Chạy tay SAU khi lên lại bản mới: mở quyền cho đơn đã trả đủ tiền mà chưa được mở. Đơn đã mở rồi không bị mở lại. */
+/** Chạy tay SAU khi lên lại bản mới:
+ *  1. Mở quyền cho đơn đã trả đủ tiền mà chưa được mở, mỗi đơn một lần.
+ *  2. Chép các giao dịch nhận trong lúc dùng bản cũ vào tab Payments để đối soát.
+ *  3. Liệt kê những trường hợp NOE cần xem bằng tay, rồi nhận lại đơn Communication Profile. */
 function moDonDaTraConTreo() {
-  const O = TABS.Orders; let n = 0;
+  const O = TABS.Orders, P = TABS.Payments, g = function (r, f) { return r[O.indexOf(f)]; };
+  const since = PropertiesService.getScriptProperties().getProperty('PROFILE_PAUSED');
+  let n = 0, copied = 0;
+  withLock(function () {
+    const seen = {};
+    rows('Payments').forEach(function (r) { seen[String(r[P.indexOf('txId')]).replace(/^'/, '')] = true; });
+    rows('Orders').forEach(function (r, i) {
+      const tx = String(g(r, 'sepayTxId') || '');
+      if (!i || !since || !tx || seen[tx] || !(new Date(g(r, 'paidAt')) >= new Date(since))) return;
+      let p = {}; try { p = JSON.parse(g(r, 'raw') || '{}'); } catch (e) {}
+      const got = Number(p.transferAmount) || 0, over = Math.max(0, got - Number(g(r, 'amount')));
+      tab('Payments').appendRow([new Date(g(r, 'paidAt')), "'" + tx, got, cell(p.content, 300), g(r, 'orderId'), g(r, 'ckContent'), g(r, 'status') === 'PAID' ? over ? PAY.OVER : PAY.ENOUGH : PAY.PART, over || '', over ? NEED : '', 'Nhận trong lúc dùng bản cũ', JSON.stringify(p).slice(0, 2000)]);
+      seen[tx] = true; copied++;
+    });
+  });
   rows('Orders').forEach(function (r, i) {
-    if (!i || r[O.indexOf('status')] !== 'PAID' || r[O.indexOf('granted')] || !CATALOG[r[O.indexOf('item')]]) return;
+    if (!i || g(r, 'status') !== 'PAID' || g(r, 'granted') || !CATALOG[g(r, 'item')]) return;
     grantOrder(i + 1); n++;
   });
-  Logger.log('Đã mở quyền cho ' + n + ' đơn còn treo.');
+  const wait = [], full = [];
+  rows('Orders').forEach(function (r, i) {
+    if (!i) return;
+    if (g(r, 'status') === 'UNDERPAID') wait.push(g(r, 'ckContent'));
+    if (since && g(r, 'item') === 'full' && g(r, 'status') === 'PAID' && new Date(g(r, 'createdAt')) >= new Date(since)) {
+      const a = findAccount('email', g(r, 'email'));
+      if (a && accountView(a).profile) full.push(g(r, 'ckContent'));
+    }
+  });
+  PropertiesService.getScriptProperties().deleteProperty('PROFILE_PAUSED');
+  Logger.log('Đã mở quyền cho ' + n + ' đơn còn treo, chép ' + copied + ' giao dịch vào tab Payments. Đã nhận lại đơn Communication Profile.');
+  if (wait.length) Logger.log('Đơn chuyển thiếu, cần đối chiếu sao kê SePay vì bản cũ không ghi khoản chuyển bù: ' + wait.join(', '));
+  if (full.length) Logger.log('Khách có Communication Profile đã mua Deep Dive trong lúc dùng bản cũ, bản cũ không trừ khoản đã trả. NOE xem lại phần chênh lệch: ' + full.join(', '));
   return n;
 }
 function saveAccount(row, v) {
@@ -269,6 +302,7 @@ function createOrder(d) {
   const email = normEmail(d.email), phone = normPhone(d.phone), name = cell(d.name, 120);
   if (!item) return { success: false, error: 'Gói không hợp lệ.' };
   if (NOT_FOR_SALE[d.item]) return { success: false, error: 'Gói này hiện không còn được bán.' };
+  if (item.profile && profilePaused()) return { success: false, error: 'NOE đang tạm ngừng nhận đơn Communication Profile mới trong lúc bảo trì hệ thống. Các đơn đã thanh toán vẫn được bảo lưu đầy đủ.' };
   if (!name) return { success: false, error: 'Bạn điền giúp NOE họ và tên nhé.' };
   if (!/^0\d{9,10}$/.test(phone)) return { success: false, error: 'Số điện thoại chưa đúng.' };
   if (!/^[^@\s=+\-'"<>][^@\s'"<>]*@[^@\s'"<>]+\.[^@\s'"<>]+$/.test(email)) return { success: false, error: 'Email chưa đúng.' };
