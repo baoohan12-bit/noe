@@ -79,6 +79,14 @@ body:has(#syThanh) .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0p
 @media print{@page{margin:15mm}body{background:#fff!important}#credChip,header,nav,footer,.hs-nav,.hs-g,#syThanh,#syKhoi,#toast,dialog,.v32-ai,#v33Next,.noe-p-tracks,.v30-prog,button,.ctx,.noe-p-banner,.noe-p-head p{display:none!important}#app>section~section:not(.hs),.noe-p-section:not(.hs):not(.v32){display:none!important}#syDau{display:block;margin:0 0 18px}#syDau b{font-family:var(--serif);font-size:30px;color:#b84e24}.noe-p-head{display:none!important}.hs-kl,.hs .cs,.hs .kc,.hs .kh,.hs .ut,.hs .so>div,.hs dl.rw>div,.hs tr{break-inside:avoid}.hs h2,.hs h3,.hs .no,.hs .sub,.hs .tg{break-after:avoid}.hs .se,.card,.hs .lo,.hs .pd{box-shadow:none!important;break-inside:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 .scene{padding:16px 22px 18px!important}
+</style><style>.v57{margin:28px 0 20px;padding:24px;border:1px solid var(--teal);border-radius:18px;background:#fffaf2;scroll-margin-top:90px;outline:0}
+.v57-ly{margin:6px 0 14px;max-width:none}.v57-chinh{display:flex;gap:20px;align-items:center;justify-content:space-between}.v57-chinh p{margin:6px 0 0;max-width:62ch}.v57-chinh .btn{flex:none}
+.v57-so{display:block;font-size:14px;color:var(--teal-deep);margin-bottom:4px}.v57-ten{font-size:20px;line-height:1.35}.v57-phu{margin:14px 0 0}.v57-phu .nq-link{text-align:left;font-size:inherit}
+.v57-ml{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.v57-dau{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}.v57-dau span,.v57 summary em{color:var(--muted);font-style:normal;font-size:14px;white-space:nowrap}
+.v57 details{border-bottom:1px solid var(--line)}.v57 details:last-child{border-bottom:0}.v57 summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;font-weight:600;list-style:none}.v57 summary::-webkit-details-marker{display:none}.v57 summary span{position:relative;padding-left:20px}.v57 summary span::before{content:'+';position:absolute;left:0;color:var(--teal)}.v57 details[open] summary span::before{content:'–'}
+.v57 ul{list-style:none;margin:0 0 10px;padding:0}.v57 li button{width:100%;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-radius:10px;padding:10px 8px;min-height:44px;font:inherit;color:inherit;cursor:pointer}.v57 li button:hover:not(:disabled){background:var(--sand-2)}.v57 li button:disabled{cursor:default;background:var(--sand-2)}.v57 li button:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.v57-n{color:var(--teal-deep);font-weight:700}.v57-t{font-size:14px;color:var(--muted);white-space:nowrap}.v57-t.on{color:var(--teal-deep);font-weight:600}.v57-t.done::before{content:'✓ '}
+.v57-nhay{margin:0 0 14px}@media(max-width:680px){.v57{padding:18px 16px}.v57-chinh{flex-direction:column;align-items:stretch;gap:14px}.v57-chinh .btn{width:100%}.v57-ten{font-size:18px}.v57 li button{grid-template-columns:28px 1fr;gap:2px 8px}.v57-t{grid-column:2}}@media print{.v57,.v57-nhay{display:none!important}}
 </style><style>.nq-td{margin:0 0 16px;padding:14px 16px;border:1px solid var(--teal);border-radius:12px;background:#fffaf2;line-height:1.55}</style></head><body>
 <title>NOE Quiz Lab</title>
 <meta name="description" content="Hiểu cách mình giao tiếp trong công việc, nhận ra điều đang cản trở và biết nên phát triển từ đâu. Bắt đầu miễn phí với Quiz 02.">
@@ -1984,11 +1992,33 @@ function v44pick(id){
   L=(own.length?own:L).slice(0,2);
   return {ids:L.map(function(x){return x[0];}),why:L.map(function(x){return x[1];}),own:own.length>0,none:!!none,by:by,alt:none&&V48_O[id]&&ok([V48_O[id].alt])&&unlocked(V48_O[id].alt)?V48_O[id].alt:'',core:v30hasProfile()?V30_PROFILE.filter(function(i){return !S.results[i]&&i!==id;}):[]};
 }
+function v57st(i,cur){var n=META[i];return i===cur?['Đang xem','cur']:S.results[i]?['Đã làm','done']:((S.drafts||{})[i]||{a:[]}).a.some(function(x){return x!=null;})?['Làm dở','on']:n.gia_k===0?['Miễn phí','on']:unlocked(i)?['Đã mở khóa','on']:[v44price(n),''];}
+function v57go(i){var n=META[i],d=((S.drafts||{})[i]||{a:[]}).a.some(function(x){return x!=null;});return (d?'Làm tiếp Quiz ':unlocked(i)||n.gia_k===0?'Làm Quiz ':'Xem Quiz ')+QN(i);}
+function v57ds(l){return l.ids.filter(function(i){return vis(i)&&QZ[i];});}
+
+function v57ke(m){
+  var con=LO.reduce(function(a,l){return a.concat(v57ds(l));},[]).filter(function(i){return i!==m.id&&!S.results[i];}),cung=function(i){return META[i].lo_trinh===m.lo_trinh;},A=v30hasProfile()?con.filter(function(i){return V30_PROFILE.indexOf(i)>=0;}):[],B=con.filter(function(i){return unlocked(i);}),C=con.filter(function(i){return META[i].gia_k===0;}),D=con.filter(cung);
+  return A.concat(B.filter(cung),B,C,D,con).filter(function(x,k,a){return a.indexOf(x)===k;});
+}
 function v44next(m){
-  var P=v44pick(m.id),core=P.core.filter(function(i){return P.ids.indexOf(i)<0;}),c=core.length?'<p class="note" id="v44Core">Communication Profile của bạn còn '+core.map(function(i){return '<button class="nq-link" type="button" data-go="quiz-'+i+'">Quiz '+QN(i)+'</button>';}).join(', ')+'. Đây là những Quiz để hoàn thiện hồ sơ, không phải gợi ý từ kết quả vừa rồi.</p>':'';
-  if(P.none)return '<div class="card" id="v44None"><b>Chưa đủ căn cứ để gợi ý Quiz tiếp theo</b><p>Câu trả lời lần này chưa cho thấy một hướng rõ ràng, nên NOE chưa đưa ra gợi ý. Bạn có thể bắt đầu từ phần quan sát ở trên.'+(P.alt?' Nếu những câu hỏi chung còn khó trả lời, Quiz '+QN(P.alt)+' có các tình huống cụ thể để bạn lựa chọn và đang được mở trong tài khoản của bạn.':'')+'</p>'+(P.alt?'<button class="btn btn-outline btn-sm" type="button" data-go="quiz-'+P.alt+'">Xem Quiz '+QN(P.alt)+'</button> ':'')+'<button class="btn btn-ghost btn-sm" type="button" data-go="lo-trinh-'+m.lo_trinh+'">Xem các Quiz cùng lộ trình</button>'+c+'</div>';
-  if(!P.ids.length)return '<div class="card"><b>Bạn đã làm những Quiz liên quan đến kết quả này</b><p>Bạn có thể mở Hồ sơ giao tiếp để xem các kết quả trong mối liên hệ với nhau.</p><button class="btn btn-dark btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button>'+c+'</div>';
-  return '<div id="v44Next"><div class="eyebrow" style="margin-bottom:12px">'+(P.own?P.by?'Liên quan đến kết quả này, trong những Quiz bạn đã mở':'Có thể làm tiếp trong những Quiz bạn đã mở':'Nếu muốn tìm hiểu tiếp')+'</div><div class="grid g2">'+P.ids.map(function(i,k){var n=META[i];return '<button class="nq" type="button" data-go="quiz-'+i+'"><div class="no">'+QN(i)+'</div><div><b>'+esc(n.ten.split(':')[0])+'</b><small>'+esc(P.why[k])+'</small></div><div class="price">'+(unlocked(i)?n.gia_k?'Đã mở khóa':'Miễn phí':v44price(n))+'</div></button>';}).join('')+'</div>'+c+(P.own?'':'<p class="note">Không bắt buộc. Kết quả của Quiz này đã đầy đủ ngay cả khi bạn không làm thêm.</p>')+'</div>';
+  var P=v44pick(m.id),ke=v57ke(m),ids=P.none?[]:P.ids.slice(),why=P.why.slice(),tu=!!(P.by&&ids.length),sau=ke.filter(function(i){return ids.indexOf(i)<0;});
+  if(P.none&&P.alt){ids=[P.alt];why=['Quiz này có các tình huống cụ thể để bạn lựa chọn, nên có thể dễ trả lời hơn những câu hỏi chung.'];sau=sau.filter(function(i){return i!==P.alt;});}
+  while(ids.length<2&&sau.length){var x=sau.shift();ids.push(x);why.push(META[x].kham_pha);}
+  setTimeout(v57nhay,0);
+  var tat=LO.reduce(function(a,l){return a.concat(v57ds(l));},[]),xong=tat.filter(function(i){return S.results[i]||i===m.id;}).length,a=ids[0],b=ids[1],h;
+  if(!a)h='<div class="v57-chinh"><div><b class="v57-ten">Bạn đã hoàn thành tất cả các Quiz</b><p>Bạn có thể mở hồ sơ để xem các kết quả trong mối liên hệ với nhau.</p></div><button class="btn btn-dark" type="button" data-go="ho-so">Xem hồ sơ</button></div>';
+  else h='<div class="v57-chinh"><div><span class="v57-so">Quiz '+QN(a)+' · khoảng '+QZ[a].minutes+' phút · '+v57st(a,m.id)[0]+'</span><b class="v57-ten">'+esc(META[a].ten)+'</b><p>'+esc(why[0])+'</p></div><button class="btn btn-dark" type="button" data-go="quiz-'+a+'">'+v57go(a)+'</button></div>'+
+    (b?'<p class="v57-phu">Hoặc: <button class="nq-link" type="button" data-go="quiz-'+b+'">Quiz '+QN(b)+' · '+esc(META[b].ten)+'</button> ('+v57st(b,m.id)[0].toLowerCase()+')</p>':'');
+  return '<section class="v57" id="v44Next" tabindex="-1" aria-label="Bước tiếp theo"><div class="eyebrow">Bước tiếp theo</div>'+
+    '<p class="note v57-ly">'+(!a?'':tu?'Gợi ý từ kết quả bạn vừa xem.':P.none?'Câu trả lời lần này chưa cho thấy một hướng rõ ràng, nên NOE gợi ý theo thứ tự các Quiz.':v30hasProfile()&&V30_PROFILE.indexOf(a)>=0?'Quiz tiếp theo để hoàn thiện Communication Profile.':'Quiz tiếp theo bạn có thể làm.')+(a&&!unlocked(a)&&META[a].gia_k?' Không bắt buộc, kết quả của Quiz này đã đầy đủ.':'')+'</p>'+h+
+    '<div class="v57-ml"><div class="v57-dau"><b>Mục lục Quiz</b><span>Đã làm '+xong+'/'+tat.length+'</span></div>'+
+    LO.map(function(l){var L=v57ds(l),n=L.filter(function(i){return S.results[i]||i===m.id;}).length;return !L.length?'':'<details'+(L.indexOf(m.id)>=0?' open':'')+'><summary><span>'+esc(l.ten)+'</span><em>'+n+'/'+L.length+'</em></summary><ul>'+L.map(function(i){var t=v57st(i,m.id);return '<li><button type="button"'+(i===m.id?' aria-current="true" disabled':' data-go="quiz-'+i+'"')+'><span class="v57-n">'+QN(i)+'</span><span>'+esc(META[i].ten)+'</span><span class="v57-t '+t[1]+'">'+t[0]+'</span></button></li>';}).join('')+'</ul></details>';}).join('')+'</div></section>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-v57]');if(!b)return;var x=document.getElementById('v44Next');if(x){x.scrollIntoView({behavior:'smooth',block:'start'});x.focus({preventScroll:true});}});
+function v57nhay(){
+  if(!document.getElementById('v44Next')||document.querySelector('.v57-nhay'))return;
+  var k=[].find.call(document.querySelectorAll('#app .eyebrow'),function(e){return /^kết quả của bạn/i.test(e.textContent.trim());});
+  if(k)k.insertAdjacentHTML('afterend','<p class="v57-nhay"><button class="nq-link" type="button" data-v57>Đến bước tiếp theo ↓</button></p>');
 }
 function v44price(n){return ACC&&S.credits>=cr(n)?cr(n)+' credit':k(n.gia_k);}
 
@@ -2644,7 +2674,7 @@ function quizResultRefined(m,q){
   if(m.id==='07'||v42cfg(m.id)){resultSections=(m.id==='07'?v35body(rec):v42body(m.id,rec))+writtenBlock;ctx='';if(!fixedAct)action='';}
   if(m.id==='01'||m.id==='03'){resultSections=v43body(m.id,rec);ctx='';action='';}
   if(V46[m.id]){resultSections=v46body(m.id,rec);ctx='';action='';}
-  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+nxt+keep+writeLater+scope+'</div></div></div></section>';
+  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+writeLater+nxt+keep+scope+'</div></div></div></section>';
  v21bindPick(m,q,rec,view,fixedAct);
  document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   var rev14=document.getElementById('noe14Revise');if(rev14)rev14.addEventListener('click',function(){QS.stage='revise';render('quiz-14');topScroll();});
