@@ -171,7 +171,7 @@ module.exports = async function handler(req, res) {
     if (!ac.success) return res.status(401).json({ error: ERR.invalid_token });
     if (!hasProfile(ac.account)) return res.status(403).json({ error: ERR.locked });
     const c = await gas('aiCheck', { secret: process.env.NOE_AI_SECRET, token, quizId: '11' });
-    if (!c.success) return res.status(c.error === 'invalid_token' ? 401 : 403).json({ error: ERR[c.error] || 'Chưa kiểm tra được quyền truy cập.' });
+    if (!c.success) return res.status(c.error === 'invalid_token' ? 401 : 403).json({ error: ERR[c.error] || 'NOE chưa tạo được góc đọc thêm lúc này. Hồ sơ của bạn vẫn đầy đủ, bạn thử lại sau ít phút nhé.' });
     const t0 = Date.now(), sec = () => Math.round((Date.now() - t0) / 1000), log = [], preview = process.env.VERCEL_ENV === 'preview'; // nhật ký chi tiết chỉ trả về ở bản xem trước, cho chính người gửi
     let list = null, errs = null, best = [], seen = [];
     const tk = preview ? { in: 0, out: 0, calls: 0 } : null; usage = tk;
