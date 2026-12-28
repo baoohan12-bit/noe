@@ -87,6 +87,12 @@ body:has(#syThanh) .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0p
 .v57 ul{list-style:none;margin:0 0 10px;padding:0}.v57 li button{width:100%;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-radius:10px;padding:10px 8px;min-height:44px;font:inherit;color:inherit;cursor:pointer}.v57 li button:hover:not(:disabled){background:var(--sand-2)}.v57 li button:disabled{cursor:default;background:var(--sand-2)}.v57 li button:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 .v57-n{color:var(--teal-deep);font-weight:700}.v57-t{font-size:14px;color:var(--muted);white-space:nowrap}.v57-t.on{color:var(--teal-deep);font-weight:600}.v57-t.done::before{content:'✓ '}
 .v57-nhay{margin:0 0 14px}@media(max-width:680px){.v57{padding:18px 16px}.v57-chinh{flex-direction:column;align-items:stretch;gap:14px}.v57-chinh .btn{width:100%}.v57-ten{font-size:18px}.v57 li button{grid-template-columns:28px 1fr;gap:2px 8px}.v57-t{grid-column:2}}@media print{.v57,.v57-nhay{display:none!important}}
+</style><style>.v58-dem{margin:10px 0 0}.v58{margin:44px 0 10px;border-top:1px solid var(--line);padding-top:26px}.v58-nut{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}.v58-nut:empty{display:none}
+.v58-r{border-bottom:1px solid var(--line)}.v58-r>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:10px 0}.v58-r>summary::-webkit-details-marker{display:none}.v58-r>summary span{position:relative;padding-left:24px;font-weight:600}.v58-r>summary span::before{content:'+';position:absolute;left:2px;color:var(--teal)}.v58-r[open]>summary span::before{content:'–'}.v58-r>summary em{font-style:normal;font-size:14px;color:var(--muted);text-align:right}.v58-r>summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+.v58-r>:not(summary){margin:4px 0 22px!important}.v58-r .noe-p-section{padding:0}.v58-nav{margin:18px 0 0;border-top:1px solid var(--line)}.v58-mt{margin:4px 0 20px;border-top:1px solid var(--line)}
+@media(max-width:680px){.v58-r>summary{flex-direction:column;align-items:flex-start;gap:2px;justify-content:center}.v58-r>summary em{padding-left:24px;text-align:left}.v58-nut .btn{width:100%}}
+@media print{.v58{border:0;margin-top:20px}.v58>*:not(.v58-bai),.v58-r>summary,.v58-nav,.v58-mt,.v58-dem{display:none!important}.v58-bai{border:0}}
+.v58-xt>div{padding-left:24px}.v58-xt>div>.v58-r:last-child{border-bottom:0}@media(max-width:680px){.v58-xt>div{padding-left:12px}}
 </style><style>.nq-td{margin:0 0 16px;padding:14px 16px;border:1px solid var(--teal);border-radius:12px;background:#fffaf2;line-height:1.55}</style></head><body>
 <title>NOE Quiz Lab</title>
 <meta name="description" content="Hiểu cách mình giao tiếp trong công việc, nhận ra điều đang cản trở và biết nên phát triển từ đâu. Bắt đầu miễn phí với Quiz 02.">
@@ -2331,6 +2337,41 @@ function v32parts(ids,list,sample,A){
   h+=v30part(6,'Hướng phát triển của bạn','Những lựa chọn để bạn tiếp tục, tùy vào điều mình nhận ra trong thực tế.',p6);
   return h;
 }
+
+var V58M={};
+function v58mo(k,t,phu,cls){
+  var d=document.createElement('details'),s=document.createElement('summary');d.className='v58-r '+(cls||'');
+  s.innerHTML='<span>'+t+'</span>'+(phu?'<em>'+phu+'</em>':'');d.appendChild(s);d.open=!!V58M[k];d.addEventListener('toggle',function(){V58M[k]=d.open;});return d;
+}
+function v58(HS,active,coreIds,sample){
+  if(!active.length)return;
+  var q=function(s){return app.querySelector(s);},hs=q('.noe-p-section.hs'),x,d;
+  if(HS&&hs){
+    x=q('.v30-prog');if(x){var p=document.createElement('p');p.className='note v58-dem';p.textContent='Hồ sơ được viết từ '+active.length+' Quiz bạn đã làm.';x.parentNode.replaceChild(p,x);}
+    x=q('.noe-p-head .sec-head>p');if(x)x.remove();
+    x=q('.hs-nav');if(x){d=v58mo('ml','Mục lục hồ sơ',(HS.S.length+1)+' phần','v58-nav');x.parentNode.insertBefore(d,x);d.appendChild(x);}
+    x=q('.hs-g');var dh=[].find.call(hs.querySelectorAll('.se'),function(e){return /^định hướng/i.test(e.querySelector('h2').textContent.trim());});
+    if(x&&dh){d=v58mo('mt',(S.goals||[]).length?'Đổi điều bạn muốn thay đổi':'Chọn điều bạn muốn thay đổi','Sắp lại thứ tự ưu tiên theo mục tiêu của bạn','v58-mt');d.appendChild(x);dh.insertBefore(d,dh.querySelector('.sub')?dh.querySelector('.sub').nextSibling:null);}
+  }
+  var c=document.createElement('section');c.className='v58';c.setAttribute('aria-label','Phần thêm của hồ sơ');
+  var con=V30_PROFILE.filter(function(i){return coreIds.indexOf(i)<0;}),lam=!sample&&v30hasProfile()&&con.length?con[0]:'';
+  c.innerHTML='<div class="v58-nut">'+(lam?'<button class="btn btn-dark" type="button" data-go="quiz-'+lam+'">Làm tiếp Quiz '+QN(lam)+' của Profile</button>':'')+(HS&&!sample&&q('#syIn')?'<button class="btn '+(lam?'btn-outline':'btn-dark')+'" type="button" id="v58In">Lưu hồ sơ thành PDF</button>':'')+'</div>';
+  var them=function(k,t,phu,e,cls){if(!e||!e.textContent.trim())return;var r=v58mo(k,t,phu,cls);r.appendChild(e);c.appendChild(r);},cha=function(e){return e&&e.closest('.noe-p-section');};
+  them('ql','Quyền lợi của bạn','Buổi trao đổi 30 phút cùng NOE',q('[data-v58="ql"]'));
+  them('bai','Bài viết và nhận xét','',q('#hsBai'),'v58-bai');
+  var ngoai=c,xt=v58mo('xt','Xem thêm','Kết quả từng Quiz, Quiz làm tiếp, dữ liệu của bạn','v58-xt');c=document.createElement('div');xt.appendChild(c);
+  var tr=cha(q('.noe-p-tracks')),cd=q('.v58-cd');
+  if(tr){x=tr.querySelector('.sec-head');if(x)x.remove();them('kq','Kết quả từng Quiz','Đã làm '+active.length,tr);}
+  them('tt','Quiz có thể làm tiếp','',q('#v33Next'));
+  them('gd','Góc đọc thêm','',q('.v32-ai'));
+  them('tv','Trao đổi riêng cùng NOE','',q('[data-v58="tv"]'));
+  var hop=cha(cd);them('cd','Cách đọc hồ sơ này','',cd);them('dl','Lưu, tải và quản lý dữ liệu','',q('#syKhoi'));
+  if(hop&&!hop.children.length)hop.remove();
+  if(c.children.length)ngoai.appendChild(xt);c=ngoai;
+  if(hs)hs.appendChild(c);else app.appendChild(c);
+  x=document.getElementById('v58In');if(x)x.addEventListener('click',function(){syIn();});
+}
+window.addEventListener('beforeprint',function(){var b=document.querySelector('.v58-bai');if(b&&!b.open){b.open=true;var f=function(){b.open=false;window.removeEventListener('afterprint',f);};window.addEventListener('afterprint',f);}});
 function noePProfile(sample,lvM){
   var real=noePRecords(false),demo=noePRecords(true),preview=!sample&&!!S.profilePreviewMode&&demo.length>0,active=preview?demo:real,known=active.length;
   var all=LO.reduce(function(n,l){return n+l.ids.length;},0),coreIds=V30_PROFILE.filter(function(i){return active.indexOf(i)>=0;}),core=coreIds.length;
@@ -2344,7 +2385,8 @@ function noePProfile(sample,lvM){
    '<div class="card v30-prog" style="margin-top:14px"><div class="bar"><span class="lab">Communication Profile</span><span class="track"><i class="fill" style="width:'+core/5*100+'%"></i></span><span class="num">'+core+'/5</span></div><div class="bar"><span class="lab">Cả 5 lộ trình</span><span class="track"><i class="fill" style="width:'+active.length/all*100+'%"></i></span><span class="num">'+active.length+'/'+all+'</span></div><p class="note">Số Quiz đã làm, không phải điểm năng lực.'+(!sample&&!v30hasProfile()?' <button class="nq-link" type="button" data-go="profile">Xem Communication Profile</button>':'')+'</p></div></section>'+
    (sample||preview?'':v32ac(v21oldNote()))+(HS?hsHtml(HS,active,lvH,sample,A):known?'<section class="noe-p-section v32"><div style="display:grid;gap:14px">'+v32parts(active,list,sample,A)+'</div></section>':'')+
    '<section class="noe-p-section"><div class="sec-head"><h2>'+(HS?'Phụ lục: ':'')+'Kết quả <span>từng Quiz</span></h2></div><div class="noe-p-tracks">'+LO.map(function(l,i){return v32ac(noePTrack(i+1,preview,false));}).join('')+'</div></section>'+
-   '<section class="noe-p-section"><div class="card"><b>Cách đọc hồ sơ này</b><p>Các mức điểm từ 1 đến 5 phản ánh cách bạn tự đánh giá. Lựa chọn trong tình huống giả định và bài viết là hai nguồn thông tin khác, nên không được quy về cùng một thang điểm. Các Quiz do NOE biên soạn, có tham khảo nghiên cứu liên quan, chưa phải công cụ chuẩn hóa và không thay thế đánh giá chuyên môn.</p>'+(HS?'<p>Phần phân tích được tạo từ câu trả lời của bạn theo quy tắc do NOE biên soạn. Phản hồi bài viết được tạo tự động theo khung chuyên môn của NOE.</p>':'')+'</div>'+(sample?'':syKhoi())+'</section>'+(sample||preview?'':v32ac(v31benefit()))+(active.length?v32ac(v31profileCta()):'');
+   '<section class="noe-p-section"><div class="card v58-cd"><b>Cách đọc hồ sơ này</b><p>Các mức điểm từ 1 đến 5 phản ánh cách bạn tự đánh giá. Lựa chọn trong tình huống giả định và bài viết là hai nguồn thông tin khác, nên không được quy về cùng một thang điểm. Các Quiz do NOE biên soạn, có tham khảo nghiên cứu liên quan, chưa phải công cụ chuẩn hóa và không thay thế đánh giá chuyên môn.</p>'+(HS?'<p>Phần phân tích được tạo từ câu trả lời của bạn theo quy tắc do NOE biên soạn. Phản hồi bài viết được tạo tự động theo khung chuyên môn của NOE.</p>':'')+'</div>'+(sample?'':syKhoi())+'</section>'+(sample||preview?'':'<div data-v58="ql">'+v31benefit()+'</div>')+(active.length?'<div data-v58="tv">'+v31profileCta()+'</div>':'');
+  v58(HS,active,coreIds,sample);
   var j=document.getElementById('v32Jump');if(j)j.addEventListener('click',function(){var x=document.getElementById('phan-4');x.scrollIntoView({behavior:'smooth',block:'start'});});
   v36bind(sample);if(HS)hsBind();
   if(sample)return;
