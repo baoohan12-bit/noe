@@ -260,6 +260,17 @@ function getOrCreateAccount(email, phone, name) {
   tab('Accounts').appendRow([email, phone ? "'" + phone : '', name, newToken(), 0, '{}', '{}', false, new Date(), new Date(), '', 0, false, 0]);
   return findAccount('email', email);
 }
+/** Khách đăng nhập trước khi mua thì tài khoản chưa có số điện thoại: chép từ đơn đã trả. Không ghi đè số đang có. */
+function chepSo(a, phone) {
+  const i = TABS.Accounts.indexOf('phone'), p = normPhone(phone); if (!a || !p || String(a.data[i] || '').trim()) return false;
+  tab('Accounts').getRange(a.row, i + 1).setValue("'" + p); a.data[i] = p; return true;
+}
+/** Chạy tay một lần: bổ sung số điện thoại còn thiếu cho những tài khoản đã mua. Chạy lại không sao. */
+function boSungSoDienThoai() {
+  const O = TABS.Orders; let n = 0;
+  withLock(function () { rows('Orders').slice(1).reverse().forEach(function (r) { const a = r[O.indexOf('status')] === 'PAID' && findAccount('email', r[O.indexOf('email')]); if (a && a.data[TABS.Accounts.indexOf('name')] !== '(đã xóa)' && chepSo(a, r[O.indexOf('phone')])) n++; }); });
+  Logger.log('Đã bổ sung số điện thoại cho ' + n + ' tài khoản.'); return n;
+}
 function ledger(email, type, detail, delta, after) { tab('Ledger').appendRow([new Date(), email, type, detail, delta, after]); }
 // Bản 19 Quiz (22/12/2026): khách đã mua bài cũ được mở bài gộp tương ứng
 const MERGED_FROM = { '02': ['04'], '07': ['06'], '12': ['13'], '18': ['19'], '22': ['23'] };
@@ -481,7 +492,7 @@ function grantRow(row) {
     const item = CATALOG[d[O.indexOf('item')]];
     const email = d[O.indexOf('email')];
     if (!findAccount('email', email)) sh.getRange(row, col('Orders', 'auth')).setValue('tạo tài khoản');
-    const a = getOrCreateAccount(email, d[O.indexOf('phone')], d[O.indexOf('name')]);
+    const a = getOrCreateAccount(email, d[O.indexOf('phone')], d[O.indexOf('name')]); chepSo(a, d[O.indexOf('phone')]);
     // Lần trước đã cộng quyền và ghi sổ nhưng bị ngắt trước khi đánh dấu: chỉ đánh dấu, không cộng lần nữa
     const mark = d[O.indexOf('item')] + ' · ' + d[O.indexOf('ckContent')];
     if (rows('Ledger').some(function (r) { return String(r[2]) === 'purchase' && String(r[3]) === mark; })) { sh.getRange(row, col('Orders', 'granted')).setValue(new Date()); return; }
