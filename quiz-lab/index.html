@@ -2339,6 +2339,10 @@ function v32parts(ids,list,sample,A){
 }
 
 var V58M={};
+function v58ngoai(ids){
+  var L=v50own(ids).filter(function(i){return V30_PROFILE.indexOf(i)<0;});
+  return L.length?'<p class="muted">Những Quiz này không nằm trong Communication Profile, nên chưa được dùng để viết hồ sơ ở trên.</p><dl class="v33-dl">'+L.map(function(i){return '<div><dt>Quiz '+QN(i)+' · '+esc(META[i].ten)+'</dt><dd>'+esc(v50line(i).t)+'<br><button class="nq-link" type="button" data-go="quiz-'+i+'">Xem kết quả Quiz '+QN(i)+'</button></dd></div>';}).join('')+'</dl>':'';
+}
 function v58mo(k,t,phu,cls){
   var d=document.createElement('details'),s=document.createElement('summary');d.className='v58-r '+(cls||'');
   s.innerHTML='<span>'+t+'</span>'+(phu?'<em>'+phu+'</em>':'');d.appendChild(s);d.open=!!V58M[k];d.addEventListener('toggle',function(){V58M[k]=d.open;});return d;
@@ -2347,7 +2351,7 @@ function v58(HS,active,coreIds,sample){
   if(!active.length)return;
   var q=function(s){return app.querySelector(s);},hs=q('.noe-p-section.hs'),x,d;
   if(HS&&hs){
-    x=q('.v30-prog');if(x){var p=document.createElement('p');p.className='note v58-dem';p.textContent='Hồ sơ được viết từ '+active.length+' Quiz bạn đã làm.';x.parentNode.replaceChild(p,x);}
+    x=q('.v30-prog');if(x){var p=document.createElement('p');p.className='note v58-dem';p.textContent='Hồ sơ được viết từ '+(hsLv(active)==='deep'||sample?active:coreIds).length+' Quiz bạn đã làm.';x.parentNode.replaceChild(p,x);}
     x=q('.noe-p-head .sec-head>p');if(x)x.remove();
     x=q('.hs-nav');if(x){d=v58mo('ml','Mục lục hồ sơ',(HS.S.length+1)+' phần','v58-nav');x.parentNode.insertBefore(d,x);d.appendChild(x);}
     x=q('.hs-g');var dh=[].find.call(hs.querySelectorAll('.se'),function(e){return /^định hướng/i.test(e.querySelector('h2').textContent.trim());});
@@ -2359,6 +2363,7 @@ function v58(HS,active,coreIds,sample){
   var them=function(k,t,phu,e,cls){if(!e||!e.textContent.trim())return;var r=v58mo(k,t,phu,cls);r.appendChild(e);c.appendChild(r);},cha=function(e){return e&&e.closest('.noe-p-section');};
   them('ql','Quyền lợi của bạn','Buổi trao đổi 30 phút cùng NOE',q('[data-v58="ql"]'));
   them('bai','Bài viết và nhận xét','',q('#hsBai'),'v58-bai');
+  x=q('#hsEx');if(x)them('ex','Quiz ngoài Profile bạn đã làm',x.querySelectorAll('dt').length+' Quiz',x,'v58-bai');
   var ngoai=c,xt=v58mo('xt','Xem thêm','Kết quả từng Quiz, dữ liệu của bạn, Quiz làm tiếp','v58-xt');c=document.createElement('div');xt.appendChild(c);
   var tr=cha(q('.noe-p-tracks')),cd=q('.v58-cd');
   if(tr){x=tr.querySelector('.sec-head');if(x)x.remove();them('kq','Kết quả từng Quiz','Đã làm '+active.length,tr);}
@@ -2372,7 +2377,7 @@ function v58(HS,active,coreIds,sample){
   if(hs)hs.appendChild(c);else app.appendChild(c);
   x=document.getElementById('v58In');if(x)x.addEventListener('click',function(){syIn();});
 }
-window.addEventListener('beforeprint',function(){var b=document.querySelector('.v58-bai');if(b&&!b.open){b.open=true;var f=function(){b.open=false;window.removeEventListener('afterprint',f);};window.addEventListener('afterprint',f);}});
+window.addEventListener('beforeprint',function(){var B=[].filter.call(document.querySelectorAll('.v58-bai'),function(b){return !b.open;});B.forEach(function(b){b.open=true;});var f=function(){B.forEach(function(b){b.open=false;});window.removeEventListener('afterprint',f);};window.addEventListener('afterprint',f);});
 function noePProfile(sample,lvM){
   var real=noePRecords(false),demo=noePRecords(true),preview=!sample&&!!S.profilePreviewMode&&demo.length>0,active=preview?demo:real,known=active.length;
   var all=LO.reduce(function(n,l){return n+l.ids.length;},0),coreIds=V30_PROFILE.filter(function(i){return active.indexOf(i)>=0;}),core=coreIds.length;
@@ -2778,11 +2783,11 @@ function hsBuild(ids,lv){
 }
 function hsGoals(sample){return '<div class="card v30-part hs-g"><b>Điều bạn muốn thay đổi</b><div class="rtabs" id="v21Goals" role="group" aria-label="Mục tiêu">'+V21_GOALS.map(function(x){return '<button type="button" data-goal="'+x.k+'" aria-pressed="'+((S.goals||[]).indexOf(x.k)>=0)+'"'+(sample?' disabled':'')+'>'+x.t+'</button>';}).join('')+'</div>'+((S.goals||[]).indexOf('khac')>=0?'<div class="field"><label for="v21GoalOther">Mục tiêu khác</label><input id="v21GoalOther" maxlength="160" value="'+esc(S.goalOther||'')+'"></div>':'')+'<p class="note">Mục tiêu bạn chọn trước tiên được dùng để sắp xếp hướng phát triển. Điểm và câu trả lời của bạn không thay đổi.</p></div>';}
 function hsHtml(H,ids,lv,sample,A){
-  var deep=lv==='deep',nx=v33next(ids),wr=ids.filter(function(i){var r=S.results[i];return (r.writtenV6&&r.writtenV6.text)||(r.written14&&r.written14.text);}),core=V30_PROFILE.filter(function(i){return ids.indexOf(i)>=0;}),ex=!deep?v50html(ids):'';
+  var deep=lv==='deep',nx=v33next(ids),wr=ids.filter(function(i){var r=S.results[i];return (r.writtenV6&&r.writtenV6.text)||(r.written14&&r.written14.text);}),core=V30_PROFILE.filter(function(i){return ids.indexOf(i)>=0;}),ex=!deep?v58ngoai(ids):'';
   return '<section class="noe-p-section hs"><div class="hs-kl" id="phan-1"><div class="eyebrow">1 · Kết luận tổng thể</div><h2>'+H.K[0]+'</h2>'+H.K[1].filter(Boolean).map(function(x){return '<p>'+x+'</p>';}).join('')+'</div>'+hsGoals(sample)+
     '<nav class="hs-nav" aria-label="Các phần của hồ sơ">'+H.S.map(function(x,i){return '<button class="nq-link" type="button" data-hs="'+(i+2)+'">'+(i+2)+'. '+x[0]+'</button>';}).join('')+'</nav>'+
     H.S.map(function(x,i){return '<section class="se" id="phan-'+(i+2)+'" tabindex="-1"><div class="no">Phần '+(i+2)+'</div><h2>'+x[0]+'</h2><p class="sub">'+x[1]+'</p>'+x[2]+'</section>';}).join('')+'</div>'+
-    (ex?'<div class="card v30-part" id="hsEx"><div class="v30-ph"><div><h3>Từ những Quiz khác bạn đã làm</h3><p class="muted">Các Quiz này nằm ngoài Communication Profile, nên được trình bày riêng.</p></div></div>'+ex+'</div>':'')+
+    (ex?'<div id="hsEx">'+ex+'</div>':'')+
     v32aiBox(core,A,sample)+
     (nx.ids.length?'<div class="card v30-part" id="v33Next"><b>'+nx.t+'</b>'+(nx.n?'<p class="note">'+esc(nx.n)+'</p>':'')+'<div class="grid g2" style="margin-top:8px">'+nx.ids.map(v30row).map(v32ac).join('')+'</div></div>':'')+
     (wr.length?'<div class="card v30-part" id="hsBai"><div class="v30-ph"><div><h3>Phụ lục: Bài thực hành và nhận xét</h3><p class="muted">Bài viết của bạn và phản hồi khi bạn chọn gửi.</p></div></div>'+wr.map(function(i){var r=S.results[i],x=r.writtenV6||r.written14,f=v32fbk(i);
