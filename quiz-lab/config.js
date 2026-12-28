@@ -1,5 +1,6 @@
 // NOE Quiz Lab · cấu hình công khai (không chứa khóa bí mật)
 window.NOE_QL = {
+  TAM_DUNG: true, // chế độ nghiệm thu: hiện thông báo tạm dừng nhận đơn. Mở bán: đổi thành false và chạy moBan trong Apps Script
   GAS_URL: 'https://script.google.com/macros/s/AKfycbyp9Xj2JpWn2qOjTzPkPdqCk4AfaWMwrB3TnzMNqPTUm6Xpn1NH0xjwDYUQPGWNqF4z/exec',                         // URL Web app của Apps Script "NOE Quiz Lab Backend"
   VA_NUMBER: 'VQRQALHKI2554',
   ACCOUNT_NUMBER: '881122289',
