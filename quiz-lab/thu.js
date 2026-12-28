@@ -50,6 +50,7 @@
       return {success:true,sessionId:'PRTHU1',key:'0123456789abcdef0123456789abcdef'};
     }
     if(a==='prepSession')return {success:true};
+    if(a==='gopY')return {success:true};
     return {success:false,error:'Unknown request'};
   }
   var N=' (Phản hồi mẫu của chế độ thử, không phải nhận xét thật.)';

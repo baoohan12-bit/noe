@@ -88,6 +88,8 @@ const TABS = {
   Accounts: ['email','phone','name','token','credits','owned','combos','full','createdAt','updatedAt','aiDate','aiCount','profile','creditsOld'],
   Codes: ['email','code','expiresAt','used'],
   Ledger: ['time','email','type','detail','creditsDelta','creditsAfter'],
+  // Đánh giá và góp ý của khách. NOE dùng cột xuLy để ghi chú
+  GopY: ['time','noi','diem','gopY','email','name','phone','goi','lienHe','trich','xuLy'],
   // Đăng ký 1-1. NOE đổi cột status bằng tay: MỚI → ĐÃ HẸN → HOÀN THÀNH, hoặc HỦY (khách được đăng ký lại)
   Sessions: ['sessionId','createdAt','type','status','name','phone','email','role','topic','slots','price','paid','webinarBuyer','prepKey','prepAt',
     'q1_vai_tro','q2_hoan_canh','q3_tinh_huong','q4_lap_lai','q5_tu_nhin_nhan','q6_da_thu','q7_mong_muon','shareConsent','sharedProfile','note']
@@ -797,6 +799,23 @@ function luuXoaEmail(ss, email) {
   const luc = new Date(Math.ceil(Date.now() / 1000) * 1000); luuTab(ss, LUU.XOA, ['luc', 'email', 'soMuc']).appendRow([luc, email, n]);
   return luc.getTime();
 }
+/** Đánh giá và góp ý. Người đã đăng nhập: lấy email, tên, số điện thoại từ tài khoản, không tin thông tin gửi kèm. */
+function gopY(d) {
+  const noi = String(d.noi || ''), diem = Math.round(Number(d.diem)) || 0, loi = cell(d.gopY, 2000);
+  if (!/^(quiz-\d\d|ho-so|chung)$/.test(noi) || diem < 0 || diem > 5 || (!diem && !loi)) return { success: false, error: 'thieu_noi_dung' };
+  const a = d.token && String(d.token).length >= 32 && findAccount('token', String(d.token)), v = a && accountView(a);
+  let email = v ? normEmail(v.email) : normEmail(d.email).slice(0, 120); if (!v && !/^[^\s@=+]+[^\s@]*@[^\s@]+\.[^\s@]+$/.test(email)) email = '';
+  const c = CacheService.getScriptCache(), dem = function (k, toiDa, giay) { const n = Number(c.get(k) || 0); if (n >= toiDa) return false; c.put(k, String(n + 1), giay); return true; };
+  if (!dem(v ? 'gy_' + email : 'gy_khach', v ? 30 : 60, 3600)) return { success: false, error: 'qua_nhieu' };
+  const goi = v ? (v.full ? 'Deep Dive' : v.profile ? 'Profile' : Object.keys(v.combos || {}).length ? 'Combo' : v.credits > 0 || Object.keys(v.owned || {}).length ? 'Credit, Quiz lẻ' : 'Chưa mua') : 'Chưa đăng nhập';
+  const ten = /^quiz-/.test(noi) ? noi.slice(5) : '', trang = ten ? 'Quiz ' + (/^\d\d$/.test(String(d.so || '')) ? d.so : ten) : noi === 'ho-so' ? 'Hồ sơ' : 'Góp ý chung';
+  tab('GopY').appendRow([new Date(), trang, diem || '', loi, cell(email, 120), v ? cell(v.name, 120) : '', v && v.phone ? "'" + String(v.phone).replace(/^'/, '') : '', goi, email && d.lienHe ? 'CÓ' : '', d.trich ? 'CÓ' : '', '']);
+  // Chỉ báo thư khi có lời góp ý hoặc điểm thấp, tối đa 15 thư mỗi ngày để dành lượt gửi cho mã đăng nhập
+  if ((loi || (diem && diem <= 2)) && dem('gy_thu', 15, 21600)) {
+    try { MailApp.sendEmail({ to: CONFIG.EMAIL_REPLY_TO, name: CONFIG.EMAIL_SENDER_NAME, subject: 'Góp ý mới: ' + trang + (diem ? ' · ' + diem + '/5' : ''), body: (loi || '(không viết thêm)') + '\n\nKhách: ' + (email || 'không để lại email') + '\nGói: ' + goi + '\nMuốn được liên hệ: ' + (email && d.lienHe ? 'Có' : 'Không') + '\n\nXem đầy đủ ở tab GopY trong Sheet Orders.' }); } catch (err) { Logger.log(err); }
+  }
+  return { success: true };
+}
 /** Yêu cầu xóa cả tài khoản: NOE xử lý tay vì thông tin giao dịch phải giữ theo quy định kế toán. */
 function yeuCauXoa(d) {
   if (d.xacNhan !== 'XOA TAI KHOAN') return { success: false, error: 'thieu_xac_nhan' };
@@ -814,6 +833,7 @@ function xoaTaiKhoanTheoYeuCau() {
     withLock(function () {
       luuXoaEmail(ss, String(x[1])); const a = findAccount('email', x[1]);
       if (a) { const v = accountView(a); saveAccount(a.row, Object.assign(v, { credits: 0, creditsOld: 0, owned: {}, combos: {}, full: false, profile: false })); tab('Accounts').getRange(a.row, col('Accounts', 'token')).setValue(newToken()); tab('Accounts').getRange(a.row, col('Accounts', 'name')).setValue('(đã xóa)'); tab('Accounts').getRange(a.row, col('Accounts', 'phone')).setValue(''); }
+      rows('GopY').forEach(function (r, k) { if (k && r[4] === x[1]) tab('GopY').getRange(k + 1, 5, 1, 3).setValues([['(đã xóa)', '', '']]); });
       ledger(x[1], 'delete', 'Xóa tài khoản theo yêu cầu của khách', 0, 0); sh.getRange(i + 2, 3).setValue('ĐÃ XÓA');
     });
   });
@@ -982,6 +1002,7 @@ function doPost(e) {
       case 'account': return json(getAccount(b.data || {}));
       case 'spend': return json(spend(b.data || {}));
       case 'aiCheck': return json(aiCheck(b.data || {}));
+      case 'gopY': return json(gopY(b.data || {}));
       case 'luuDoc': return json(luuDoc(b.data || {}));
       case 'luuGhi': return json(luuGhi(b.data || {}));
       case 'luuXoa': return json(luuXoa(b.data || {}));
