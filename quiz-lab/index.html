@@ -1708,9 +1708,9 @@ function v32result02(m,q,rec){
    (g?'<div class="v32-second"><div class="eyebrow">Những điều đáng chú ý khác</div>'+v32find(g)+'</div>':'')+
    v32useBox(R)+
    '<div class="v32-map"><div class="eyebrow">Toàn bộ kết quả theo hoàn cảnh</div><div class="grid g2"><div><b>Mức e ngại</b><p class="note">Điểm càng cao, bạn càng cảm thấy căng thẳng trong hoàn cảnh đó.</p><div class="bars">'+v21bars(R.A)+'</div></div><div><b>Mức tự tin</b><p class="note">Điểm càng cao, bạn càng tin mình truyền đạt được điều cần nói.</p><div class="bars">'+v21bars(R.B)+'</div></div></div><p class="note">Hai mức này phản ánh hai khía cạnh khác nhau nên không được cộng hay trừ với nhau.</p>'+v32ac(guessNote(m,q,rec))+'</div>'+
-   v44next(m)+(v30hasProfile()?'':'<p class="note">Bạn muốn xem kết quả của năm Quiz cốt lõi trong mối liên hệ với nhau? <button class="nq-link" type="button" data-go="profile">Xem Communication Profile</button></p>')+
+   (v30hasProfile()?'':'<p class="note">Bạn muốn xem kết quả của năm Quiz cốt lõi trong mối liên hệ với nhau? <button class="nq-link" type="button" data-go="profile">Xem Communication Profile</button></p>')+
    '<div class="keep"><span>'+(demo?'Đây là dữ liệu mẫu.':noeTok()&&!SY.tat?'Kết quả được lưu trong tài khoản của bạn.':'Kết quả được lưu trên trình duyệt này.'+(noeTok()?'':' Đăng nhập để lưu vào tài khoản.'))+'</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" id="revCopy">Sao chép kết quả</button><button class="btn btn-ghost btn-sm" type="button" id="revRedo">Làm lại</button><button class="btn btn-outline btn-sm" type="button" data-go="ho-so">Xem hồ sơ</button></span></div>'+
-   '<div class="note" style="max-width:none;border-top:1px solid var(--line);padding-top:12px"><b>Lưu ý khi đọc kết quả:</b> 24 câu do NOE biên soạn, có tham khảo nghiên cứu về sự e ngại trong giao tiếp, chưa phải thang đo chuẩn hóa. Kết quả phản ánh cảm nhận của bạn tại thời điểm làm Quiz, không phải năng lực thực tế hay chẩn đoán tâm lý.</div>'+v32ac(noeResearchDetails(m.id))+'</div></div></div></section>';
+   '<div class="note" style="max-width:none;border-top:1px solid var(--line);padding-top:12px"><b>Lưu ý khi đọc kết quả:</b> 24 câu do NOE biên soạn, có tham khảo nghiên cứu về sự e ngại trong giao tiếp, chưa phải thang đo chuẩn hóa. Kết quả phản ánh cảm nhận của bạn tại thời điểm làm Quiz, không phải năng lực thực tế hay chẩn đoán tâm lý.</div>'+v32ac(noeResearchDetails(m.id))+v44next(m)+'</div></div></div></section>';
   document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   document.getElementById('revCopy').addEventListener('click',function(){copyText(['NOE Quiz Lab | '+m.ten].concat(R.list.map(function(x){return x.title+'\n'+x.obs+' '+x.mean+''+(x.act?'\nBạn có thể thử: '+x.act:'');})).join('\n\n'));});
 }
@@ -2359,13 +2359,14 @@ function v58(HS,active,coreIds,sample){
   var them=function(k,t,phu,e,cls){if(!e||!e.textContent.trim())return;var r=v58mo(k,t,phu,cls);r.appendChild(e);c.appendChild(r);},cha=function(e){return e&&e.closest('.noe-p-section');};
   them('ql','Quyền lợi của bạn','Buổi trao đổi 30 phút cùng NOE',q('[data-v58="ql"]'));
   them('bai','Bài viết và nhận xét','',q('#hsBai'),'v58-bai');
-  var ngoai=c,xt=v58mo('xt','Xem thêm','Kết quả từng Quiz, Quiz làm tiếp, dữ liệu của bạn','v58-xt');c=document.createElement('div');xt.appendChild(c);
+  var ngoai=c,xt=v58mo('xt','Xem thêm','Kết quả từng Quiz, dữ liệu của bạn, Quiz làm tiếp','v58-xt');c=document.createElement('div');xt.appendChild(c);
   var tr=cha(q('.noe-p-tracks')),cd=q('.v58-cd');
   if(tr){x=tr.querySelector('.sec-head');if(x)x.remove();them('kq','Kết quả từng Quiz','Đã làm '+active.length,tr);}
-  them('tt','Quiz có thể làm tiếp','',q('#v33Next'));
+  var hop=cha(cd);them('dl','Lưu, tải và quản lý dữ liệu','',q('#syKhoi'));them('cd','Cách đọc hồ sơ này','',cd);
   them('gd','Góc đọc thêm','',q('.v32-ai'));
+  them('tt','Quiz có thể làm tiếp','',q('#v33Next'));
   them('tv','Trao đổi riêng cùng NOE','',q('[data-v58="tv"]'));
-  var hop=cha(cd);them('cd','Cách đọc hồ sơ này','',cd);them('dl','Lưu, tải và quản lý dữ liệu','',q('#syKhoi'));
+
   if(hop&&!hop.children.length)hop.remove();
   if(c.children.length)ngoai.appendChild(xt);c=ngoai;
   if(hs)hs.appendChild(c);else app.appendChild(c);
@@ -2716,7 +2717,7 @@ function quizResultRefined(m,q){
   if(m.id==='07'||v42cfg(m.id)){resultSections=(m.id==='07'?v35body(rec):v42body(m.id,rec))+writtenBlock;ctx='';if(!fixedAct)action='';}
   if(m.id==='01'||m.id==='03'){resultSections=v43body(m.id,rec);ctx='';action='';}
   if(V46[m.id]){resultSections=v46body(m.id,rec);ctx='';action='';}
-  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+writeLater+nxt+keep+scope+'</div></div></div></section>';
+  app.innerHTML=main+guessNote(m,q,rec)+resultSections+ctx+details+action+writeLater+keep+scope+nxt+'</div></div></div></section>';
  v21bindPick(m,q,rec,view,fixedAct);
  document.getElementById('revRedo').addEventListener('click',function(){startQuiz(m.id);render('quiz-'+m.id);topScroll();});
   var rev14=document.getElementById('noe14Revise');if(rev14)rev14.addEventListener('click',function(){QS.stage='revise';render('quiz-14');topScroll();});
