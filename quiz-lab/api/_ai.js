@@ -217,7 +217,8 @@ module.exports = function makeHandler(defaultQuiz) {
       ['text', 'originalText', 'revisedText'].forEach(k => { if (b[k]) b[k] = mask(b[k]); });
       if (!token) return res.status(401).json({ error: ERR.invalid_token });
       const chk = await gas('aiCheck', { secret: process.env.NOE_AI_SECRET, token, quizId });
-      if (!chk.success) return res.status(chk.error === 'invalid_token' ? 401 : 403).json({ error: ERR[chk.error] || 'Chưa kiểm tra được quyền truy cập.' });
+      if (!chk.success && !ERR[chk.error]) console.error('noe-ai-check', chk.error); // thường do NOE_AI_SECRET chưa khớp với Apps Script
+      if (!chk.success) return res.status(chk.error === 'invalid_token' ? 401 : 403).json({ error: ERR[chk.error] || 'NOE chưa tạo được phản hồi lúc này. Bài viết của bạn vẫn được lưu, bạn thử lại sau ít phút nhé.' });
       let fb = null;
       let slow = false, extra = [], hold = null;
       for (let i = 0; i < 2 && !fb && left() > (i ? 22000 : 3000); i++) {
