@@ -6,7 +6,11 @@
     {"source": "/(.*)", "has": [{"type": "host", "value": {"eq": "www.noe.com.vn"}}], "destination": "https://quiz.noe.com.vn/", "permanent": false},
     {"source": "/t:tuyen(\\d{2}):bai(\\d{2})", "destination": "/lam-quiz?utm_source=facebook&utm_medium=organic&utm_campaign=30ngay&utm_content=T:tuyen-:bai", "permanent": false},
     {"source": "/th:tuyen(\\d{2}):bai(\\d{2})", "destination": "/lam-quiz?utm_source=threads&utm_medium=organic&utm_campaign=30ngay&utm_content=T:tuyen-:bai", "permanent": false},
-    {"source": "/ig", "destination": "/lam-quiz?utm_source=instagram&utm_medium=organic&utm_campaign=30ngay&utm_content=bio", "permanent": false}
+    {"source": "/ig", "destination": "/?utm_source=instagram&utm_medium=organic&utm_campaign=30ngay&utm_content=bio", "permanent": false},
+    {"source": "/th", "destination": "/?utm_source=threads&utm_medium=organic&utm_campaign=30ngay&utm_content=bio", "permanent": false},
+    {"source": "/yt", "destination": "/?utm_source=youtube&utm_medium=organic&utm_campaign=podcast&utm_content=bio", "permanent": false},
+    {"source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=organic&utm_campaign=video&utm_content=bio", "permanent": false},
+    {"source": "/reels", "destination": "/lam-quiz?utm_source=facebook&utm_medium=organic&utm_campaign=video&utm_content=reels", "permanent": false}
   ],
   "functions": { "api/*.js": { "maxDuration": 60 } },
   "headers": [
